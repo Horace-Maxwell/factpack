@@ -1,0 +1,23 @@
+/* Shared look for the README images. Rendered to PNG (light + dark) by render.sh; edit here, then re-render. */
+:root {
+  --ink: #0b0b0b; --ink-2: #52514e; --ink-3: #8a8984;
+  --card: #ffffff; --card-2: #f6f5f2; --line: #e4e2dc;
+  --kept: #2a78d6; --kept-bg: #e8f1fc; --cut: #e34948; --cut-bg: #fdecec;
+  --mark-bg: #0b0b0b; --mark-fg: #ffffff; --page: #ffffff;
+  --sans: -apple-system, "SF Pro Display", "Segoe UI", Inter, "Helvetica Neue", Arial, "PingFang SC", "Noto Sans SC", sans-serif;
+  --mono: "SF Mono", Menlo, "JetBrains Mono", Consolas, "PingFang SC", monospace;
+}
+html[data-theme="dark"] {
+  --ink: #f0efec; --ink-2: #c3c2b7; --ink-3: #8b949e;
+  --card: #161b22; --card-2: #1c222b; --line: #30363d;
+  --kept: #3987e5; --kept-bg: #13243a; --cut: #e66767; --cut-bg: #3a1a1c;
+  --mark-bg: #f0efec; --mark-fg: #0d1117; --page: #0d1117;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: transparent; }
+body { font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: antialiased; }
+.mono { font-family: var(--mono); }
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; letter-spacing: .02em;
+        padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-2); }
+.kept { color: var(--kept); } .cut { color: var(--cut); }
+.strike { text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: var(--cut); color: var(--ink-3); }

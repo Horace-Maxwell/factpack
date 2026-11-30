@@ -1,0 +1,2 @@
+# sources switched off for everyone (rarely needed); your instance and `factpack evolve` keep their own lists
+disabled: {}

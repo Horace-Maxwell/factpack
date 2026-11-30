@@ -1,0 +1,715 @@
+# Generated 2026-10-13 from local RSSHub checks; only working routes with items <= 14 days old.
+- id: cls-telegraph
+  name: "财联社电报"
+  url: "{rsshub}/cls/telegraph"
+  kind: rss
+  section: finance
+  subsection: null
+  tier: editorial
+  lang: zh
+  priority: 8
+  notes: "verified 2026-10-13, 20 items, newest 2026-10-13 12:50 UTC"
+
+- id: cls-depth-headline
+  name: "财联社深度·头条"
+  url: "{rsshub}/cls/depth/1000"
+  kind: rss
+  section: finance
+  subsection: null
+  tier: editorial
+  lang: zh
+  priority: 7
+  notes: "verified 2026-10-13, 38 items, newest 2026-10-13 12:44 UTC"
+
+- id: cls-depth-global
+  name: "财联社深度·环球"
+  url: "{rsshub}/cls/depth/1007"
+  kind: rss
+  section: global
+  subsection: null
+  tier: editorial
+  lang: zh
+  priority: 6
+  notes: "verified 2026-10-13, 30 items, newest 2026-10-13 12:43 UTC"
+
+- id: cls-hot
+  name: "财联社热门"
+  url: "{rsshub}/cls/hot"
+  kind: rss
+  section: finance
+  subsection: null
+  tier: aggregator
+  lang: zh
+  priority: 5
+  notes: "verified 2026-10-13, 13 items, newest 2026-10-13 11:49 UTC"
+
+- id: wscn-live
+  name: "华尔街见闻快讯"
+  url: "{rsshub}/wallstreetcn/live"
+  kind: rss
+  section: finance
+  subsection: null
+  tier: editorial
+  lang: zh
+  priority: 8
+  notes: "verified 2026-10-13, 100 items, newest 2026-10-13 12:48 UTC"
+
+- id: wscn-news-global
+  name: "华尔街见闻·最新"
+  url: "{rsshub}/wallstreetcn/news/global"
+  kind: rss
+  section: finance
+  subsection: null
+  tier: editorial
+  lang: zh
+  priority: 7
+  notes: "verified 2026-10-13, 27 items, newest 2026-10-13 12:47 UTC"
+
+- id: wscn-hot
+  name: "华尔街见闻最热"
+  url: "{rsshub}/wallstreetcn/hot"
+  kind: rss
+  section: trend
+  subsection: null
+  tier: aggregator
+  lang: zh
+  priority: 5
+  notes: "verified 2026-10-13, 10 items, newest 2026-10-13 08:17 UTC"
+
+- id: 36kr-newsflashes
+  name: "36氪快讯"
+  url: "{rsshub}/36kr/newsflashes"
+  kind: rss
+  section: tech
+  subsection: null
+  tier: editorial
+  lang: zh
+  priority: 7
+  notes: "verified 2026-10-13, 20 items, newest 2026-10-13 12:51 UTC"
+
+- id: 36kr-hot-list
+  name: "36氪热榜"
+  url: "{rsshub}/36kr/hot-list"
+  kind: rss
+  section: trend
+  subsection: null
+  tier: aggregator
+  lang: zh
+  priority: 5
+  notes: "verified 2026-10-13, 8 items, newest 2026-10-13 08:28 UTC"
+
+- id: 36kr-embodied
+  name: "36氪·具身智能"
+  url: "{rsshub}/36kr/search/articles/具身智能"
+  kind: rss
+  section: ai
+  subsection: embodied
+  tier: editorial
+  lang: zh
+  priority: 7
+  notes: "verified 2026-10-13, 20 items, newest 2026-10-13 12:28 UTC"
+
+- id: thepaper-featured
+  name: "澎湃新闻头条"
+  url: "{rsshub}/thepaper/featured"
+  kind: rss
+  section: global
+  subsection: null
+  tier: editorial
+  lang: zh
+  priority: 6
+  notes: "verified 2026-10-13, 19 items, newest 2026-10-13 12:43 UTC"
+
+- id: huxiu-article
+  name: "虎嗅资讯"
+  url: "{rsshub}/huxiu/article"
+  kind: rss
+  section: tech
+  subsection: null
+  tier: editorial
+  lang: zh
+  priority: 6
+  notes: "verified 2026-10-13, 20 items, newest 2026-10-13 12:50 UTC"
+
+- id: huxiu-moment
+  name: "虎嗅24小时"
+  url: "{rsshub}/huxiu/moment"
+  kind: rss
+  section: tech
+  subsection: null
+  tier: editorial
+  lang: zh
+  priority: 5
+  notes: "verified 2026-10-13, 20 items, newest 2026-10-13 12:50 UTC"
+
+- id: qbitai-news
+  name: "量子位资讯"
+  url: "{rsshub}/qbitai/category/资讯"
+  kind: rss
+  section: ai
+  subsection: llm
+  tier: editorial
+  lang: zh
+  priority: 8
+  notes: "verified 2026-10-13, 10 items, newest 2026-10-13 11:05 UTC"
+
+- id: yicai-brief
+  name: "第一财经·正在"
+  url: "{rsshub}/yicai/brief"
+  kind: rss
+  section: finance
+  subsection: null
+  tier: editorial
+  lang: zh
+  priority: 7
+  notes: "verified 2026-10-13, 50 items, newest 2026-10-13 12:45 UTC"
+
+- id: yicai-latest
+  name: "第一财经·最新"
+  url: "{rsshub}/yicai/latest"
+  kind: rss
+  section: finance
+  subsection: null
+  tier: editorial
+  lang: zh
+  priority: 6
+  notes: "verified 2026-10-13, 30 items, newest 2026-10-13 12:45 UTC"
+
+- id: caixin-latest
+  name: "财新最新文章"
+  url: "{rsshub}/caixin/latest"
+  kind: rss
+  section: finance
+  subsection: null
+  tier: editorial
+  lang: zh
+  priority: 7
+  notes: "verified 2026-10-13, 20 items, newest 2026-10-13 12:38 UTC"
+
+- id: gelonghui-live
+  name: "格隆汇快讯"
+  url: "{rsshub}/gelonghui/live"
+  kind: rss
+  section: finance
+  subsection: null
+  tier: editorial
+  lang: zh
+  priority: 6
+  notes: "verified 2026-10-13, 15 items, newest 2026-10-13 12:52 UTC"
+
+- id: jin10
+  name: "金十数据快讯"
+  url: "{rsshub}/jin10"
+  kind: rss
+  section: finance
+  subsection: null
+  tier: editorial
+  lang: zh
+  priority: 7
+  notes: "verified 2026-10-13, 20 items, newest 2026-10-13 12:51 UTC"
+
+- id: hf-daily-papers
+  name: "HF Daily Papers"
+  url: "{rsshub}/huggingface/daily-papers"
+  kind: rss
+  section: ai
+  subsection: llm
+  tier: community
+  lang: en
+  priority: 7
+  notes: "verified 2026-10-13, 15 items, newest 2026-10-08 20:00 UTC"
+
+- id: hf-blog
+  name: "Hugging Face Blog"
+  url: "{rsshub}/huggingface/blog"
+  kind: rss
+  section: ai
+  subsection: llm
+  tier: official
+  lang: en
+  priority: 6
+  notes: "verified 2026-10-13, 14 items, newest 2026-10-09 15:20 UTC"
+
+- id: hn-best
+  name: "Hacker News Best"
+  url: "{rsshub}/hackernews/best"
+  kind: rss
+  section: trend
+  subsection: null
+  tier: community
+  lang: en
+  priority: 6
+  notes: "verified 2026-10-13, 30 items, newest 2026-10-13 04:40 UTC"
+
+- id: sspai-index
+  name: "少数派首页"
+  url: "{rsshub}/sspai/index"
+  kind: rss
+  section: tech
+  subsection: null
+  tier: editorial
+  lang: zh
+  priority: 4
+  notes: "verified 2026-10-13, 10 items, newest 2026-10-13 09:00 UTC"
+
+- id: miit-zcwj
+  name: "工信部·政策文件"
+  url: "{rsshub}/gov/miit/zcwj"
+  kind: rss
+  section: ai
+  subsection: policy
+  tier: official
+  lang: zh
+  priority: 7
+  notes: "verified 2026-10-13, 10 items, newest 2026-10-10 01:57 UTC"
+
+- id: miit-yjzj
+  name: "工信部·意见征集"
+  url: "{rsshub}/gov/miit/yjzj"
+  kind: rss
+  section: ai
+  subsection: policy
+  tier: official
+  lang: zh
+  priority: 6
+  notes: "verified 2026-10-13, 24 items, newest 2026-10-10 07:00 UTC"
+
+- id: csrc-news
+  name: "证监会·证监会要闻"
+  url: "{rsshub}/gov/csrc/news/c100028/common_xq_list.shtml"
+  kind: rss
+  section: finance
+  subsection: null
+  tier: official
+  lang: zh
+  priority: 7
+  notes: "verified 2026-10-13, 18 items, newest 2026-10-12 03:08 UTC"
+
+- id: ndrc-xwdt
+  name: "发改委·新闻动态"
+  url: "{rsshub}/gov/ndrc/xwdt"
+  kind: rss
+  section: finance
+  subsection: null
+  tier: official
+  lang: zh
+  priority: 6
+  notes: "verified 2026-10-13, 25 items, newest 2026-10-13 02:40 UTC"
+
+- id: ndrc-fggz
+  name: "发改委·发展改革工作"
+  url: "{rsshub}/gov/ndrc/fggz"
+  kind: rss
+  section: finance
+  subsection: null
+  tier: official
+  lang: zh
+  priority: 5
+  notes: "verified 2026-10-13, 25 items, newest 2026-10-12 02:45 UTC"
+
+- id: nfra-915
+  name: "金融监管总局·监管动态"
+  url: "{rsshub}/gov/nfra/915"
+  kind: rss
+  section: finance
+  subsection: null
+  tier: official
+  lang: zh
+  priority: 5
+  notes: "verified 2026-10-13, 18 items, newest 2026-10-09 08:13 UTC"
+
+- id: stats-zxfb
+  name: "国家统计局·最新发布"
+  url: "{rsshub}/gov/stats/sj/zxfb"
+  kind: rss
+  section: finance
+  subsection: null
+  tier: official
+  lang: zh
+  priority: 7
+  notes: "verified 2026-10-13, 15 items, newest 2026-10-09 01:30 UTC"
+
+- id: cs-com
+  name: "中证网"
+  url: "{rsshub}/cs"
+  kind: rss
+  section: finance
+  subsection: null
+  tier: editorial
+  lang: zh
+  priority: 5
+  notes: "verified 2026-10-13, 21 items, newest 2026-10-12 21:53 UTC"
+
+- id: tmtpost-new
+  name: "钛媒体最新"
+  url: "{rsshub}/tmtpost/new"
+  kind: rss
+  section: tech
+  subsection: null
+  tier: editorial
+  lang: zh
+  priority: 5
+  notes: "verified 2026-10-13, 30 items, newest 2026-10-13 12:48 UTC"
+
+- id: leiphone
+  name: "雷峰网最新"
+  url: "{rsshub}/leiphone"
+  kind: rss
+  section: tech
+  subsection: null
+  tier: editorial
+  lang: zh
+  priority: 5
+  notes: "verified 2026-10-13, 10 items, newest 2026-10-13 09:20 UTC"
+
+- id: leiphone-flash
+  name: "雷峰网业界资讯"
+  url: "{rsshub}/leiphone/newsflash"
+  kind: rss
+  section: tech
+  subsection: null
+  tier: editorial
+  lang: zh
+  priority: 5
+  notes: "verified 2026-10-13, 15 items, newest 2026-10-12 15:38 UTC"
+
+- id: ifanr-digest
+  name: "爱范儿快讯"
+  url: "{rsshub}/ifanr/digest"
+  kind: rss
+  section: tech
+  subsection: null
+  tier: editorial
+  lang: zh
+  priority: 4
+  notes: "verified 2026-10-13, 20 items, newest 2026-10-12 02:33 UTC"
+
+- id: aibase-news
+  name: "AIbase 资讯"
+  url: "{rsshub}/aibase/news"
+  kind: rss
+  section: ai
+  subsection: business
+  tier: aggregator
+  lang: zh
+  priority: 6
+  notes: "verified 2026-10-13, 30 items, newest 2026-10-14 00:41 UTC (source timestamps appear +8h shifted)"
+
+- id: aibase-daily
+  name: "AIbase AI日报"
+  url: "{rsshub}/aibase/daily"
+  kind: rss
+  section: ai
+  subsection: business
+  tier: aggregator
+  lang: zh
+  priority: 6
+  notes: "verified 2026-10-13, 10 items, newest 2026-10-13 22:58 UTC (source timestamps appear +8h shifted)"
+
+- id: baai-hub
+  name: "智源社区"
+  url: "{rsshub}/baai/hub"
+  kind: rss
+  section: ai
+  subsection: llm
+  tier: community
+  lang: zh
+  priority: 5
+  notes: "verified 2026-10-13, 6 items, newest 2026-10-13 12:50 UTC"
+
+- id: modelscope-learn
+  name: "ModelScope 研习社"
+  url: "{rsshub}/modelscope/learn"
+  kind: rss
+  section: ai
+  subsection: llm
+  tier: official
+  lang: zh
+  priority: 4
+  notes: "verified 2026-10-13, 18 items, newest 2026-10-13 12:23 UTC"
+
+- id: jiemian-65
+  name: "界面新闻·科技"
+  url: "{rsshub}/jiemian/lists/65"
+  kind: rss
+  section: tech
+  subsection: null
+  tier: editorial
+  lang: zh
+  priority: 5
+  notes: "verified 2026-10-13, 9 items, newest 2026-10-13 08:17 UTC"
+
+- id: openai-news
+  name: "OpenAI News"
+  url: "{rsshub}/openai/news"
+  kind: rss
+  section: ai
+  subsection: llm
+  tier: official
+  lang: en
+  priority: 9
+  notes: "verified 2026-10-13, 10 items, newest 2026-10-09 07:00 UTC"
+
+- id: openai-research
+  name: "OpenAI Research"
+  url: "{rsshub}/openai/research"
+  kind: rss
+  section: ai
+  subsection: llm
+  tier: official
+  lang: en
+  priority: 8
+  notes: "verified 2026-10-13, 10 items, newest 2026-10-06 12:00 UTC"
+
+- id: anthropic-news
+  name: "Anthropic News"
+  url: "{rsshub}/anthropic/news"
+  kind: rss
+  section: ai
+  subsection: llm
+  tier: official
+  lang: en
+  priority: 9
+  notes: "verified 2026-10-13, 10 items, newest 2026-10-08 07:00 UTC"
+
+- id: deepmind-blog
+  name: "Google DeepMind Blog"
+  url: "{rsshub}/deepmind/blog"
+  kind: rss
+  section: ai
+  subsection: llm
+  tier: official
+  lang: en
+  priority: 8
+  notes: "verified 2026-10-13, 100 items, newest 2026-10-06 19:57 UTC"
+
+- id: mittr-ai
+  name: "MIT Tech Review · AI"
+  url: "{rsshub}/technologyreview/artificial-intelligence"
+  kind: rss
+  section: ai
+  subsection: business
+  tier: editorial
+  lang: en
+  priority: 6
+  notes: "verified 2026-10-13, 10 items, newest 2026-10-13 17:00 UTC (source timestamps appear +8h shifted)"
+
+- id: techcrunch
+  name: "TechCrunch"
+  url: "{rsshub}/techcrunch/news"
+  kind: rss
+  section: tech
+  subsection: null
+  tier: editorial
+  lang: en
+  priority: 6
+  notes: "verified 2026-10-13, 10 items, newest 2026-10-13 19:40 UTC (source timestamps appear +8h shifted)"
+
+- id: theverge
+  name: "The Verge"
+  url: "{rsshub}/theverge"
+  kind: rss
+  section: tech
+  subsection: null
+  tier: editorial
+  lang: en
+  priority: 5
+  notes: "verified 2026-10-13, 10 items, newest 2026-10-13 10:32 UTC"
+
+- id: coolpapers-csai
+  name: "Cool Papers cs.AI"
+  url: "{rsshub}/papers/category/arxiv/cs.AI"
+  kind: rss
+  section: ai
+  subsection: llm
+  tier: aggregator
+  lang: en
+  priority: 5
+  notes: "verified 2026-10-13, 50 items, newest 2026-10-09 17:59 UTC"
+
+- id: the-batch
+  name: "DeepLearning.AI The Batch"
+  url: "{rsshub}/deeplearning/the-batch"
+  kind: rss
+  section: ai
+  subsection: business
+  tier: editorial
+  lang: en
+  priority: 6
+  notes: "verified 2026-10-13, 16 items, newest 2026-10-09 14:00 UTC"
+
+- id: people-headline
+  name: "人民网首页头条"
+  url: "{rsshub}/people"
+  kind: rss
+  section: global
+  subsection: null
+  tier: official
+  lang: zh
+  priority: 5
+  notes: "verified 2026-10-13, 30 items, newest 2026-10-13 10:09 UTC"
+
+- id: xinhua-news
+  name: "新华社新闻"
+  url: "{rsshub}/news/xhsxw"
+  kind: rss
+  section: global
+  subsection: null
+  tier: official
+  lang: zh
+  priority: 6
+  notes: "verified 2026-10-13, 100 items, newest 2026-10-13 12:44 UTC"
+
+- id: leiphone-robot
+  name: "雷峰网·机器人"
+  url: "{rsshub}/leiphone/category/robot"
+  kind: rss
+  section: ai
+  subsection: embodied
+  tier: editorial
+  lang: zh
+  priority: 6
+  notes: "verified 2026-10-13, 10 items, newest 2026-10-12 07:21 UTC"
+
+- id: leiphone-academic
+  name: "雷峰网·AI学术"
+  url: "{rsshub}/leiphone/category/academic"
+  kind: rss
+  section: ai
+  subsection: llm
+  tier: editorial
+  lang: zh
+  priority: 5
+  notes: "verified 2026-10-13, 10 items, newest 2026-09-30 07:35 UTC"
+
+- id: leiphone-industry
+  name: "雷峰网·业界"
+  url: "{rsshub}/leiphone/category/industrynews"
+  kind: rss
+  section: tech
+  subsection: null
+  tier: editorial
+  lang: zh
+  priority: 5
+  notes: "verified 2026-10-13, 10 items, newest 2026-10-13 07:40 UTC"
+
+- id: 36kr-robot
+  name: "36氪·机器人"
+  url: "{rsshub}/36kr/search/articles/机器人"
+  kind: rss
+  section: ai
+  subsection: embodied
+  tier: editorial
+  lang: zh
+  priority: 6
+  notes: "verified 2026-10-13, 20 items, newest 2026-10-13 12:50 UTC"
+
+- id: 36kr-llm
+  name: "36氪·大模型"
+  url: "{rsshub}/36kr/search/articles/大模型"
+  kind: rss
+  section: ai
+  subsection: llm
+  tier: editorial
+  lang: zh
+  priority: 7
+  notes: "verified 2026-10-13, 20 items, newest 2026-10-13 12:50 UTC"
+
+- id: 36kr-embodied-flash
+  name: "36氪快讯·具身智能"
+  url: "{rsshub}/36kr/search/newsflashes/具身智能"
+  kind: rss
+  section: ai
+  subsection: embodied
+  tier: editorial
+  lang: zh
+  priority: 6
+  notes: "verified 2026-10-13, 20 items, newest 2026-10-13 10:37 UTC"
+
+- id: cls-depth-kechuang
+  name: "财联社深度·科创"
+  url: "{rsshub}/cls/depth/1111"
+  kind: rss
+  section: tech
+  subsection: null
+  tier: editorial
+  lang: zh
+  priority: 6
+  notes: "verified 2026-10-13, 30 items, newest 2026-10-13 12:32 UTC"
+
+- id: wscn-news-ai
+  name: "华尔街见闻·硬AI"
+  url: "{rsshub}/wallstreetcn/news/ai"
+  kind: rss
+  section: ai
+  subsection: business
+  tier: editorial
+  lang: zh
+  priority: 7
+  notes: "verified 2026-10-13, 25 items, newest 2026-10-13 12:02 UTC"
+
+- id: coolpapers-csro
+  name: "Cool Papers cs.RO"
+  url: "{rsshub}/papers/category/arxiv/cs.RO"
+  kind: rss
+  section: ai
+  subsection: embodied
+  tier: aggregator
+  lang: en
+  priority: 5
+  notes: "verified 2026-10-13, 50 items, newest 2026-10-09 17:59 UTC"
+
+- id: coolpapers-cscl
+  name: "Cool Papers cs.CL"
+  url: "{rsshub}/papers/category/arxiv/cs.CL"
+  kind: rss
+  section: ai
+  subsection: llm
+  tier: aggregator
+  lang: en
+  priority: 5
+  notes: "verified 2026-10-13, 50 items, newest 2026-10-09 17:50 UTC"
+
+- id: hf-models-deepseek
+  name: "HF: deepseek-ai models"
+  url: "{rsshub}/huggingface/models/deepseek-ai"
+  kind: rss
+  section: ai
+  subsection: llm
+  tier: official
+  lang: en
+  priority: 7
+  notes: "verified 2026-10-13, 30 items, newest 2026-10-12 16:45 UTC"
+
+- id: hf-models-qwen
+  name: "HF: Qwen models"
+  url: "{rsshub}/huggingface/models/Qwen"
+  kind: rss
+  section: ai
+  subsection: llm
+  tier: official
+  lang: en
+  priority: 7
+  notes: "verified 2026-10-13, 30 items, newest 2026-10-12 16:45 UTC"
+
+- id: aibase-topic
+  name: "AIbase 标签"
+  url: "{rsshub}/aibase/topic"
+  kind: rss
+  section: ai
+  subsection: business
+  tier: aggregator
+  lang: zh
+  priority: 4
+  notes: "verified 2026-10-13, 19 items, newest 2026-10-12 23:53 UTC"
+
+- id: miit-kjs
+  name: "工信部·科技司文件"
+  url: "{rsshub}/gov/miit/wjfb/kjs"
+  kind: rss
+  section: ai
+  subsection: policy
+  tier: official
+  lang: zh
+  priority: 5
+  notes: "verified 2026-10-13, 24 items, newest 2026-10-10 07:00 UTC"

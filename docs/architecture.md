@@ -1,0 +1,38 @@
+# Architecture
+
+```
+fetch (defaults/sources*.yaml) ─► fresh_items ─► pool.json.gz ─► cluster ─► triage_pool ─► LLM triage ─► merge_events
+   └ cache/<day>/        (freshness,      (frozen input)  (CJK-aware   (heuristic    (section,     (slug, URL,
+                          cross-day URL)                   Jaccard)     pre-rank)     importance)   title sim)
+                                                                                                      │
+ digest.json ◄─ wrap ◄─ grounded() ◄─ write_cards ◄─ enrich (full text) ◄─ enforce ◄─ LLM editor ◄────┘
+     │         (cover,  (numbers,     (LLM, batched)  (trafilatura,          (quotas,   (lineup,
+     │          take)    quotes)                       text cache)            diversity) headline)
+     ├─► render: Discord brief · WhatsApp · full Markdown ─► deliver (OpenClaw) ─► seen.sqlite
+     └─► archive: git repo (md/json/jsonl, RSS, indexes, weekly/monthly) · Obsidian · evolve (self-maintenance)
+```
+
+## Modules
+
+| Module | Responsibility |
+|---|---|
+| `fetch.py` | Source adapters (RSS/Atom, HN Algolia, Hugging Face papers/models/spaces, GitHub search, sitemaps, HTML lists, WordPress JSON, alphaXiv…), per-day raw cache, filters |
+| `process.py` | Seen store (first-seen dates for undated items, delivered URLs), freshness window, near-duplicate clustering, heuristic pre-score |
+| `pool.py` | The frozen daily input; rebuild a past day from the raw cache |
+| `editorial.py` | LLM triage, event merge, editor-in-chief with code-enforced quotas, full-text enrichment, card writing, grounding checks, cover/wrap-up |
+| `pipeline.py` | Pool → digest; shared by `daily` and `replay` so replays measure the shipping code |
+| `llm.py` | OpenAI-compatible JSON calls, retries, same-provider fallback, usage stats |
+| `render.py`, `deliver.py`, `reports.py` | Markdown and chat rendering; delivery to Discord webhooks, Telegram, or Discord/WhatsApp via OpenClaw, with a per-message ledger (retries never double-send); weekly and monthly reports |
+| `archive.py`, `site.py`, `summaries.py` | Git archive with sanitization and secret scan, browsable indexes, LLM-written weekly and monthly summaries |
+| `evolve.py` | Source health (auto-disable/re-enable), publisher feed discovery, people discovery, taxonomy signals |
+| `net.py` | Safe fetching of third-party pages: http(s) only, public hosts only (re-checked on redirects), size caps, robots.txt, one honest User-Agent |
+| `evals/` | Metrics, recall against golden days, claim audit, blinded A/B |
+
+## Design rules
+
+1. **The model proposes, code disposes.** Quotas, dedup, diversity, follow-up labels, number grounding and output sanitizing are deterministic checks after every LLM step.
+   Fetched text is treated as untrusted data: it is serialized as JSON in prompts, and model output is stripped of links, markup and mentions.
+2. **Everything is replayable.** The daily pool and article texts are saved, and `factpack replay` reruns the shipping pipeline on them.
+3. **Never double-send, never rewrite history.** `factpack daily` is idempotent: it takes a lock, reuses an existing edition, and only sends to targets that haven't received it.
+4. **Self-maintenance is reviewable.** `evolve` writes only to the instance's `state/` (or `<data home>/data/state` without an instance) and logs every change in `CHANGELOG-evolve.md`. New publishers wait in `sources.pending.yaml` until you approve them.
+5. **Measure before merging.** See [eval/README.md](../eval/README.md).

@@ -1,0 +1,9 @@
+# Default rules, plus an allowlist for the deliberately fake secrets that exercise the archive sanitizer.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "fake credentials in sanitizer tests"
+paths = ['''tests/test_archive\.py''', '''tests/test_safety\.py''']
+regexTarget = "line"
+regexes = ['''-----BEGIN PRIVATE KEY-----\\nlog at /Users/someone''']

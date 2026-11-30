@@ -1,0 +1,27 @@
+# Example instance settings. Copy this directory somewhere private (e.g. a private git repo), edit it, and point
+# FACTPACK_INSTANCE at it. Everything here is deep-merged over src/factpack/defaults/settings.yaml.
+# Running in Docker? Start from settings.docker.yaml instead.
+brand: FactPack
+timezone: America/New_York
+
+paths:
+  data_dir: data                     # relative to this instance directory
+
+fetch:
+  sec_user_agent: ""                 # SEC EDGAR sources run only once this holds a real contact, e.g. "FactPack you@yourdomain"
+
+rsshub:
+  base_url: ""                       # e.g. http://127.0.0.1:1200 to enable ~100 RSSHub-based sources
+
+delivery:
+  send_at: "09:00"
+  discord_webhook:
+    enabled: false                   # URL in FACTPACK_DISCORD_WEBHOOK_URL
+  telegram:
+    enabled: false                   # FACTPACK_TELEGRAM_BOT_TOKEN + FACTPACK_TELEGRAM_CHAT_ID
+  discord:
+    enabled: false                   # via the OpenClaw CLI: set target, e.g. "channel:123…"
+  whatsapp:
+    enabled: false                   # via OpenClaw (WhatsApp Web session, not an official API)
+
+archive: {}                          # optional: set repo (a local clone) to commit each delivered day there

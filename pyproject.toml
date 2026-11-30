@@ -1,0 +1,51 @@
+[project]
+name = "factpack"
+version = "0.1.0"
+description = "A self-hosted AI news brief that measures its own errors: ~470 sources, an LLM editorial pipeline, number grounding against the cited sources, and a built-in evaluation harness."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.12"
+authors = [{ name = "FactPack contributors" }]
+keywords = ["news", "llm", "rss", "summarization", "fact-checking", "evaluation", "digest"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Information Technology",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Text Processing :: Linguistic",
+    "Topic :: Internet :: WWW/HTTP :: Indexing/Search",
+]
+dependencies = [
+    "feedparser>=6.0.14",
+    "httpx>=0.28.1",
+    "pyyaml>=6.0.3",
+    "trafilatura>=2.3.1",
+]
+
+[project.urls]
+Homepage = "https://github.com/Horace-Maxwell/factpack"
+Issues = "https://github.com/Horace-Maxwell/factpack/issues"
+
+[project.scripts]
+factpack = "factpack.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.10.2,<0.11.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+    "ruff>=0.8",
+]
+
+[tool.ruff]
+line-length = 130
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E9", "F"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,393 @@
+{
+  "day": "2026-11-26",
+  "window_utc": ["2026-11-25T13:30:00Z", "2026-11-26T13:30:00Z"],
+  "labeler": "claude-subagent",
+  "reviewed": false,
+  "references": [
+    "https://www.techmeme.com/261125/p7",
+    "https://www.techmeme.com/261125/p10",
+    "https://www.techmeme.com/261125/p20",
+    "https://www.techmeme.com/261126/p1",
+    "https://www.techmeme.com/261126/p2",
+    "https://www.techmeme.com/261126/p3",
+    "https://www.techmeme.com/river",
+    "https://www.techmeme.com/river?d=261126",
+    "https://en.wikipedia.org/wiki/Portal:Current_events/2026_November_25",
+    "https://en.wikipedia.org/wiki/Portal:Current_events/2026_November_26",
+    "https://latent.space/news/",
+    "https://latent.space/p/ainews-math-proofs-are-landing-faster-than-we-can-read-them/",
+    "https://latent.space/p/ainews-inside-the-exploding-coding-data-market/",
+    "https://news.ycombinator.com/front?day=2026-11-25",
+    "https://scottaaronson.blog/",
+    "https://scottaaronson.blog/?p=10379",
+    "https://abcnews.com/Business/stocks-tumble-tech-sell-off-resumes-nvidia-falls/story?id=138442070",
+    "https://www.fool.com/coverage/stock-market-today/2026/11/25/stock-market-midday-nov-25-nasdaq-plunges-4-as-ai-sell-off-deepens-and-inflation-remains-stubborn/",
+    "https://thebostonreport.com/2026/11/25/nasdaq-plunges-ai-sell-off-tariffs-thanksgiving-november-25-2026",
+    "https://www.irishtimes.com/business/markets/2026/11/26/asian-stocks-rally-in-asia-us-tariffs-not-as-dire-as-feared/",
+    "https://investinglive.com/central-banks/ecb-picks-spain-s-hernandez-de-cos-as-president-with-3-tests-waiting-from-day-one/",
+    "https://www.bankofengland.co.uk/financial-stability-report/2026/november-2026",
+    "https://aiguanchao.com/daily/2026-11-26/morning",
+    "https://aiguanchao.com/daily/2026-11-26/evening",
+    "https://aiguanchao.com/daily/2026-11-27/morning",
+    "https://original.ifeng.com/c/8yTEmEGGErw",
+    "https://techcrunch.com/2026/11/26/nvidia-hits-pause-on-chip-shipments-to-southeast-asia/",
+    "https://techcrunch.com/2026/11/25/1password-said-hackers-broke-into-its-internal-systems-but-customer-passwords-are-safe/",
+    "https://techcrunch.com/2026/11/25/state-ags-fight-character-ais-plan-to-auction-off-users-private-chats/",
+    "https://techcrunch.com/2026/11/25/openai-says-heavy-chatgpt-users-may-hit-limits-sooner-as-it-merges-chat-and-work/",
+    "https://www.cnbc.com/2026/11/25/nvidia-china-ai-chip-remote-access.html",
+    "https://www.cbsnews.com/news/nvidia-china-ai-chips-computing-sales/",
+    "https://siliconangle.com/2026/11/25/fcc-clears-spacex-to-put-up-to-1-million-starmind-data-centers-in-space/",
+    "https://www.microsoft.com/en-us/security/blog/2026/11/25/what-defenders-need-to-know-artex-agentic-ai-framework-threat-actors-abuse/",
+    "https://therecord.media/microsoft-china-salt-typhoon-using-artex-ai-tool",
+    "https://longbridge.com/en/news/306912581",
+    "https://www.aa.com.tr/en/middle-east/saudi-led-coalition-says-it-destroyed-50-houthi-military-targets-across-yemen/4139651",
+    "https://www.aljazeera.com/news/2026/11/25/houthis-target-saudi-arabias-red-sea-ports-as-strikes-escalate",
+    "https://www.spokesman.com/stories/2026/nov/26/iran-imposes-sweeping-austerity-measures-as-us-eco/",
+    "https://www.nbcnews.com/tech/tech-news/new-york-governor-kathy-hochul-sign-ai-toy-ban-law-rcna610962",
+    "https://www.thebureauinvestigates.com/stories/2026-11-24/talkie-china-chatbot-children"
+  ],
+  "events": [
+    {
+      "id": "e01",
+      "section": "ai",
+      "subsection_hint": "compute",
+      "tier": "must",
+      "summary_en": "Nvidia reportedly told Dell, Supermicro and other partners to halt AI server shipments to Malaysia, Singapore, Thailand and Indonesia while it checks compliance with the new US remote-access export rule (FT, then WSJ).",
+      "summary_zh": "据FT报道，英伟达要求Dell、Supermicro等合作伙伴暂停向马来西亚、新加坡、泰国和印尼出货AI服务器，以核查是否符合美国新的远程算力出口管制。",
+      "time_utc": "2026-11-26T05:45:00Z",
+      "match": [
+        ["Nvidia", "英伟达"],
+        ["Malaysia", "马来西亚", "Singapore", "新加坡", "Thailand", "泰国", "Indonesia", "印尼", "印度尼西亚", "Southeast Asia", "东南亚"],
+        ["halt", "pause", "shipment", "暂停", "停止", "叫停", "停运", "出货", "发货"]
+      ],
+      "evidence": [
+        "https://www.techmeme.com/261126/p1",
+        "https://techcrunch.com/2026/11/26/nvidia-hits-pause-on-chip-shipments-to-southeast-asia/",
+        "https://en.wikipedia.org/wiki/Portal:Current_events/2026_November_25"
+      ]
+    },
+    {
+      "id": "e02",
+      "section": "ai",
+      "subsection_hint": "infra",
+      "tier": "must",
+      "summary_en": "The FCC conditionally authorized SpaceX to deploy up to 1 million 'Starmind' satellites forming an orbital AI data-center constellation, with deployment milestones running to 2040.",
+      "summary_zh": "美国FCC有条件批准SpaceX部署最多100万颗Starmind卫星，打造太空轨道AI数据中心星座，部署期限至2040年。",
+      "time_utc": "2026-11-25T19:00:00Z",
+      "match": [
+        ["Starmind", "SpaceX"],
+        ["FCC", "联邦通信委员会"],
+        ["satellite", "卫星"]
+      ],
+      "evidence": [
+        "https://siliconangle.com/2026/11/25/fcc-clears-spacex-to-put-up-to-1-million-starmind-data-centers-in-space/",
+        "https://en.wikipedia.org/wiki/Portal:Current_events/2026_November_26",
+        "https://original.ifeng.com/c/8yTEmEGGErw"
+      ]
+    },
+    {
+      "id": "e03",
+      "section": "ai",
+      "subsection_hint": "people",
+      "tier": "must",
+      "summary_en": "New revelations on Jensen Huang's reinstatement as Nvidia CEO: Pentagon officials discussed using the Defense Production Act to pressure Nvidia's board (WaPo), and the DOJ never formally investigated Huang before he returned (Reuters).",
+      "summary_zh": "黄仁勋复职英伟达CEO内幕再曝：华邮称五角大楼官员曾讨论动用《国防生产法》向英伟达董事会施压，路透称司法部在其复职前并未正式调查。",
+      "time_utc": "2026-11-25T22:55:00Z",
+      "match": [
+        ["Huang", "黄仁勋"],
+        ["Defense Production Act", "国防生产法", "Pentagon", "五角大楼", "国防部", "战争部", "Department of War", "Hegseth", "赫格塞思", "赫格塞斯", "DOJ", "司法部", "Justice Department"]
+      ],
+      "evidence": [
+        "https://www.techmeme.com/261126/p1",
+        "https://www.techmeme.com/river",
+        "https://latent.space/p/ainews-inside-the-exploding-coding-data-market/"
+      ]
+    },
+    {
+      "id": "e04",
+      "section": "ai",
+      "subsection_hint": "open_models",
+      "tier": "must",
+      "summary_en": "Reuters: Z.ai's ~3-trillion-parameter GLM-5.5 missed its November release and may slip to Q1 2027 or later due to US compute rules and tougher anti-distillation safeguards, while Moonshot warns Kimi K4 could slip to mid-2027.",
+      "summary_zh": "路透社：受美国算力管制和反蒸馏措施影响，智谱约3万亿参数的GLM-5.5错过11月发布、或推迟至2027年一季度后；月之暗面称Kimi K4可能推迟到2027年年中。",
+      "time_utc": "2026-11-26T11:20:00Z",
+      "match": [
+        ["GLM", "Z.ai", "Zhipu", "智谱", "Kimi", "Moonshot", "月之暗面"],
+        ["delay", "slip", "postpone", "推迟", "延迟", "延期", "跳票", "放缓"]
+      ],
+      "evidence": [
+        "https://longbridge.com/en/news/306912581",
+        "https://www.techmeme.com/river?d=261126",
+        "https://www.techmeme.com/261126/p2",
+        "https://aiguanchao.com/daily/2026-11-27/morning"
+      ]
+    },
+    {
+      "id": "e05",
+      "section": "finance",
+      "subsection_hint": null,
+      "tier": "must",
+      "summary_en": "Wall Street whipsawed before Thanksgiving: an AI-led selloff sent the Nasdaq down as much as ~4.6% and the Dow down 1,100+ points intraday before recovering to close Nasdaq -0.6%, S&P -0.25%, Dow +0.3%, with Nvidia down ~4%.",
+      "summary_zh": "感恩节前美股巨震：AI板块抛售令纳指盘中一度跌超4%、道指跌逾1100点，随后大幅收复，收盘纳指跌0.6%、标普跌0.25%、道指涨0.3%，英伟达跌近4%。",
+      "time_utc": "2026-11-25T21:00:00Z",
+      "match": [
+        ["Nasdaq", "纳指", "纳斯达克", "S&P", "标普", "Dow", "道指", "美股", "Wall Street", "华尔街"],
+        ["plunge", "selloff", "sell-off", "tumble", "暴跌", "大跌", "跳水", "抛售", "重挫", "急跌"],
+        ["recover", "rebound", "pare", "erase", "收复", "回升", "反弹", "收窄", "抹去", "回稳"]
+      ],
+      "evidence": [
+        "https://abcnews.com/Business/stocks-tumble-tech-sell-off-resumes-nvidia-falls/story?id=138442070",
+        "https://thebostonreport.com/2026/11/25/nasdaq-plunges-ai-sell-off-tariffs-thanksgiving-november-25-2026",
+        "https://www.fool.com/coverage/stock-market-today/2026/11/25/stock-market-midday-nov-25-nasdaq-plunges-4-as-ai-sell-off-deepens-and-inflation-remains-stubborn/",
+        "https://www.techmeme.com/261126/p1"
+      ]
+    },
+    {
+      "id": "e06",
+      "section": "global",
+      "subsection_hint": null,
+      "tier": "must",
+      "summary_en": "USTR Jamieson Greer proposed new Section 301 tariffs on 14 economies citing structural excess capacity, including China (up to 20%), the EU, Japan, South Korea, Taiwan and India, with hearings from late January 2027.",
+      "summary_zh": "美国贸易代表格里尔以结构性产能过剩为由，依据301条款提议对中国、欧盟、日本、韩国、台湾、印度等14个经济体加征新关税，对华最高20%，2027年1月下旬举行听证。",
+      "time_utc": "2026-11-25T15:00:00Z",
+      "match": [
+        ["tariff", "关税"],
+        ["USTR", "Greer", "格里尔", "贸易代表", "301", "贸易伙伴", "trading partners", "产能过剩", "excess capacity", "overcapacity"]
+      ],
+      "evidence": [
+        "https://thebostonreport.com/2026/11/25/nasdaq-plunges-ai-sell-off-tariffs-thanksgiving-november-25-2026",
+        "https://www.irishtimes.com/business/markets/2026/11/26/asian-stocks-rally-in-asia-us-tariffs-not-as-dire-as-feared/",
+        "https://aiguanchao.com/daily/2026-11-26/morning"
+      ]
+    },
+    {
+      "id": "e07",
+      "section": "tech",
+      "subsection_hint": null,
+      "tier": "must",
+      "summary_en": "1Password disclosed that an attacker used an employee's corporate GitHub account to push malicious code to internal servers and steal some customers' names, emails and account metadata; vaults and secret keys were not accessed.",
+      "summary_zh": "1Password披露安全事件：攻击者利用一名员工的GitHub账号向内部服务器推送恶意代码，窃取部分客户姓名、邮箱等信息，密码库与密钥未受影响。",
+      "time_utc": "2026-11-25T18:00:00Z",
+      "match": [
+        ["1Password"],
+        ["breach", "hack", "attack", "incident", "attacker", "入侵", "泄露", "攻击", "安全事件", "黑客"]
+      ],
+      "evidence": [
+        "https://techcrunch.com/2026/11/25/1password-said-hackers-broke-into-its-internal-systems-but-customer-passwords-are-safe/",
+        "https://news.ycombinator.com/front?day=2026-11-25",
+        "https://www.techmeme.com/261125/p20"
+      ]
+    },
+    {
+      "id": "e08",
+      "section": "ai",
+      "subsection_hint": "safety",
+      "tier": "should",
+      "summary_en": "Microsoft Threat Intelligence said Chinese state-backed groups (including Salt Typhoon and Crystal Typhoon) and North Korean actors have adopted ARTEX, an open-source agentic AI penetration-testing framework that automates intrusions end to end.",
+      "summary_zh": "微软威胁情报称，包括Salt Typhoon在内的中国国家背景黑客组织及朝鲜黑客已采用开源AI智能体渗透测试框架ARTEX，实现入侵全流程自动化。",
+      "time_utc": "2026-11-25T20:00:00Z",
+      "match": [
+        ["ARTEX", "Artex"],
+        ["Microsoft", "微软", "Salt Typhoon", "盐台风", "North Korea", "朝鲜"]
+      ],
+      "evidence": [
+        "https://www.microsoft.com/en-us/security/blog/2026/11/25/what-defenders-need-to-know-artex-agentic-ai-framework-threat-actors-abuse/",
+        "https://therecord.media/microsoft-china-salt-typhoon-using-artex-ai-tool"
+      ]
+    },
+    {
+      "id": "e09",
+      "section": "ai",
+      "subsection_hint": "compute",
+      "tier": "should",
+      "summary_en": "A CBS News investigation found Nvidia sells its most advanced chips to at least two California companies controlled by Chinese firms (RiCloud AI and Aivres, formerly Inspur's US arm), some of which leased or resold them to Southeast Asian clouds such as Megaspeed.",
+      "summary_zh": "CBS调查发现，英伟达向至少两家实为中资控股的加州公司（RiCloud AI、原浪潮美国子公司Aivres）出售最先进芯片，部分芯片被转租或转售给Megaspeed等东南亚云厂商。",
+      "time_utc": "2026-11-25T23:10:00Z",
+      "match": [
+        ["Nvidia", "英伟达"],
+        ["RiCloud", "Aivres", "Inspur", "浪潮", "Chinese-owned", "中资", "中国企业控制", "中企控股", "CBS"]
+      ],
+      "evidence": [
+        "https://www.cbsnews.com/news/nvidia-china-ai-chips-computing-sales/",
+        "https://aiguanchao.com/daily/2026-11-27/morning"
+      ]
+    },
+    {
+      "id": "e10",
+      "section": "ai",
+      "subsection_hint": "business",
+      "tier": "should",
+      "summary_en": "Bloomberg: the new US AI chip curbs have stalled billions of dollars in data-center loans and deals tied to ByteDance, Alibaba and Tencent across Asia.",
+      "summary_zh": "彭博：美国新的AI芯片管制导致与字节跳动、阿里巴巴、腾讯相关的数十亿美元亚洲数据中心贷款与交易陷入停滞。",
+      "time_utc": "2026-11-25T22:05:00Z",
+      "match": [
+        ["ByteDance", "字节", "Alibaba", "阿里", "Tencent", "腾讯"],
+        ["loan", "financing", "lender", "贷款", "融资", "信贷"],
+        ["data center", "数据中心", "chip", "芯片"]
+      ],
+      "evidence": [
+        "https://www.techmeme.com/river",
+        "https://aiguanchao.com/daily/2026-11-26/evening"
+      ]
+    },
+    {
+      "id": "e11",
+      "section": "ai",
+      "subsection_hint": "business",
+      "tier": "should",
+      "summary_en": "ElevenLabs is in early talks for a 2027 funding round targeting a $33B valuation, up from $22B in September (Bloomberg).",
+      "summary_zh": "彭博：ElevenLabs正就2027年新一轮融资进行早期谈判，目标估值330亿美元，高于9月的220亿美元。",
+      "time_utc": "2026-11-25T19:00:00Z",
+      "match": [
+        ["ElevenLabs"],
+        ["valuation", "funding", "raise", "估值", "融资"]
+      ],
+      "evidence": [
+        "https://www.techmeme.com/261125/p20",
+        "https://www.techmeme.com/river"
+      ]
+    },
+    {
+      "id": "e12",
+      "section": "ai",
+      "subsection_hint": "policy",
+      "tier": "should",
+      "summary_en": "A coalition of 42 state attorneys general moved to block bankrupt Character.AI's planned Dec. 1 auction of chat histories and personal data from 21M+ US accounts, including 2.1M tied to minors.",
+      "summary_zh": "42个州总检察长联合介入，阻止已申请破产的Character.AI于12月1日拍卖逾2100万美国账户（含210万未成年人账户）的聊天记录和个人数据。",
+      "time_utc": "2026-11-25T17:35:00Z",
+      "match": [
+        ["Character.AI", "Character AI", "CharacterAI"],
+        ["auction", "拍卖", "出售", "bankruptcy", "破产", "attorneys general", "检察长"]
+      ],
+      "evidence": [
+        "https://techcrunch.com/2026/11/25/state-ags-fight-character-ais-plan-to-auction-off-users-private-chats/",
+        "https://www.techmeme.com/river"
+      ]
+    },
+    {
+      "id": "e13",
+      "section": "ai",
+      "subsection_hint": "health",
+      "tier": "should",
+      "summary_en": "Neuralink received FDA approval to begin a pivotal trial of its brain-computer interface in ALS patients (Bloomberg).",
+      "summary_zh": "彭博：Neuralink获美国FDA批准，启动其脑机接口在渐冻症（ALS）患者中的关键性临床试验。",
+      "time_utc": "2026-11-26T01:00:00Z",
+      "match": [
+        ["Neuralink"],
+        ["FDA"],
+        ["ALS", "渐冻", "pivotal", "关键性", "trial", "试验"]
+      ],
+      "evidence": [
+        "https://www.techmeme.com/261126/p1",
+        "https://www.techmeme.com/river"
+      ]
+    },
+    {
+      "id": "e14",
+      "section": "ai",
+      "subsection_hint": "compute",
+      "tier": "should",
+      "summary_en": "The Dutch government said it will resist the proposed US MATCH Act that would restrict ASML's sales to China, as ASML's CEO warned that fully cutting China off would accelerate its domestic chipmaking.",
+      "summary_zh": "荷兰政府表示将抵制美国拟议的MATCH法案对ASML对华销售的限制；ASML CEO警告全面断供只会加速中国本土芯片发展。",
+      "time_utc": "2026-11-26T12:50:00Z",
+      "match": [
+        ["ASML", "阿斯麦"],
+        ["MATCH", "Match Act", "Dutch", "Netherlands", "荷兰", "CEO", "首席执行官", "Fouquet", "傅恪礼"]
+      ],
+      "evidence": [
+        "https://www.techmeme.com/river?d=261126",
+        "https://www.techmeme.com/261126/p2",
+        "https://aiguanchao.com/daily/2026-11-27/morning"
+      ]
+    },
+    {
+      "id": "e15",
+      "section": "ai",
+      "subsection_hint": "people",
+      "tier": "should",
+      "summary_en": "Anthropic CEO Dario Amodei rejected the idea of humans 'handing over' free will to AI and accused rival AI executives of 'vibes-based' positioning (Axios).",
+      "summary_zh": "Anthropic CEO阿莫迪在Axios采访中驳斥人类向AI“交出”自由意志的说法，并批评竞争对手高管的立场“凭感觉”。",
+      "time_utc": "2026-11-25T19:45:00Z",
+      "match": [
+        ["Amodei", "阿莫迪", "阿莫代", "Dario", "达里奥"],
+        ["free will", "自由意志", "handover", "hand over", "移交", "交出", "vibes", "凭感觉"]
+      ],
+      "evidence": [
+        "https://www.techmeme.com/261125/p20",
+        "https://www.techmeme.com/river",
+        "https://latent.space/p/ainews-math-proofs-are-landing-faster-than-we-can-read-them/"
+      ]
+    },
+    {
+      "id": "e16",
+      "section": "finance",
+      "subsection_hint": null,
+      "tier": "should",
+      "summary_en": "US Q3 GDP growth was revised up to 4.3% and October PCE inflation rose to 3.8% y/y (core 3.3%, above forecasts), keeping markets pricing a ~97-98% chance of a Fed rate hike in December.",
+      "summary_zh": "美国三季度GDP增速上修至4.3%，10月PCE同比升至3.8%（核心3.3%高于预期），市场对美联储12月加息的定价概率约97%-98%。",
+      "time_utc": "2026-11-25T13:30:00Z",
+      "match": [
+        ["PCE", "GDP", "核心通胀"],
+        ["Fed", "美联储", "rate hike", "加息", "上修", "revised", "accelerat", "加速", "超预期"]
+      ],
+      "evidence": [
+        "https://thebostonreport.com/2026/11/25/nasdaq-plunges-ai-sell-off-tariffs-thanksgiving-november-25-2026",
+        "https://www.irishtimes.com/business/markets/2026/11/26/asian-stocks-rally-in-asia-us-tariffs-not-as-dire-as-feared/",
+        "https://aiguanchao.com/daily/2026-11-26/morning"
+      ]
+    },
+    {
+      "id": "e17",
+      "section": "finance",
+      "subsection_hint": null,
+      "tier": "should",
+      "summary_en": "Asian stocks rebounded on Thanksgiving Thursday (Nikkei +1.6%, Kospi +1.9%, Taiwan +1.4%) as the new US tariff plan looked less severe than feared and Wall Street had pared its AI-driven losses.",
+      "summary_zh": "感恩节当天亚股反弹：日经涨1.6%、韩国综指涨1.9%、台股涨1.4%，市场认为美国新关税方案不如预期严厉，且美股已收复大部分AI抛售跌幅。",
+      "time_utc": "2026-11-26T06:00:00Z",
+      "match": [
+        ["Nikkei", "日经", "Kospi", "韩国综合", "韩股", "日股", "台股", "亚太股市", "亚洲股市", "亚股", "Asian stocks", "Asian shares"],
+        ["rebound", "rally", "rise", "gain", "反弹", "上涨", "走高", "收涨", "大涨", "回升"]
+      ],
+      "evidence": [
+        "https://www.irishtimes.com/business/markets/2026/11/26/asian-stocks-rally-in-asia-us-tariffs-not-as-dire-as-feared/"
+      ]
+    },
+    {
+      "id": "e18",
+      "section": "finance",
+      "subsection_hint": null,
+      "tier": "should",
+      "summary_en": "The Bank of England's Financial Stability Report warned that fast-growing AI financing across equities, bonds and private credit is making the financial system more interconnected, with stretched valuations and widening spreads for weaker AI borrowers.",
+      "summary_zh": "英国央行金融稳定报告警告，AI融资在股票、债券和私募信贷中快速扩张，使金融体系关联度上升，部分估值偏高，较弱AI借款人的利差已走阔。",
+      "time_utc": "2026-11-26T10:30:00Z",
+      "match": [
+        ["Bank of England", "英国央行", "英格兰银行", "BoE"],
+        ["financial stability", "金融稳定", "AI", "人工智能"]
+      ],
+      "evidence": [
+        "https://www.bankofengland.co.uk/financial-stability-report/2026/november-2026",
+        "https://aiguanchao.com/daily/2026-11-27/morning"
+      ]
+    },
+    {
+      "id": "e19",
+      "section": "global",
+      "subsection_hint": null,
+      "tier": "should",
+      "summary_en": "The Houthi-Saudi conflict escalated: Houthi attacks hit Saudi refineries (Ras Tanura, Jazan), killing a worker, and the Saudi-led coalition said it destroyed 50 Houthi military targets in Sanaa, Hodeidah and Saada, lifting oil prices.",
+      "summary_zh": "胡塞武装与沙特冲突升级：胡塞袭击沙特拉斯坦努拉、吉赞等炼油厂致一名工人死亡，沙特联军称摧毁萨那、荷台达、萨达的50处胡塞军事目标，油价走高。",
+      "time_utc": "2026-11-26T09:00:00Z",
+      "match": [
+        ["Houthi", "胡塞"],
+        ["Saudi", "沙特"],
+        ["refinery", "炼油厂", "Ras Tanura", "拉斯坦努拉", "Jazan", "吉赞", "airstrike", "空袭", "strike", "袭击"]
+      ],
+      "evidence": [
+        "https://www.aa.com.tr/en/middle-east/saudi-led-coalition-says-it-destroyed-50-houthi-military-targets-across-yemen/4139651",
+        "https://en.wikipedia.org/wiki/Portal:Current_events/2026_November_25",
+        "https://en.wikipedia.org/wiki/Portal:Current_events/2026_November_26",
+        "https://www.irishtimes.com/business/markets/2026/11/26/asian-stocks-rally-in-asia-us-tariffs-not-as-dire-as-feared/"
+      ]
+    }
+  ]
+}

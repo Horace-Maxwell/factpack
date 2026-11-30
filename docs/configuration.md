@@ -1,0 +1,127 @@
+# Configuration
+
+FactPack reads two layers on every run. Nothing is cached between runs.
+
+| Layer | Where | What goes there |
+|---|---|---|
+| Defaults | `src/factpack/defaults/`, shipped in the package | `settings.yaml`, the source catalog (`sources*.yaml`), the entity table, the seed list of tracked people, and the prompts in `prompts/` |
+| Instance | the directory named by `$FACTPACK_INSTANCE` | your `settings.yaml` (deep-merged over the defaults), your own `sources*.yaml` and `overrides.yaml`, and `state/` written by `factpack evolve` |
+
+Merge rules:
+
+- **Settings:** dicts are merged key by key; any other value, lists included, replaces the default.
+- **Sources:** instance entries win over defaults with the same `id`, so you can redefine or disable a default source.
+- **Missing instance:** if `FACTPACK_INSTANCE` points to a directory that doesn't exist, FactPack stops with an error instead of quietly running on defaults.
+
+## Where data goes
+
+The first match wins:
+
+| Setup | `paths.data_dir: data` resolves to |
+|---|---|
+| With an instance | `<instance>/data` |
+| `FACTPACK_HOME` is set | `$FACTPACK_HOME/data` |
+| In a source checkout | `./data` |
+| Otherwise (installed package) | `~/.factpack/data` |
+
+Without an instance, evolve state goes to `<data>/state`, never into the package. Use `factpack status` to check what is configured.
+
+## Instance layout
+
+```
+my-instance/
+  settings.yaml          # delivery targets, archive repo, timezone, contact address
+  sources.local.yaml     # optional extra sources (an entry with a default id overrides it)
+  overrides.yaml         # optional: {disabled: {source-id: reason}}
+  state/                 # managed by `factpack evolve` (commit it if the instance is a git repo)
+    sources.auto.yaml    # discovered publisher feeds that are live
+    sources.pending.yaml # discovered feeds waiting for review (never loaded)
+    sources.people.yaml  # generated people-tracking feeds
+    people.yaml          # tracked people (seed + discovered)
+    overrides.yaml       # sources auto-disabled after repeated failures
+    CHANGELOG-evolve.md  # every automatic change, by day
+  data/                  # sqlite, feed cache, daily outputs (if paths.data_dir is relative)
+```
+
+Start from `instance.example/`.
+
+## Secrets
+
+No secret lives in either layer. All of these come from the environment:
+
+| Variable | Meaning |
+|---|---|
+| `FACTPACK_<PROVIDER>_API_KEY` | Key for the provider named in `llm.provider`, e.g. `FACTPACK_DEEPSEEK_API_KEY`. `<PROVIDER>_API_KEY` also works. |
+| `FACTPACK_<PROVIDER>_BASE_URL` | Override the OpenAI-compatible endpoint. Built-in defaults exist for `deepseek`, `openrouter` and `openai`. Non-local endpoints must be `https://`. |
+| `FACTPACK_USE_OPENCLAW=1` | Opt-in fallback: read keys from an [OpenClaw](https://github.com/openclaw/openclaw) config (`$OPENCLAW_HOME/openclaw.json`). |
+| `FACTPACK_GITHUB_TOKEN` | Optional, for the GitHub search sources (higher rate limits). Sent only to `api.github.com`. Use a read-only token. |
+| `FACTPACK_DISCORD_WEBHOOK_URL`, `FACTPACK_TELEGRAM_BOT_TOKEN`, `FACTPACK_TELEGRAM_CHAT_ID` | Delivery credentials (see below). |
+
+### Using another LLM provider
+
+```yaml
+# instance settings.yaml
+llm:
+  provider: openrouter            # key: FACTPACK_OPENROUTER_API_KEY
+  triage_model: deepseek/deepseek-chat
+  card_model: deepseek/deepseek-chat
+  editor_model: anthropic/claude-sonnet-4.5
+  fallback_model: deepseek/deepseek-chat
+```
+
+The model must support JSON mode (`response_format: json_object`). The `thinking` switch is sent only to DeepSeek.
+
+## Delivery
+
+Enable any number of targets in your instance settings. `factpack daily --send` delivers to all of them. A ledger per target makes retries safe: nothing is sent twice. A credential in the environment is not enough on its own; the target must also be `enabled: true`.
+
+Once a day is delivered, its edition is frozen: `factpack daily --rebuild` refuses to replace it unless you add `--force`, and `factpack render` writes `.preview` files instead. Cross-day dedup counts only delivered days (or every built day when no target is configured).
+
+```yaml
+delivery:
+  send_at: "09:00"                  # with --hold, wait until this local time
+  discord_webhook: {enabled: true}  # URL from FACTPACK_DISCORD_WEBHOOK_URL (or url: here); @-mentions are disabled
+  telegram: {enabled: true}         # FACTPACK_TELEGRAM_BOT_TOKEN + chat_id here or FACTPACK_TELEGRAM_CHAT_ID
+  discord: {enabled: true, channel: discord, account: default, target: "channel:…"}   # via the OpenClaw CLI
+  whatsapp: {enabled: true, target: "…@g.us"}                                        # via OpenClaw, see note
+```
+
+Note on WhatsApp: OpenClaw delivers to WhatsApp through a linked WhatsApp Web session. That is not an official API and can be logged out or blocked; use it at your own risk.
+
+## Being a good citizen
+
+| Key | Default | Effect |
+|---|---|---|
+| `fetch.user_agent` | `FactPack/0.1 (+repo URL)` | One honest User-Agent for every request. |
+| `fetch.per_host` | 2 | At most this many concurrent requests per host. `Retry-After` is honoured on HTTP 429. |
+| `fetch.respect_robots` | true | Article pages and feed discovery obey robots.txt. Catalog feeds and APIs are machine endpoints. |
+| `fetch.sec_user_agent` | none | SEC EDGAR sources are skipped until this contains a contact email. |
+| `fetch.resolve_google_news` | false | Opt-in: decode Google News redirect links through Google's internal web endpoint, which is not a public API. |
+| `rsshub.base_url` | empty | Sources written as `{rsshub}/…` need a self-hosted [RSSHub](https://github.com/DIYgod/RSSHub) and stay off until this is set. |
+| `evolve.review_new_sources` | true | Newly discovered publisher feeds wait in `state/sources.pending.yaml` until you move them to `sources.auto.yaml`. |
+
+Article pages and feed discovery requests also go through `factpack.net`:
+
+- only http(s);
+- the host must resolve to a public address, checked again on every redirect;
+- the body size is capped.
+
+## Other settings
+
+| Key | Default | Notes |
+|---|---|---|
+| `timezone` | `America/New_York` | Sets "today" and the meaning of `delivery.send_at`. |
+| `sections`, `sections[].subsections` | AI (22 sub-sections), Global, Finance, Tech radar | Quotas and per-subsection caps are enforced in code. |
+| `window.news_max_age_hours` | 36 | Older items are not news today. |
+| `selection.*` | — | Per-section triage pool caps, editor pool size, minimum importance. |
+| `quality_gate.*` | — | Minimum written stories and maximum source-failure ratio; gated days are not delivered. |
+| `archive.*` | off until `archive.repo` is set | Commits daily Markdown/JSON, an RSS feed, indexes and weekly/monthly reports into a git repo; an Obsidian vault is optional. `commit_trailer`, `add_paths` and `run_verify` (run the repo's own verifier, off by default) are configurable. |
+
+## Environment variables
+
+| Variable | Meaning |
+|---|---|
+| `FACTPACK_INSTANCE` | Path of your instance directory |
+| `FACTPACK_HOME` | Data home when no instance is set; wins over the checkout's `./data` (default `~/.factpack`) |
+| `FACTPACK_CONFIG_DIR` | Use another defaults directory |
+| `FACTPACK_ARCHIVE_REPO`, `FACTPACK_VAULT` | Override `archive.repo` and `archive.vault` |

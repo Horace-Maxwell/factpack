@@ -1,0 +1,318 @@
+{
+  "day": "2026-10-22",
+  "window_utc": ["2026-10-21T12:30:00Z", "2026-10-22T12:30:00Z"],
+  "labeler": "claude-subagent",
+  "reviewed": false,
+  "references": [
+    "https://www.techmeme.com/261021/p1",
+    "https://www.techmeme.com/261022/p1",
+    "https://www.techmeme.com/261022/p2",
+    "https://en.wikipedia.org/wiki/Portal:Current_events/2026_October_21",
+    "https://en.wikipedia.org/wiki/Portal:Current_events/2026_October_22",
+    "https://news.ycombinator.com/front?day=2026-10-21",
+    "https://latent.space/p/ainews-openais-patch-the-planet-program/",
+    "https://www.sharecast.com/scroll_1/news/market-report-us-close/us-close-stocks-jump-ahead-of-big-tech-results--23901672.html",
+    "https://stockmarketwatch.com/digest/2026-10-21",
+    "https://investinglive.com/news/investinglive-asia-pacific-market-news-asian-stocks-slide-dollar-slips/",
+    "https://eu.36kr.com/zh/p/4036266730886018",
+    "https://eu.36kr.com/zh/p/4037687068021637",
+    "https://bleepingcomputer.com/news/security/php-ships-emergency-patches-for-critical-php2shell-flaws",
+    "https://9to5google.com/2026/10/21/claude-duet-anthropic-ai-agent-waitlist",
+    "https://thenextweb.com/news/deepseek-reportedly-raises-15bn-from-tencent-and-catl-ahead-of-ipo",
+    "https://thenationalnews.com/news/gulf/2026/10/22/us-pulls-diplomats-from-saudi-arabia-but-denies-wider-gulf-withdrawal",
+    "https://www.omanobserver.om/ampArticle/1198220",
+    "https://kfgo.com/2026/10/21/chinese-linked-hackers-compromise-connectwise-target-hundreds-in-global-attack-microsoft-says/",
+    "https://tech.ifeng.com/c/8xS8R6O69ag",
+    "https://tech.ifeng.com/c/8xP9Z2RhXkv",
+    "https://eu.36kr.com/zh/p/4036281334879362",
+    "https://siliconangle.com/2026-10-21/openai-to-make-its-most-advanced-ai-models-available-in-google-cloud/",
+    "https://9to5google.com/2026/10/21/openai-gpt-models-google-antigravity-cloud/",
+    "https://investinglive.com/stocks/openai-close-to-raising-up-to-30-billion-at-1-25-trillion-valuation-uae-investors-lead/",
+    "https://www.trendforce.com/news/2026-10-22/news-tesla-reportedly-to-invest-krw-1-1t-to-secure-samsung-electro-mechanics-substrate-capacity-nvidia-also-commits/"
+  ],
+  "events": [
+    {
+      "id": "e01",
+      "section": "tech",
+      "subsection_hint": null,
+      "tier": "must",
+      "summary_en": "PHP shipped emergency patches for two critical unauthenticated RCE flaws (\"PHP2Shell\", CVE-2026-109618/109619) discovered by Calif and Wiz, using OpenAI models via OpenAI's Patch the Planet program; exploitation was already under way and governments told operators to patch or take sites offline.",
+      "summary_zh": "PHP 紧急修复两个可未授权远程执行代码的严重漏洞（PHP2Shell），漏洞由 Calif 与 Wiz 借助 OpenAI「Patch the Planet」项目中的模型发现；补丁发布前已出现在野利用，多国政府要求立即升级或下线受影响站点。",
+      "time_utc": "2026-10-21T14:00:00Z",
+      "match": [["PHP"], ["漏洞", "vulnerab", "RCE", "flaw", "patch", "补丁", "远程代码", "PHP2Shell", "exploit"]],
+      "evidence": [
+        "https://bleepingcomputer.com/news/security/php-ships-emergency-patches-for-critical-php2shell-flaws",
+        "https://latent.space/p/ainews-openais-patch-the-planet-program/",
+        "https://news.ycombinator.com/front?day=2026-10-21",
+        "https://www.techmeme.com/261022/p1"
+      ]
+    },
+    {
+      "id": "e02",
+      "section": "ai",
+      "subsection_hint": "agents",
+      "tier": "must",
+      "summary_en": "Anthropic launched Claude Duet, a proactive agent app running on Opus 5.5 that watches connected apps, sends a morning brief and works on tasks in the background, as a waitlisted research preview for US Pro and Max subscribers.",
+      "summary_zh": "Anthropic 推出主动式智能体应用 Claude Duet（基于 Opus 5.5），可监控已连接应用、每天推送简报并在后台执行任务，以研究预览形式向美国 Pro/Max 订阅用户开放候补名单。",
+      "time_utc": "2026-10-21T17:00:00Z",
+      "match": [["Duet"], ["Anthropic", "Claude"]],
+      "evidence": [
+        "https://9to5google.com/2026/10/21/claude-duet-anthropic-ai-agent-waitlist",
+        "https://latent.space/p/ainews-openais-patch-the-planet-program/",
+        "https://www.techmeme.com/261022/p1"
+      ]
+    },
+    {
+      "id": "e03",
+      "section": "ai",
+      "subsection_hint": "business",
+      "tier": "must",
+      "summary_en": "Meta reported Q3 revenue up 26% to $64.6B, despite a $9.89B legal-settlement charge and negative free cash flow. It narrowed 2026 capex guidance to $135B–$145B and announced a new non-voting Class C stock to help fund its AI build-out; Muse topped 10M users.",
+      "summary_zh": "Meta 第三季度营收同比增长 26% 至 646 亿美元，但计入 98.9 亿美元和解费用，自由现金流转负；2026 年资本支出指引收窄至 1350 亿至 1450 亿美元，并宣布发行无投票权 C 类股为 AI 投入融资。Muse 用户已超 1000 万。",
+      "time_utc": "2026-10-21T20:05:00Z",
+      "match": [["Meta"], ["Q3", "第三季度", "三季度", "季度", "earnings", "财报", "营收", "revenue", "capex", "资本支出", "Class C", "C类"]],
+      "evidence": [
+        "https://eu.36kr.com/zh/p/4036266730886018",
+        "https://investinglive.com/news/investinglive-asia-pacific-market-news-asian-stocks-slide-dollar-slips/",
+        "https://www.techmeme.com/261022/p1"
+      ]
+    },
+    {
+      "id": "e04",
+      "section": "ai",
+      "subsection_hint": "business",
+      "tier": "must",
+      "summary_en": "Bloomberg reported that DeepSeek raised about 100 billion yuan (~$15B), with CATL and Tencent among the biggest investors, after the round's target was raised twice; the round is seen as a step toward an IPO.",
+      "summary_zh": "据彭博社报道，DeepSeek 完成约 1000 亿元人民币（约 150 亿美元）新一轮融资，宁德时代和腾讯为主要投资方。融资目标此前两度上调，此轮被视为为上市铺路。",
+      "time_utc": "2026-10-22T03:00:00Z",
+      "match": [["DeepSeek", "深度求索"], ["融资", "raise", "raising", "funding", "round", "估值", "valuation", "CATL", "宁德"]],
+      "evidence": [
+        "https://thenextweb.com/news/deepseek-reportedly-raises-15bn-from-tencent-and-catl-ahead-of-ipo",
+        "https://eu.36kr.com/zh/p/4037687068021637",
+        "https://www.techmeme.com/261022/p1"
+      ]
+    },
+    {
+      "id": "e05",
+      "section": "ai",
+      "subsection_hint": "autonomous",
+      "tier": "must",
+      "summary_en": "Tesla's Q3 revenue was flat at about $28B and net income fell 43% to $787M, but the company said Optimus production has begun in Fremont and Cybercab robotaxi rides are running in Austin; shares rose after hours on margins and free cash flow.",
+      "summary_zh": "特斯拉第三季度营收约 280 亿美元，基本持平；净利润同比下降 43% 至 7.87 亿美元。公司称 Optimus 已在弗里蒙特投产、Cybercab 已在奥斯汀提供 Robotaxi 服务，毛利率和自由现金流好于预期，盘后股价上涨。",
+      "time_utc": "2026-10-21T20:05:00Z",
+      "match": [["Tesla", "特斯拉"], ["Q3", "第三季度", "三季度", "earnings", "财报", "营收", "净利", "profit", "revenue"]],
+      "evidence": [
+        "https://eu.36kr.com/zh/p/4036266730886018",
+        "https://investinglive.com/news/investinglive-asia-pacific-market-news-asian-stocks-slide-dollar-slips/",
+        "https://www.sharecast.com/scroll_1/news/market-report-us-close/us-close-stocks-jump-ahead-of-big-tech-results--23901672.html"
+      ]
+    },
+    {
+      "id": "e06",
+      "section": "global",
+      "subsection_hint": null,
+      "tier": "must",
+      "summary_en": "US envoy Steve Witkoff met Vladimir Putin in St. Petersburg for about three hours of Ukraine peace talks; the Kremlin said trilateral US-Russia-Ukraine talks will resume around November 10-19, and Russia freed US prisoner Stephen Hubbard.",
+      "summary_zh": "美国特使威特科夫在圣彼得堡与普京会谈约三小时，讨论结束俄乌战争；克里姆林宫称美俄乌三方会谈将于 11 月 10 日至 19 日间恢复，俄方同时释放了美国公民哈伯德。",
+      "time_utc": "2026-10-21T17:00:00Z",
+      "match": [["Witkoff", "威特科夫", "维特科夫"], ["Putin", "普京"]],
+      "evidence": [
+        "https://en.wikipedia.org/wiki/Portal:Current_events/2026_October_21"
+      ]
+    },
+    {
+      "id": "e07",
+      "section": "global",
+      "subsection_hint": null,
+      "tier": "must",
+      "summary_en": "An attack on Saudi Arabia's King Fahd International Airport in Dammam killed two people and injured eight amid escalating Houthi strikes, and the US State Department ordered non-emergency staff and families to leave Saudi Arabia.",
+      "summary_zh": "胡塞武装对沙特的袭击升级，达曼法赫德国王国际机场遇袭，造成 2 死 8 伤；美国国务院下令非紧急外交人员及家属撤离沙特。",
+      "time_utc": "2026-10-21T20:15:00Z",
+      "match": [["Saudi", "沙特"], ["Houthi", "胡塞", "Dammam", "达曼", "撤离", "departure", "非紧急"]],
+      "evidence": [
+        "https://thenationalnews.com/news/gulf/2026/10/22/us-pulls-diplomats-from-saudi-arabia-but-denies-wider-gulf-withdrawal",
+        "https://en.wikipedia.org/wiki/Portal:Current_events/2026_October_21"
+      ]
+    },
+    {
+      "id": "e08",
+      "section": "finance",
+      "subsection_hint": null,
+      "tier": "must",
+      "summary_en": "US stocks closed higher on Oct 21 (Dow +0.7%, S&P 500 +0.6%, Nasdaq +1.05%) as the AI and chip trade regained momentum ahead of Meta, Tesla and IBM earnings; SpaceX jumped about 8% on Q3 results and Tesla gained about 5% on merger talk.",
+      "summary_zh": "美股 10 月 21 日收涨，道指涨 0.7%、标普 500 涨 0.6%、纳指涨约 1.05%。Meta、特斯拉、IBM 发布财报前，AI 与芯片股走强；SpaceX 因三季报大涨约 8%，特斯拉受合并消息提振上涨约 5%。",
+      "time_utc": "2026-10-21T20:00:00Z",
+      "match": [["美股", "Nasdaq", "纳指", "纳斯达克", "S&P", "标普", "Dow", "道指"], ["收盘", "close", "收涨", "上涨", "rose", "gain", "rall"]],
+      "evidence": [
+        "https://www.sharecast.com/scroll_1/news/market-report-us-close/us-close-stocks-jump-ahead-of-big-tech-results--23901672.html",
+        "https://stockmarketwatch.com/digest/2026-10-21",
+        "https://eu.36kr.com/zh/p/4036266730886018"
+      ]
+    },
+    {
+      "id": "e09",
+      "section": "ai",
+      "subsection_hint": "tools",
+      "tier": "should",
+      "summary_en": "The open-source AI gateway LiteLLM was compromised again: attackers published version 1.107.0 to PyPI and Docker with a credential stealer and a persistent backdoor.",
+      "summary_zh": "开源 AI 网关 LiteLLM 再遭供应链攻击，攻击者向 PyPI 和 Docker 发布含凭证窃取程序与持久化后门的 1.107.0 版本。",
+      "time_utc": "2026-10-21T15:00:00Z",
+      "match": [["LiteLLM"], ["PyPI", "供应链", "supply", "malicious", "恶意", "compromis", "backdoor", "后门", "投毒", "credential", "凭证", "窃取"]],
+      "evidence": [
+        "https://news.ycombinator.com/front?day=2026-10-21",
+        "https://en.wikipedia.org/wiki/Portal:Current_events/2026_October_21"
+      ]
+    },
+    {
+      "id": "e10",
+      "section": "ai",
+      "subsection_hint": "open_models",
+      "tier": "should",
+      "summary_en": "Recursive released Flint, an Apache-2.0 open-weight coding MoE with about 40B total and 2.5B active parameters that runs on a laptop. The company says it was largely built by its Eureka Machine AI system and reports 74.2% on SWE-bench Verified.",
+      "summary_zh": "Recursive 发布 Apache-2.0 开放权重编程模型 Flint（MoE，总参数约 40B、激活约 2.5B），可在笔记本上运行。公司称模型主要由其 AI 系统 Eureka Machine 构建，自报 SWE-bench Verified 得分 74.2%。",
+      "time_utc": "2026-10-21T15:00:00Z",
+      "match": [["Flint"], ["Recursive", "coding", "编程", "代码", "open-weight", "开源", "开放权重"]],
+      "evidence": [
+        "https://latent.space/p/ainews-openais-patch-the-planet-program/",
+        "https://www.techmeme.com/261022/p1"
+      ]
+    },
+    {
+      "id": "e11",
+      "section": "ai",
+      "subsection_hint": "safety",
+      "tier": "should",
+      "summary_en": "Microsoft said the China-aligned group Storm-0940 used ARTEX, an open-source AI-driven penetration-testing framework, to breach ConnectWise in a campaign against hundreds of organizations, sometimes gaining privileged cloud access in under three hours.",
+      "summary_zh": "微软称中国关联黑客组织 Storm-0940 利用开源 AI 渗透测试框架 ARTEX 入侵 ConnectWise，波及数百家机构，部分入侵在 3 小时内即获得云端高权限。",
+      "time_utc": "2026-10-21T20:00:00Z",
+      "match": [["ConnectWise", "ARTEX", "Storm-0940"], ["hack", "黑客", "攻击", "breach", "入侵", "attack", "Microsoft", "微软"]],
+      "evidence": [
+        "https://kfgo.com/2026/10/21/chinese-linked-hackers-compromise-connectwise-target-hundreds-in-global-attack-microsoft-says/",
+        "https://www.techmeme.com/261022/p1"
+      ]
+    },
+    {
+      "id": "e12",
+      "section": "ai",
+      "subsection_hint": "business",
+      "tier": "should",
+      "summary_en": "Year-old AI research lab Flapping Airplanes raised $1B at a reported $6B valuation to build data-efficient models.",
+      "summary_zh": "成立约一年的 AI 研究实验室 Flapping Airplanes 融资 10 亿美元，估值据报为 60 亿美元，专注于研发数据高效的模型。",
+      "time_utc": "2026-10-21T15:00:00Z",
+      "match": [["Flapping Airplanes"], ["融资", "raise", "funding", "valuation", "估值", "Series A", "A轮"]],
+      "evidence": [
+        "https://www.techmeme.com/261022/p1"
+      ]
+    },
+    {
+      "id": "e13",
+      "section": "ai",
+      "subsection_hint": "science",
+      "tier": "should",
+      "summary_en": "OpenAI, PerturbAI and Scripps reported using thousands of GPT-Rosalind agents to analyze mouse-brain cell data against the literature in 32 minutes, producing new hypotheses that still await lab testing.",
+      "summary_zh": "OpenAI 与 PerturbAI、Scripps 研究所合作，用数千个 GPT-Rosalind 智能体在 32 分钟内将小鼠脑细胞数据与文献交叉分析，提出了尚待实验验证的新假设。",
+      "time_utc": "2026-10-21T17:00:00Z",
+      "match": [["Rosalind"], ["agent", "智能体", "brain", "脑", "biolog", "生物", "research", "研究", "OpenAI"]],
+      "evidence": [
+        "https://news.ycombinator.com/front?day=2026-10-21",
+        "https://latent.space/p/ainews-openais-patch-the-planet-program/"
+      ]
+    },
+    {
+      "id": "e14",
+      "section": "ai",
+      "subsection_hint": "llm",
+      "tier": "should",
+      "summary_en": "At its 1024 developer festival, iFlytek unveiled Spark X2.6, a device-cloud model trained entirely on domestic Chinese compute, alongside an on-device Spark X2.6-4B model.",
+      "summary_zh": "科大讯飞在 1024 开发者节发布端云一体的星火 X2.6 大模型（全国产算力训练），同时推出端侧模型星火 X2.6-4B。",
+      "time_utc": "2026-10-22T02:00:00Z",
+      "match": [["iFlytek", "讯飞"], ["X2.6", "星火", "Spark"]],
+      "evidence": [
+        "https://tech.ifeng.com/c/8xS8R6O69ag"
+      ]
+    },
+    {
+      "id": "e15",
+      "section": "ai",
+      "subsection_hint": "consumer",
+      "tier": "should",
+      "summary_en": "The Information reported that OpenAI is expanding ChatGPT ads to 26 more countries, where Free and Go users will see them.",
+      "summary_zh": "据 The Information 报道，OpenAI 将把 ChatGPT 广告扩展到另外 26 个国家，覆盖免费版和 Go 用户。",
+      "time_utc": "2026-10-21T21:00:00Z",
+      "match": [["ChatGPT", "OpenAI"], ["广告", "advertis", " ads"], ["countries", "国家", "市场", "expand", "扩展", "扩大", "推广"]],
+      "evidence": [
+        "https://www.techmeme.com/261022/p1",
+        "https://eu.36kr.com/zh/p/4037687068021637"
+      ]
+    },
+    {
+      "id": "e16",
+      "section": "tech",
+      "subsection_hint": null,
+      "tier": "should",
+      "summary_en": "A New Mexico judge ordered Meta to pay $25B, its largest penalty ever, after a jury found it misled Facebook users about privacy under state consumer-protection law; Meta says it will appeal.",
+      "summary_zh": "美国新墨西哥州法官判令 Meta 支付 250 亿美元，为其史上最大罚单。此前陪审团认定 Meta 在 Facebook 隐私问题上误导用户、违反州消费者保护法，Meta 表示将上诉。",
+      "time_utc": "2026-10-21T18:00:00Z",
+      "match": [["Meta", "Facebook"], ["New Mexico", "新墨西哥"]],
+      "evidence": [
+        "https://en.wikipedia.org/wiki/Portal:Current_events/2026_October_21",
+        "https://news.ycombinator.com/front?day=2026-10-21",
+        "https://eu.36kr.com/zh/p/4037687068021637"
+      ]
+    },
+    {
+      "id": "e17",
+      "section": "tech",
+      "subsection_hint": null,
+      "tier": "should",
+      "summary_en": "GitLab issued an out-of-band critical patch for a CVSS 10 unauthenticated remote-code-execution flaw in self-managed servers, affecting versions back to 7.0 (2014).",
+      "summary_zh": "GitLab 发布紧急安全补丁，修复自托管服务器中一个 CVSS 10 分、无需认证即可远程执行代码的漏洞，影响 2014 年的 7.0 版本以来的所有版本。",
+      "time_utc": "2026-10-21T16:00:00Z",
+      "match": [["GitLab"], ["漏洞", "vulnerab", "RCE", "flaw", "patch", "补丁", "远程代码", "CVE", "CVSS"]],
+      "evidence": [
+        "https://news.ycombinator.com/front?day=2026-10-21",
+        "https://en.wikipedia.org/wiki/Portal:Current_events/2026_October_21"
+      ]
+    },
+    {
+      "id": "e18",
+      "section": "tech",
+      "subsection_hint": null,
+      "tier": "should",
+      "summary_en": "In the Epic case, an Australian federal judge ordered Apple to allow third-party app stores and direct downloads on iPhones in Australia from March 2027; Apple plans to appeal.",
+      "summary_zh": "在 Epic 诉苹果案中，澳大利亚联邦法院判令苹果自 2027 年 3 月起允许澳洲 iPhone 用户使用第三方应用商店和直接下载安装应用，苹果计划上诉。",
+      "time_utc": "2026-10-21T23:30:00Z",
+      "match": [["Apple", "苹果"], ["Australia", "澳大利亚", "澳洲"], ["app store", "应用商店", "第三方", "third-party", "sideload", "侧载"]],
+      "evidence": [
+        "https://www.techmeme.com/261022/p1"
+      ]
+    },
+    {
+      "id": "e19",
+      "section": "global",
+      "subsection_hint": null,
+      "tier": "should",
+      "summary_en": "Iran's IRGC said seven tankers were hit in and around the Strait of Hormuz overnight: four were attacked during ship-to-ship transfers and three struck mines. It also threatened to expand attacks on the US.",
+      "summary_zh": "伊朗伊斯兰革命卫队称，霍尔木兹海峡一带一夜之间有 7 艘油轮遇袭，其中 4 艘在船对船过驳时遭攻击、3 艘触雷，并威胁扩大对美国的攻击。",
+      "time_utc": "2026-10-22T02:00:00Z",
+      "match": [["Hormuz", "霍尔木兹"], ["tanker", "油轮", "mine", "水雷", "vessel", "船"]],
+      "evidence": [
+        "https://www.omanobserver.om/ampArticle/1198220",
+        "https://en.wikipedia.org/wiki/Portal:Current_events/2026_October_22"
+      ]
+    },
+    {
+      "id": "e20",
+      "section": "finance",
+      "subsection_hint": null,
+      "tier": "should",
+      "summary_en": "The Bank of Korea held its policy rate at 3.00% as expected after hikes in July and August, with economists eyeing a rise to 3.25% in November; Asian stocks mostly fell, with the Hang Seng down about 2.5%.",
+      "summary_zh": "韩国央行如期将基准利率维持在 3.00%（此前 7、8 月已加息），经济学家预计 11 月或升至 3.25%。亚洲股市普遍下跌，恒生指数跌约 2.5%。",
+      "time_utc": "2026-10-22T01:00:00Z",
+      "match": [["Bank of Korea", "韩国央行", "韩央行", "韩国银行"], ["hold", "维持", "按兵不动", "利率", "rate", "不变"]],
+      "evidence": [
+        "https://investinglive.com/news/investinglive-asia-pacific-market-news-asian-stocks-slide-dollar-slips/"
+      ]
+    }
+  ]
+}

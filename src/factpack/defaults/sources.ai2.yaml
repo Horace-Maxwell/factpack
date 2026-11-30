@@ -1,0 +1,1436 @@
+# generated from tools/sources.verified2.yaml (people/research/hardware/tools/applications)
+- id: dwarkesh-podcast
+  name: Dwarkesh Podcast
+  url: https://www.dwarkesh.com/feed
+  kind: rss
+  section: ai
+  subsection: people
+  tier: editorial
+  lang: en
+  priority: 9
+  notes: 'verified 2026-10-13; 20 items; newest 2026-10-01. Substack feed incl. full transcripts. Podcast-only alt: https://api.substack.com/feed/podcast/69345.rss (142 items). YT channel UCXl4i9dYBrFOabk0xGmbkRA.'
+- id: no-priors-podcast
+  name: No Priors (Sarah Guo & Elad Gil)
+  url: https://feeds.megaphone.fm/nopriors
+  kind: rss
+  section: ai
+  subsection: people
+  tier: editorial
+  lang: en
+  priority: 8
+  notes: verified 2026-10-13; 182 items; newest 2026-10-09. YT channel UCSI7h9hydQ40K5MJHnCrQvw (via RSSHub, newest 2026-10-10).
+- id: hard-fork-podcast
+  name: Hard Fork (NYT)
+  url: https://feeds.simplecast.com/l2i9YnTd
+  kind: rss
+  section: ai
+  subsection: people
+  tier: editorial
+  lang: en
+  priority: 7
+  notes: verified 2026-10-13; 219 items; newest 2026-10-09. YT channel UCZcR2SVWaGWNlMqPxvQS3vw.
+- id: training-data-podcast
+  name: Training Data (Sequoia)
+  url: https://feeds.megaphone.fm/trainingdata
+  kind: rss
+  section: ai
+  subsection: people
+  tier: editorial
+  lang: en
+  priority: 8
+  notes: verified 2026-10-13; 111 items; newest 2026-10-13 (David Silver & Lasse Espeholt). No @trainingdata YT 'videos' tab; episodes also on Sequoia YT.
+- id: lex-fridman-podcast
+  name: Lex Fridman Podcast
+  url: https://lexfridman.com/feed/podcast/
+  kind: rss
+  section: ai
+  subsection: people
+  tier: editorial
+  lang: en
+  priority: 5
+  params:
+    include_re: (?i)\b(AI|OpenAI|Anthropic|DeepMind|Nvidia|xAI|LLM|robot|Altman|Amodei|Hassabis|Huang|Musk|Zuckerberg|Karpathy|LeCun|Sutskever)\b
+  notes: 'verified 2026-10-13; 502 items; newest 2026-09-17 (full episodes only; low cadence). YT channel UCSHZKyawb77ixDdsGog4iWA has clips, newest 2026-10-13 ''Visiting Taiwan w/ Jensen Huang''. [disabled:
+    over per-subsection cap; verified OK]'
+  enabled: false
+- id: sharp-tech-podcast
+  name: Sharp Tech with Ben Thompson
+  url: https://sharptech.fm/feed/podcast
+  kind: rss
+  section: ai
+  subsection: people
+  tier: editorial
+  lang: en
+  priority: 5
+  enabled: false
+  notes: verified 2026-10-13; 292 items; newest 2026-10-09. Public feed contains '(Preview)' episodes (full ones paywalled). YT @sharptech has no videos tab (RSSHub 503).
+- id: a16z-yt
+  name: a16z (YouTube)
+  url: "{rsshub}/youtube/channel/UC9cn0TuPq4dnbTY-CBsm8XA"
+  kind: rss
+  section: ai
+  subsection: people
+  tier: editorial
+  lang: en
+  priority: 6
+  notes: verified 2026-10-13; RSSHub youtube route; 30 items; newest 2026-10-13. Native https://www.youtube.com/feeds/videos.xml?channel_id=UC9cn0TuPq4dnbTY-CBsm8XA returns 404 most of the time from this
+    host.
+- id: 20vc-yt
+  name: 20VC with Harry Stebbings (YouTube)
+  url: "{rsshub}/youtube/channel/UCf0PBRjhf0rF8fWBIxTuoWA"
+  kind: rss
+  section: ai
+  subsection: people
+  tier: editorial
+  lang: en
+  priority: 6
+  notes: verified 2026-10-13; RSSHub; 30 items; newest 2026-10-13 (Atlassian CEO).
+- id: sequoia-yt
+  name: Sequoia Capital (YouTube)
+  url: "{rsshub}/youtube/channel/UCWrF0oN6unbXrWsTN7RctTw"
+  kind: rss
+  section: ai
+  subsection: people
+  tier: editorial
+  lang: en
+  priority: 6
+  notes: verified 2026-10-13; RSSHub; 30 items; newest 2026-10-13. Overlaps training-data-podcast; also AI Ascent talks.
+- id: big-technology-yt
+  name: Big Technology Podcast (YouTube)
+  url: "{rsshub}/youtube/channel/UCaKiCexVhZ459j9sZ2e7XdQ"
+  kind: rss
+  section: ai
+  subsection: people
+  tier: editorial
+  lang: en
+  priority: 5
+  notes: 'verified 2026-10-13; RSSHub; 30 items; newest 2026-10-13. Newsletter bigtechnology.com/feed already configured; this adds interview episodes. [disabled: over per-subsection cap; verified OK]'
+  enabled: false
+- id: lennys-podcast-yt
+  name: Lenny's Podcast (YouTube)
+  url: "{rsshub}/youtube/channel/UC6t1O76G0jYXOAoYCm153dA"
+  kind: rss
+  section: ai
+  subsection: people
+  tier: editorial
+  lang: en
+  priority: 5
+  notes: 'verified 2026-10-13; RSSHub; 30 items; newest 2026-10-12. Newsletter alt https://www.lennysnewsletter.com/feed (20 items, newest 2026-10-13). [disabled: over per-subsection cap; verified OK]'
+  enabled: false
+- id: the-information-yt
+  name: The Information TITV (YouTube)
+  url: "{rsshub}/youtube/channel/UCoKqUtcUtf8QPb0GWxe5e7Q"
+  kind: rss
+  section: ai
+  subsection: people
+  tier: editorial
+  lang: en
+  priority: 5
+  notes: 'verified 2026-10-13; RSSHub; 30 items; newest 2026-10-13. Short TITV interview clips. [disabled: over per-subsection cap; verified OK]'
+  enabled: false
+- id: cheeky-pint-yt
+  name: Cheeky Pint (Stripe, John Collison)
+  url: "{rsshub}/youtube/channel/UCXi7Hg2nSB40ujzM2CMtF-Q"
+  kind: rss
+  section: ai
+  subsection: people
+  tier: editorial
+  lang: en
+  priority: 5
+  notes: 'verified 2026-10-13; RSSHub; only 2 items in channel; newest 2026-10-13. (Stripe main channel UCM1guA1E-RHLO2OyfQPOkEQ newest 2026-09-14 — not needed.) [disabled: over per-subsection cap; verified
+    OK]'
+  enabled: false
+- id: google-deepmind-yt
+  name: Google DeepMind (YouTube)
+  url: "{rsshub}/youtube/channel/UCP7jMXSY2xbc3KCAE0MHQ-A"
+  kind: rss
+  section: ai
+  subsection: people
+  tier: official
+  lang: en
+  priority: 5
+  params:
+    include_re: (?i)(podcast|Hassabis|interview|conversation|in conversation)
+  notes: 'verified 2026-10-13; RSSHub; 30 items; newest 2026-10-13. Includes DeepMind podcast (Hannah Fry / Demis interviews) + product clips. [disabled: over per-subsection cap; verified OK]'
+  enabled: false
+- id: anthropic-yt
+  name: Anthropic (YouTube)
+  url: "{rsshub}/youtube/channel/UCrDwWp7EBBv4NwvScIpBDOA"
+  kind: rss
+  section: ai
+  subsection: people
+  tier: official
+  lang: en
+  priority: 5
+  notes: 'verified 2026-10-13; RSSHub; 30 items; newest 2026-09-30. Leader talks/interviews (Dario, researchers). [disabled: over per-subsection cap; verified OK]'
+  enabled: false
+- id: bloomberg-tv-yt-ai
+  name: Bloomberg Television (YouTube, AI-filtered)
+  url: "{rsshub}/youtube/channel/UCIALMKvObZNtJ6AmdCLP7Lg"
+  kind: rss
+  section: ai
+  subsection: people
+  tier: editorial
+  lang: en
+  priority: 3
+  params:
+    include_re: (?i)\b(AI|OpenAI|Anthropic|Nvidia|Altman|Amodei|Huang|Hassabis|Nadella|Pichai|Zuckerberg|Musk)\b
+  enabled: false
+  notes: 'verified 2026-10-13; RSSHub; 30 items; newest 2026-10-13. Very broad: only ~2/30 titles matched AI filter. (@BloombergTechnology handle did not resolve.)'
+- id: cnbc-yt-ai
+  name: CNBC (YouTube, AI-filtered)
+  url: "{rsshub}/youtube/channel/UCvJJ_dzjViJCoLf5uKUTwoA"
+  kind: rss
+  section: ai
+  subsection: people
+  tier: editorial
+  lang: en
+  priority: 3
+  params:
+    include_re: (?i)\b(AI|OpenAI|Anthropic|Nvidia|Altman|Amodei|Huang|Hassabis|Nadella|Pichai|Zuckerberg|Musk)\b
+  enabled: false
+  notes: 'verified 2026-10-13; RSSHub; 30 items; newest 2026-10-13. Broad: ~2/30 AI titles.'
+- id: zhangxiaojun-podcast
+  name: 张小珺Jùn｜商业访谈录 (小宇宙)
+  url: "{rsshub}/xiaoyuzhou/podcast/626b46ea9cbbf0451cf5a962"
+  kind: rss
+  section: ai
+  subsection: people
+  tier: editorial
+  lang: zh
+  priority: 8
+  notes: verified 2026-10-13; RSSHub xiaoyuzhou; 15 items; newest 2026-09-03 (low cadence, 40 days — near freshness limit). English-dubbed YT 'Zhang Xiaojun Podcast' UC3Sv1JuKpbOx3csUO8FAo5g newest 2026-09-14.
+- id: latetalk-podcast
+  name: 晚点聊 LateTalk (小宇宙)
+  url: "{rsshub}/xiaoyuzhou/podcast/61933ace1b4320461e91fd55"
+  kind: rss
+  section: ai
+  subsection: people
+  tier: editorial
+  lang: zh
+  priority: 7
+  notes: 'verified 2026-10-13; RSSHub xiaoyuzhou; 15 items; newest 2026-10-02 (AI季报26Q3). Covers LatePost (RSSHub /latepost fails: TLS cert error).'
+- id: guigu101-podcast
+  name: 硅谷101 播客 (小宇宙)
+  url: "{rsshub}/xiaoyuzhou/podcast/5e5c52c9418a84a04625e6cc"
+  kind: rss
+  section: ai
+  subsection: people
+  tier: editorial
+  lang: zh
+  priority: 7
+  notes: verified 2026-10-13; RSSHub xiaoyuzhou; 15 items; newest 2026-10-08. Same episodes on YT 硅谷101播客 UChnNjLyx_5rk_iDPQ2BQDQA.
+- id: guigu101-yt
+  name: 硅谷101 视频 (YouTube)
+  url: "{rsshub}/youtube/channel/UCKV2yWPB3wn0RTZh3cTD8YA"
+  kind: rss
+  section: ai
+  subsection: people
+  tier: editorial
+  lang: zh
+  priority: 5
+  notes: 'verified 2026-10-13; RSSHub; 30 items; newest 2026-10-04. Video documentaries (different from podcast). Handle @TheValley101 (NOT @Silicon101 = unrelated channel). [disabled: over per-subsection
+    cap; verified OK]'
+  enabled: false
+- id: crossing-podcast
+  name: 十字路口Crossing (小宇宙)
+  url: "{rsshub}/xiaoyuzhou/podcast/60502e253c92d4f62c2a9577"
+  kind: rss
+  section: ai
+  subsection: people
+  tier: editorial
+  lang: zh
+  priority: 5
+  notes: 'verified 2026-10-13; RSSHub xiaoyuzhou; 15 items; newest 2026-10-11. AI founders/builders interviews. [disabled: over per-subsection cap; verified OK]'
+  enabled: false
+- id: 42zhangjing-podcast
+  name: 42章经 (小宇宙)
+  url: "{rsshub}/xiaoyuzhou/podcast/648b0b641c48983391a63f98"
+  kind: rss
+  section: ai
+  subsection: people
+  tier: editorial
+  lang: zh
+  priority: 5
+  notes: 'verified 2026-10-13; RSSHub xiaoyuzhou; 15 items; newest 2026-10-12. AI founder interviews. [disabled: over per-subsection cap; verified OK]'
+  enabled: false
+- id: gn-people-labs-en
+  name: 'Google News: Altman/Amodei/Hassabis/Suleyman'
+  url: https://news.google.com/rss/search?q=%22Sam+Altman%22+OR+%22Dario+Amodei%22+OR+%22Demis+Hassabis%22+OR+%22Mustafa+Suleyman%22+when:1d&hl=en-US&gl=US&ceid=US:en
+  kind: rss
+  section: ai
+  subsection: people
+  tier: aggregator
+  lang: en
+  priority: 6
+  notes: verified 2026-10-13; 59 items; newest 2026-10-14 UTC. Links are news.google.com/rss/articles/CBMi... (302 to a JS interstitial, NOT to publisher; decoding needs Google batchexecute). Use <source
+    url=...> for publisher domain + title suffix ' - Publisher'; dedupe by title.
+- id: gn-people-bigtech-en
+  name: 'Google News: Huang/Nadella/Pichai/Zuckerberg + AI'
+  url: https://news.google.com/rss/search?q=%22Jensen+Huang%22+OR+%22Satya+Nadella%22+OR+%22Sundar+Pichai%22+OR+%22Mark+Zuckerberg%22+AI+when:1d&hl=en-US&gl=US&ceid=US:en
+  kind: rss
+  section: ai
+  subsection: people
+  tier: aggregator
+  lang: en
+  priority: 5
+  notes: 'verified 2026-10-13; 50 items; newest 2026-10-14 UTC. Links are news.google.com/rss/articles/CBMi... (302 to a JS interstitial, NOT to publisher; decoding needs Google batchexecute). Use <source
+    url=...> for publisher domain + title suffix '' - Publisher''; dedupe by title. [disabled: over per-subsection cap; verified OK]'
+  enabled: false
+- id: gn-people-researchers-en
+  name: 'Google News: Karpathy/LeCun/Sutskever/Hinton/Fei-Fei Li'
+  url: https://news.google.com/rss/search?q=%22Andrej+Karpathy%22+OR+%22Yann+LeCun%22+OR+%22Ilya+Sutskever%22+OR+%22Geoffrey+Hinton%22+OR+%22Fei-Fei+Li%22+when:2d&hl=en-US&gl=US&ceid=US:en
+  kind: rss
+  section: ai
+  subsection: people
+  tier: aggregator
+  lang: en
+  priority: 5
+  notes: 'verified 2026-10-13; 38 items (when:2d); newest 2026-10-13. Links are news.google.com/rss/articles/CBMi... (302 to a JS interstitial, NOT to publisher; decoding needs Google batchexecute). Use
+    <source url=...> for publisher domain + title suffix '' - Publisher''; dedupe by title. [disabled: over per-subsection cap; verified OK]'
+  enabled: false
+- id: gn-people-musk-ai-en
+  name: 'Google News: Elon Musk on AI/xAI/Grok'
+  url: https://news.google.com/rss/search?q=%22Elon+Musk%22+(xAI+OR+Grok+OR+AI)+when:1d&hl=en-US&gl=US&ceid=US:en
+  kind: rss
+  section: ai
+  subsection: people
+  tier: aggregator
+  lang: en
+  priority: 4
+  params:
+    include_re: (?i)\b(AI|xAI|Grok|Colossus|Optimus|OpenAI)\b
+  notes: 'verified 2026-10-13; 68 items; newest 2026-10-14 UTC. High volume, much non-AI Musk noise — keep exclude/score strict. Links are news.google.com/rss/articles/CBMi... (302 to a JS interstitial,
+    NOT to publisher; decoding needs Google batchexecute). Use <source url=...> for publisher domain + title suffix '' - Publisher''; dedupe by title. [disabled: over per-subsection cap; verified OK]'
+  enabled: false
+- id: gn-people-cn-founders-zh
+  name: 'Google News: 梁文锋/杨植麟/王小川/李彦宏/张一鸣'
+  url: https://news.google.com/rss/search?q=%E6%A2%81%E6%96%87%E9%94%8B+OR+%E6%9D%A8%E6%A4%8D%E9%BA%9F+OR+%E7%8E%8B%E5%B0%8F%E5%B7%9D+OR+%E6%9D%8E%E5%BD%A6%E5%AE%8F+OR+%E5%BC%A0%E4%B8%80%E9%B8%A3+when:2d&hl=zh-CN&gl=CN&ceid=CN:zh-Hans
+  kind: rss
+  section: ai
+  subsection: people
+  tier: aggregator
+  lang: zh
+  priority: 7
+  notes: verified 2026-10-13; 44 items (when:2d); newest 2026-10-13. Links are news.google.com/rss/articles/CBMi... (302 to a JS interstitial, NOT to publisher; decoding needs Google batchexecute). Use
+    <source url=...> for publisher domain + title suffix ' - Publisher'; dedupe by title.
+- id: gn-people-cn-bigtech-zh
+  name: 'Google News: 雷军/马化腾/周鸿祎/吴泳铭 + AI'
+  url: https://news.google.com/rss/search?q=(%E9%9B%B7%E5%86%9B+OR+%E9%A9%AC%E5%8C%96%E8%85%BE+OR+%E5%91%A8%E9%B8%BF%E7%A5%8E+OR+%E5%90%B4%E6%B3%B3%E9%93%AD)+AI+when:2d&hl=zh-CN&gl=CN&ceid=CN:zh-Hans
+  kind: rss
+  section: ai
+  subsection: people
+  tier: aggregator
+  lang: zh
+  priority: 5
+  notes: 'verified 2026-10-13; 18 items (when:2d); newest 2026-10-13. Links are news.google.com/rss/articles/CBMi... (302 to a JS interstitial, NOT to publisher; decoding needs Google batchexecute). Use
+    <source url=...> for publisher domain + title suffix '' - Publisher''; dedupe by title. [disabled: over per-subsection cap; verified OK]'
+  enabled: false
+- id: gn-people-global-zh
+  name: 'Google News(中文): 奥特曼/黄仁勋/马斯克/哈萨比斯/阿莫迪 + AI'
+  url: https://news.google.com/rss/search?q=(%E5%A5%A5%E7%89%B9%E6%9B%BC+OR+%E9%BB%84%E4%BB%81%E5%8B%8B+OR+%E9%A9%AC%E6%96%AF%E5%85%8B+OR+%E5%93%88%E8%90%A8%E6%AF%94%E6%96%AF+OR+%E9%98%BF%E8%8E%AB%E8%BF%AA)+AI+when:1d&hl=zh-CN&gl=CN&ceid=CN:zh-Hans
+  kind: rss
+  section: ai
+  subsection: people
+  tier: aggregator
+  lang: zh
+  priority: 4
+  notes: 'verified 2026-10-13; 32 items; newest 2026-10-13. Chinese-press coverage of US AI leaders. Links are news.google.com/rss/articles/CBMi... (302 to a JS interstitial, NOT to publisher; decoding
+    needs Google batchexecute). Use <source url=...> for publisher domain + title suffix '' - Publisher''; dedupe by title. [disabled: over per-subsection cap; verified OK]'
+  enabled: false
+- id: gary-marcus
+  name: Marcus on AI (Gary Marcus)
+  url: https://garymarcus.substack.com/feed
+  kind: rss
+  section: ai
+  subsection: people
+  tier: community
+  lang: en
+  priority: 5
+  notes: 'verified 2026-10-13; 20 items; newest 2026-10-13. Contrarian commentary — label as opinion. [disabled: over per-subsection cap; verified OK]'
+  enabled: false
+- id: zvi-mowshowitz
+  name: Don't Worry About the Vase (Zvi)
+  url: https://thezvi.substack.com/feed
+  kind: rss
+  section: ai
+  subsection: people
+  tier: community
+  lang: en
+  priority: 5
+  notes: 'verified 2026-10-13; 20 items; newest 2026-10-13. Very long weekly AI roundups; use title + first paragraphs only. [disabled: over per-subsection cap; verified OK]'
+  enabled: false
+- id: understanding-ai
+  name: Understanding AI (Timothy B. Lee)
+  url: https://www.understandingai.org/feed
+  kind: rss
+  section: ai
+  subsection: people
+  tier: editorial
+  lang: en
+  priority: 5
+  notes: 'verified 2026-10-13; 20 items; newest 2026-10-08. [disabled: over per-subsection cap; verified OK]'
+  enabled: false
+- id: exponential-view
+  name: Exponential View (Azeem Azhar)
+  url: https://www.exponentialview.co/feed
+  kind: rss
+  section: ai
+  subsection: people
+  tier: editorial
+  lang: en
+  priority: 4
+  notes: 'verified 2026-10-13; 20 items; newest 2026-10-12. [disabled: over per-subsection cap; verified OK]'
+  enabled: false
+- id: benedict-evans
+  name: Benedict Evans essays
+  url: https://www.ben-evans.com/benedictevans?format=rss
+  kind: rss
+  section: ai
+  subsection: people
+  tier: editorial
+  lang: en
+  priority: 4
+  notes: 'verified 2026-10-13; 20 items; newest 2026-09-03 (39 days; monthly cadence). [disabled: over per-subsection cap; verified OK]'
+  enabled: false
+- id: hyperdimensional
+  name: Hyperdimensional (Dean Ball)
+  url: https://www.hyperdimensional.co/feed
+  kind: rss
+  section: ai
+  subsection: people
+  tier: community
+  lang: en
+  priority: 3
+  enabled: false
+  notes: verified 2026-10-13; 20 items; newest 2026-09-01 (42 days, borderline). AI policy/opinion; could be subsection policy.
+- id: alphaxiv-hot
+  name: alphaXiv Hot papers (7 days)
+  url: https://api.alphaxiv.org/papers/v3/feed?pageNum=0&sort=Hot&pageSize=20&interval=7+Days
+  kind: alphaxiv
+  section: ai
+  subsection: research
+  tier: community
+  lang: en
+  priority: 8
+  params:
+    items_path: papers
+    title: title
+    date: first_publication_date
+    score: metrics.public_total_votes
+    trending: true
+  notes: 'verified 2026-10-13; Undocumented JSON API (found via site). HTTP 200, {papers:[...],page}; fields: universal_paper_id (arXiv id e.g. 2610.13912 or slug), title, abstract, paper_summary, first_publication_date,
+    publication_date, metrics{visits_count{all,last_7_days},total_votes,public_total_votes}, github_url, github_stars, topics, organization_info. interval must be one of ''3 Days''|''7 Days''|''30 Days''|''90
+    Days''|''All time''. Newest 2026-10-13. Link: https://www.alphaxiv.org/abs/<universal_paper_id>.'
+- id: arxiv-api-cs-lg
+  name: arXiv API cs.LG (newest 50)
+  url: https://export.arxiv.org/api/query?search_query=cat:cs.LG&sortBy=submittedDate&sortOrder=descending&max_results=50
+  kind: atom
+  section: ai
+  subsection: research
+  tier: community
+  lang: en
+  priority: 3
+  notes: verified 2026-10-13; Atom; 50 items; newest 2026-10-10. Raw firehose — rank via HF daily papers/alphaXiv overlap, not standalone.
+- id: arxiv-api-cs-cv
+  name: arXiv API cs.CV (newest 50)
+  url: https://export.arxiv.org/api/query?search_query=cat:cs.CV&sortBy=submittedDate&sortOrder=descending&max_results=50
+  kind: atom
+  section: ai
+  subsection: research
+  tier: community
+  lang: en
+  priority: 3
+  enabled: false
+  notes: verified 2026-10-13; Atom; 50 items; newest 2026-10-10. Raw firehose (cs.CL already covered by RSSHub papers/category/arxiv/cs.CL; API variant also verified 50 items newest 2026-10-09).
+- id: amazon-science
+  name: Amazon Science
+  url: https://www.amazon.science/index.rss
+  kind: rss
+  section: ai
+  subsection: research
+  tier: official
+  lang: en
+  priority: 6
+  notes: verified 2026-10-13; 25 items; newest 2026-10-12.
+- id: ai2-blog
+  name: Ai2 (Allen Institute for AI) Blog
+  url: https://allenai.org/rss.xml
+  kind: rss
+  section: ai
+  subsection: research
+  tier: official
+  lang: en
+  priority: 7
+  notes: verified 2026-10-13; 25 items; newest 2026-10-13 (Molmo 2). blog.allenai.org/feed (Medium) is 404.
+- id: nvidia-research
+  name: NVIDIA Research (publications/news)
+  url: https://research.nvidia.com/rss.xml
+  kind: rss
+  section: ai
+  subsection: research
+  tier: official
+  lang: en
+  priority: 6
+  notes: verified 2026-10-13; 10 items; newest 2026-10-13. Mostly paper pages.
+- id: hazy-research
+  name: Stanford Hazy Research blog
+  url: "{rsshub}/stanford/hazyresearch/blog"
+  kind: rss
+  section: ai
+  subsection: research
+  tier: official
+  lang: en
+  priority: 5
+  notes: verified 2026-10-13; RSSHub; 110 items; newest 2026-10-12 (needs ~20-40s cold fetch; use timeout ≥60s).
+- id: ahead-of-ai
+  name: Ahead of AI (Sebastian Raschka newsletter)
+  url: https://magazine.sebastianraschka.com/feed
+  kind: rss
+  section: ai
+  subsection: research
+  tier: editorial
+  lang: en
+  priority: 6
+  notes: verified 2026-10-13; 20 items; newest 2026-09-29. Distinct from configured sebastianraschka.com/rss_feed.xml (blog) — may partly overlap.
+- id: kexue-fm
+  name: 科学空间 (苏剑林)
+  url: https://kexue.fm/feed
+  kind: rss
+  section: ai
+  subsection: research
+  tier: community
+  lang: zh
+  priority: 6
+  notes: verified 2026-10-13; 10 items; newest 2026-10-09. Deep LLM math/architecture posts by Moonshot researcher.
+- id: google-keyword-research
+  name: 'Google Keyword: Research'
+  url: https://blog.google/technology/research/rss/
+  kind: rss
+  section: ai
+  subsection: research
+  tier: official
+  lang: en
+  priority: 4
+  notes: verified 2026-10-13; 20 items; newest 2026-10-12. Popular-audience research posts; complements research.google/blog (already configured).
+- id: marktechpost
+  name: MarkTechPost
+  url: https://www.marktechpost.com/feed/
+  kind: rss
+  section: ai
+  subsection: research
+  tier: aggregator
+  lang: en
+  priority: 3
+  enabled: false
+  notes: verified 2026-10-13; 10 items; newest 2026-10-13. Paper/release summaries; quality varies.
+- id: ithome-ai-tag
+  name: IT之家 AI 标签
+  url: "{rsshub}/ithome/tag/AI"
+  kind: rss
+  section: ai
+  subsection: hardware
+  tier: editorial
+  lang: zh
+  priority: 7
+  notes: verified 2026-10-13; RSSHub; 20 items; newest 2026-10-13 (cold fetch slow, use 60s). Mixed AI news — apply device include_re if hardware-only wanted. /ithome/tag/人工智能 is 404 upstream.
+- id: ithome-rss
+  name: IT之家 全站 (AI/设备过滤)
+  url: https://www.ithome.com/rss/
+  kind: rss
+  section: ai
+  subsection: hardware
+  tier: editorial
+  lang: zh
+  priority: 5
+  params:
+    include_re: (AI|人工智能|大模型|智能体|眼镜|端侧|NPU|AI ?PC|豆包|通义|千问|DeepSeek|Kimi|元宝|文心|小爱|鸿蒙|Gemini|Siri|可穿戴)
+  enabled: false
+  notes: verified 2026-10-13; 60 items; newest 2026-10-13; ~16/60 titles matched filter.
+- id: 36kr-search-ai-hardware
+  name: '36氪 搜索: AI硬件'
+  url: "{rsshub}/36kr/search/articles/AI硬件"
+  kind: rss
+  section: ai
+  subsection: hardware
+  tier: editorial
+  lang: zh
+  priority: 6
+  params:
+    include_re: (AI|人工智能|大模型|智能体|眼镜|端侧|NPU|AI ?PC|豆包|通义|千问|DeepSeek|Kimi|元宝|文心|小爱|鸿蒙|Gemini|Siri|可穿戴)
+  notes: verified 2026-10-13; RSSHub; 20 items; newest 2026-10-13. Search is fuzzy — some off-topic hits.
+- id: 36kr-search-ai-glasses
+  name: '36氪 搜索: AI眼镜'
+  url: "{rsshub}/36kr/search/articles/AI眼镜"
+  kind: rss
+  section: ai
+  subsection: hardware
+  tier: editorial
+  lang: zh
+  priority: 6
+  params:
+    include_re: (眼镜|AR|XR|Ray-Ban|可穿戴)
+  notes: verified 2026-10-13; RSSHub; 20 items; newest 2026-10-13. Fuzzy ('8点1氪' digests match); require 眼镜 in title.
+- id: 36kr-search-ai-terminal
+  name: '36氪 搜索: AI终端'
+  url: "{rsshub}/36kr/search/articles/AI终端"
+  kind: rss
+  section: ai
+  subsection: hardware
+  tier: editorial
+  lang: zh
+  priority: 5
+  params:
+    include_re: (AI|人工智能|大模型|智能体|眼镜|端侧|NPU|AI ?PC|豆包|通义|千问|DeepSeek|Kimi|元宝|文心|小爱|鸿蒙|Gemini|Siri|可穿戴)
+  notes: 'verified 2026-10-13; RSSHub; 20 items; newest 2026-10-13. Alt keywords verified: AI手机 (20, newest 2026-10-13), 智能眼镜 (20, noisy).'
+- id: 9to5mac-ai
+  name: 9to5Mac (AI-filtered)
+  url: https://9to5mac.com/feed/
+  kind: rss
+  section: ai
+  subsection: hardware
+  tier: editorial
+  lang: en
+  priority: 6
+  params:
+    include_re: (?i)\b(AI|A\.I\.|artificial intelligence|Gemini|Siri|Apple Intelligence|ChatGPT|Copilot|Claude|LLM|agent(ic)?|smart ?glasses|AI glasses|Ray-Ban|Vision Pro|Android XR|wearable|on-device|NPU|Galaxy
+      AI)\b
+  notes: verified 2026-10-13; 100 items; newest 2026-10-13; ~10/100 titles match AI filter.
+- id: 9to5google-ai
+  name: 9to5Google (AI-filtered)
+  url: https://9to5google.com/feed/
+  kind: rss
+  section: ai
+  subsection: hardware
+  tier: editorial
+  lang: en
+  priority: 6
+  params:
+    include_re: (?i)\b(AI|A\.I\.|artificial intelligence|Gemini|Siri|Apple Intelligence|ChatGPT|Copilot|Claude|LLM|agent(ic)?|smart ?glasses|AI glasses|Ray-Ban|Vision Pro|Android XR|wearable|on-device|NPU|Galaxy
+      AI)\b
+  notes: verified 2026-10-13; 100 items; newest 2026-10-13; ~32/100 titles match (Gemini heavy).
+- id: androidauthority-ai
+  name: Android Authority (AI-filtered)
+  url: https://www.androidauthority.com/feed/
+  kind: rss
+  section: ai
+  subsection: hardware
+  tier: editorial
+  lang: en
+  priority: 5
+  params:
+    include_re: (?i)\b(AI|A\.I\.|artificial intelligence|Gemini|Siri|Apple Intelligence|ChatGPT|Copilot|Claude|LLM|agent(ic)?|smart ?glasses|AI glasses|Ray-Ban|Vision Pro|Android XR|wearable|on-device|NPU|Galaxy
+      AI)\b
+  notes: verified 2026-10-13; 80 items; newest 2026-10-13; ~10/80 match.
+- id: uploadvr-ai
+  name: UploadVR (AI/glasses-filtered)
+  url: https://www.uploadvr.com/rss/
+  kind: rss
+  section: ai
+  subsection: hardware
+  tier: editorial
+  lang: en
+  priority: 5
+  params:
+    include_re: (?i)\b(AI|A\.I\.|artificial intelligence|Gemini|Siri|Apple Intelligence|ChatGPT|Copilot|Claude|LLM|agent(ic)?|smart ?glasses|AI glasses|Ray-Ban|Vision Pro|Android XR|wearable|on-device|NPU|Galaxy
+      AI)\b
+  notes: verified 2026-10-13; 64 items; newest 2026-10-13; ~6/64 match (Meta smart glasses etc.).
+- id: engadget-ai
+  name: Engadget (AI-filtered)
+  url: https://www.engadget.com/rss.xml
+  kind: rss
+  section: ai
+  subsection: hardware
+  tier: editorial
+  lang: en
+  priority: 5
+  params:
+    include_re: (?i)\b(AI|A\.I\.|artificial intelligence|Gemini|Siri|Apple Intelligence|ChatGPT|Copilot|Claude|LLM|agent(ic)?|smart ?glasses|AI glasses|Ray-Ban|Vision Pro|Android XR|wearable|on-device|NPU|Galaxy
+      AI)\b
+  notes: verified 2026-10-13; 20 items; newest 2026-10-13. RSSHub /engadget also works.
+- id: macrumors-ai
+  name: MacRumors (AI-filtered)
+  url: https://feeds.macrumors.com/MacRumors-All
+  kind: rss
+  section: ai
+  subsection: hardware
+  tier: editorial
+  lang: en
+  priority: 4
+  params:
+    include_re: (?i)\b(AI|A\.I\.|artificial intelligence|Gemini|Siri|Apple Intelligence|ChatGPT|Copilot|Claude|LLM|agent(ic)?|smart ?glasses|AI glasses|Ray-Ban|Vision Pro|Android XR|wearable|on-device|NPU|Galaxy
+      AI)\b
+  notes: 'verified 2026-10-13; 20 items; newest 2026-10-13; ~2-7/20 match. [disabled: over per-subsection cap; verified OK]'
+  enabled: false
+- id: apple-newsroom
+  name: Apple Newsroom
+  url: https://www.apple.com/newsroom/rss-feed.rss
+  kind: atom
+  section: ai
+  subsection: hardware
+  tier: official
+  lang: en
+  priority: 6
+  notes: verified 2026-10-13; 20 items; newest 2026-10-13 (HomeView launch).
+- id: samsung-newsroom-ai
+  name: Samsung Global Newsroom (AI-filtered)
+  url: https://news.samsung.com/global/feed
+  kind: rss
+  section: ai
+  subsection: hardware
+  tier: official
+  lang: en
+  priority: 4
+  params:
+    include_re: (?i)\b(AI|A\.I\.|artificial intelligence|Gemini|Siri|Apple Intelligence|ChatGPT|Copilot|Claude|LLM|agent(ic)?|smart ?glasses|AI glasses|Ray-Ban|Vision Pro|Android XR|wearable|on-device|NPU|Galaxy
+      AI)\b
+  notes: 'verified 2026-10-13; 50 items; newest 2026-10-13; ~7/50 titles match. [disabled: over per-subsection cap; verified OK]'
+  enabled: false
+- id: google-pixel-blog
+  name: 'Google Keyword: Pixel'
+  url: https://blog.google/products/pixel/rss/
+  kind: rss
+  section: ai
+  subsection: hardware
+  tier: official
+  lang: en
+  priority: 4
+  notes: 'verified 2026-10-13; 20 items; newest 2026-09-24. [disabled: over per-subsection cap; verified OK]'
+  enabled: false
+- id: mixed-news
+  name: MIXED (XR + AI)
+  url: https://mixed-news.com/en/feed/
+  kind: rss
+  section: ai
+  subsection: hardware
+  tier: editorial
+  lang: en
+  priority: 3
+  params:
+    include_re: (?i)\b(AI|A\.I\.|artificial intelligence|Gemini|Siri|Apple Intelligence|ChatGPT|Copilot|Claude|LLM|agent(ic)?|smart ?glasses|AI glasses|Ray-Ban|Vision Pro|Android XR|wearable|on-device|NPU|Galaxy
+      AI)\b
+  enabled: false
+  notes: verified 2026-10-13; 20 items; newest 2026-10-13. Mix of XR hardware and AI news.
+- id: roadtovr-ai
+  name: Road to VR (AI/glasses-filtered)
+  url: https://www.roadtovr.com/feed/
+  kind: rss
+  section: ai
+  subsection: hardware
+  tier: editorial
+  lang: en
+  priority: 3
+  params:
+    include_re: (?i)\b(AI|A\.I\.|artificial intelligence|Gemini|Siri|Apple Intelligence|ChatGPT|Copilot|Claude|LLM|agent(ic)?|smart ?glasses|AI glasses|Ray-Ban|Vision Pro|Android XR|wearable|on-device|NPU|Galaxy
+      AI)\b
+  enabled: false
+  notes: verified 2026-10-13; 10 items; newest 2026-10-13; ~1/10 match.
+- id: gn-ai-devices-en
+  name: 'Google News: AI glasses / AI wearables / AI PC'
+  url: https://news.google.com/rss/search?q=(%22AI+glasses%22+OR+%22smart+glasses%22+OR+%22AI+pin%22+OR+%22AI+wearable%22+OR+%22AI+PC%22)+when:1d&hl=en-US&gl=US&ceid=US:en
+  kind: rss
+  section: ai
+  subsection: hardware
+  tier: aggregator
+  lang: en
+  priority: 4
+  notes: 'verified 2026-10-13; 100 items; newest 2026-10-13. Links are news.google.com/rss/articles/CBMi... (302 to a JS interstitial, NOT to publisher; decoding needs Google batchexecute). Use <source
+    url=...> for publisher domain + title suffix '' - Publisher''; dedupe by title. [disabled: over per-subsection cap; verified OK]'
+  enabled: false
+- id: gn-ai-devices-zh
+  name: 'Google News: AI眼镜/AI手机/AI终端/AI硬件'
+  url: https://news.google.com/rss/search?q=(AI%E7%9C%BC%E9%95%9C+OR+AI%E6%89%8B%E6%9C%BA+OR+AI%E7%BB%88%E7%AB%AF+OR+AI%E7%A1%AC%E4%BB%B6)+when:1d&hl=zh-CN&gl=CN&ceid=CN:zh-Hans
+  kind: rss
+  section: ai
+  subsection: hardware
+  tier: aggregator
+  lang: zh
+  priority: 4
+  notes: 'verified 2026-10-13; 75 items; newest 2026-10-13. Links are news.google.com/rss/articles/CBMi... (302 to a JS interstitial, NOT to publisher; decoding needs Google batchexecute). Use <source url=...>
+    for publisher domain + title suffix '' - Publisher''; dedupe by title. [disabled: over per-subsection cap; verified OK]'
+  enabled: false
+- id: mydrivers-ai
+  name: 快科技 资讯 (AI-filtered)
+  url: https://rss.mydrivers.com/rss.aspx?Tid=1
+  kind: rss
+  section: ai
+  subsection: hardware
+  tier: editorial
+  lang: zh
+  priority: 3
+  params:
+    include_re: (AI|人工智能|大模型|智能体|眼镜|端侧|NPU|AI ?PC|豆包|通义|千问|DeepSeek|Kimi|元宝|文心|小爱|鸿蒙|Gemini|Siri|可穿戴)
+  enabled: false
+  notes: verified 2026-10-13; 100 items; newest 2026-10-13; ~16/100 titles match.
+- id: gh-anthropics-skills
+  name: anthropics/skills commits
+  url: https://github.com/anthropics/skills/commits/main.atom
+  kind: atom
+  section: ai
+  subsection: tools
+  tier: official
+  lang: en
+  priority: 8
+  notes: verified 2026-10-13; 20 items; newest 2026-10-09. Commit titles are terse — group per day.
+- id: gh-claude-plugins-official
+  name: anthropics/claude-plugins-official commits
+  url: https://github.com/anthropics/claude-plugins-official/commits/main.atom
+  kind: atom
+  section: ai
+  subsection: tools
+  tier: official
+  lang: en
+  priority: 7
+  notes: verified 2026-10-13; 20 items; newest 2026-10-13.
+- id: gh-mcp-servers-releases
+  name: modelcontextprotocol/servers releases
+  url: https://github.com/modelcontextprotocol/servers/releases.atom
+  kind: atom
+  section: ai
+  subsection: tools
+  tier: official
+  lang: en
+  priority: 6
+  notes: verified 2026-10-13; 10 items; newest 2026-10-11 (v1.0.0). Commits feed also OK (20, newest 2026-10-11) but noisy merges.
+- id: gh-github-mcp-server
+  name: github/github-mcp-server releases
+  url: https://github.com/github/github-mcp-server/releases.atom
+  kind: atom
+  section: ai
+  subsection: tools
+  tier: official
+  lang: en
+  priority: 5
+  notes: verified 2026-10-13; 10 items; newest 2026-10-08 (2.0.2).
+- id: gh-openai-agents-js
+  name: openai/openai-agents-js releases
+  url: https://github.com/openai/openai-agents-js/releases.atom
+  kind: atom
+  section: ai
+  subsection: tools
+  tier: official
+  lang: en
+  priority: 5
+  notes: verified 2026-10-13; 10 items; newest 2026-10-08 (v0.20.0).
+- id: gh-google-adk-python
+  name: google/adk-python releases
+  url: https://github.com/google/adk-python/releases.atom
+  kind: atom
+  section: ai
+  subsection: tools
+  tier: official
+  lang: en
+  priority: 5
+  notes: verified 2026-10-13; 10 items; newest 2026-10-13 (v2.12.0).
+- id: gh-ms-agent-framework
+  name: microsoft/agent-framework releases
+  url: https://github.com/microsoft/agent-framework/releases.atom
+  kind: atom
+  section: ai
+  subsection: tools
+  tier: official
+  lang: en
+  priority: 4
+  notes: 'verified 2026-10-13; 10 items; newest 2026-10-08. [disabled: over per-subsection cap; verified OK]'
+  enabled: false
+- id: gh-opencode
+  name: sst/opencode releases
+  url: https://github.com/sst/opencode/releases.atom
+  kind: atom
+  section: ai
+  subsection: tools
+  tier: community
+  lang: en
+  priority: 5
+  params:
+    include_re: v?\d+\.\d+\.0\b
+  notes: verified 2026-10-13; 10 items; newest 2026-10-13 (v2.0.28). Frequent patch releases — keep only x.y.0.
+- id: gh-goose
+  name: block/goose releases
+  url: https://github.com/block/goose/releases.atom
+  kind: atom
+  section: ai
+  subsection: tools
+  tier: community
+  lang: en
+  priority: 4
+  params:
+    exclude_re: (?i)(alpha|nightly|canary|gdk-)
+  notes: 'verified 2026-10-13; 10 items; newest 2026-10-13. [disabled: over per-subsection cap; verified OK]'
+  enabled: false
+- id: gh-superpowers
+  name: obra/superpowers releases (Claude Code skills)
+  url: https://github.com/obra/superpowers/releases.atom
+  kind: atom
+  section: ai
+  subsection: tools
+  tier: community
+  lang: en
+  priority: 5
+  notes: verified 2026-10-13; 10 items; newest 2026-10-10 (v7.0.0).
+- id: gh-cline-releases
+  name: cline/cline releases
+  url: https://github.com/cline/cline/releases.atom
+  kind: atom
+  section: ai
+  subsection: tools
+  tier: community
+  lang: en
+  priority: 4
+  params:
+    exclude_re: (?i)nightly
+  notes: 'verified 2026-10-13; 10 items; newest 2026-10-13. Nightlies dominate — exclude. [disabled: over per-subsection cap; verified OK]'
+  enabled: false
+- id: gh-crewai
+  name: crewAIInc/crewAI releases
+  url: https://github.com/crewAIInc/crewAI/releases.atom
+  kind: atom
+  section: ai
+  subsection: tools
+  tier: community
+  lang: en
+  priority: 3
+  enabled: false
+  notes: verified 2026-10-13; 10 items; newest 2026-10-09.
+- id: gh-pydantic-ai
+  name: pydantic/pydantic-ai releases
+  url: https://github.com/pydantic/pydantic-ai/releases.atom
+  kind: atom
+  section: ai
+  subsection: tools
+  tier: community
+  lang: en
+  priority: 3
+  params:
+    exclude_re: (?i)bleeding
+  enabled: false
+  notes: verified 2026-10-13; 10 items; newest 2026-10-13.
+- id: gh-browser-use
+  name: browser-use/browser-use releases
+  url: https://github.com/browser-use/browser-use/releases.atom
+  kind: atom
+  section: ai
+  subsection: tools
+  tier: community
+  lang: en
+  priority: 3
+  enabled: false
+  notes: verified 2026-10-13; 10 items; newest 2026-10-07.
+- id: gh-open-webui
+  name: open-webui/open-webui releases
+  url: https://github.com/open-webui/open-webui/releases.atom
+  kind: atom
+  section: ai
+  subsection: tools
+  tier: community
+  lang: en
+  priority: 3
+  enabled: false
+  notes: verified 2026-10-13; 10 items; newest 2026-10-10 (v0.12.0).
+- id: gh-sglang
+  name: sgl-project/sglang releases
+  url: https://github.com/sgl-project/sglang/releases.atom
+  kind: atom
+  section: ai
+  subsection: tools
+  tier: community
+  lang: en
+  priority: 3
+  enabled: false
+  notes: verified 2026-10-13; 10 items; newest 2026-10-02. Could be subsection compute.
+- id: gh-llama-cpp
+  name: ggml-org/llama.cpp releases
+  url: https://github.com/ggml-org/llama.cpp/releases.atom
+  kind: atom
+  section: ai
+  subsection: tools
+  tier: community
+  lang: en
+  priority: 2
+  enabled: false
+  notes: verified 2026-10-13; 10 items; newest 2026-10-13 (b11609). Several builds/day — too frequent; only useful as 'new build exists' signal.
+- id: gh-mastra
+  name: mastra-ai/mastra releases
+  url: https://github.com/mastra-ai/mastra/releases.atom
+  kind: atom
+  section: ai
+  subsection: tools
+  tier: community
+  lang: en
+  priority: 3
+  enabled: false
+  notes: verified 2026-10-13; 10 items; newest 2026-10-11; per-package tags (mastracode@x) — noisy.
+- id: gh-awesome-claude-code
+  name: hesreallyhim/awesome-claude-code commits
+  url: https://github.com/hesreallyhim/awesome-claude-code/commits/main.atom
+  kind: atom
+  section: ai
+  subsection: tools
+  tier: community
+  lang: en
+  priority: 3
+  params:
+    exclude_re: (?i)^(chore|Merge)
+  enabled: false
+  notes: 'verified 2026-10-13; 20 items; newest 2026-10-13. Bot ''chore: update repo ticker'' commits — exclude.'
+- id: gh-topic-claude-skills
+  name: 'GitHub Topic: claude-skills (RSSHub)'
+  url: "{rsshub}/github/topics/claude-skills"
+  kind: rss
+  section: ai
+  subsection: tools
+  tier: community
+  lang: en
+  priority: 4
+  notes: 'verified 2026-10-13; RSSHub; 20 items; dates = repo updated time (not creation). Prefer gh-search-claude-skills for ''new this week''. [disabled: over per-subsection cap; verified OK]'
+  enabled: false
+- id: gh-search-claude-skills
+  name: 'GitHub search: new repos topic:claude-skills (7d, by stars)'
+  url: https://api.github.com/search/repositories?q=created:%3E{date_minus_7d}+topic:claude-skills&sort=stars&order=desc&per_page=20
+  kind: github_search
+  section: ai
+  subsection: tools
+  tier: community
+  lang: en
+  priority: 6
+  notes: 'verified 2026-10-13; Unauthenticated 200; total_count 693 for created>2026-10-06; top zhuyansen/new-term-radar (868★). Unauth search limit = 10 req/min (x-ratelimit-limit: 10). OR between topic:
+    qualifiers returns 0 — one topic per query.'
+  params:
+    trending: true
+- id: gh-search-mcp
+  name: 'GitHub search: new repos topic:mcp (7d, by stars)'
+  url: https://api.github.com/search/repositories?q=created:%3E{date_minus_7d}+topic:mcp&sort=stars&order=desc&per_page=20
+  kind: github_search
+  section: ai
+  subsection: tools
+  tier: community
+  lang: en
+  priority: 5
+  notes: 'verified 2026-10-13; Unauth 200; total_count 4521 (created>2026-10-06); top bherbruck/solidcraft 1839★. topic:agent-skills also works (2104), topic:ai-agents (4335). [disabled: over per-subsection
+    cap; verified OK]'
+  enabled: false
+  params:
+    trending: true
+- id: producthunt-ai
+  name: Product Hunt — AI category
+  url: https://www.producthunt.com/feed?category=artificial-intelligence
+  kind: atom
+  section: ai
+  subsection: tools
+  tier: community
+  lang: en
+  priority: 6
+  notes: verified 2026-10-13; 50 items; newest 2026-10-13. category param DOES filter (differs from /feed). RSSHub /producthunt/today is broken (503).
+- id: hn-show-ai
+  name: 'Show HN: AI (≥50 points)'
+  url: https://hnrss.org/show?q=AI&points=50
+  kind: rss
+  section: ai
+  subsection: tools
+  tier: community
+  lang: en
+  priority: 5
+  notes: 'verified 2026-10-13; 20 items; newest 2026-10-13. Complex OR queries intermittently 502/timeout on hnrss — keep query simple. [disabled: over per-subsection cap; verified OK]'
+  enabled: false
+- id: hellogithub
+  name: HelloGitHub 精选开源项目
+  url: "{rsshub}/hellogithub/home"
+  kind: rss
+  section: ai
+  subsection: tools
+  tier: community
+  lang: zh
+  priority: 3
+  params:
+    include_re: (AI|人工智能|大模型|智能体|眼镜|端侧|NPU|AI ?PC|豆包|通义|千问|DeepSeek|Kimi|元宝|文心|小爱|鸿蒙|Gemini|Siri|可穿戴)
+  enabled: false
+  notes: verified 2026-10-13; RSSHub; 20 items; newest 2026-10-13; not AI-only.
+- id: lmstudio-blog
+  name: LM Studio Blog
+  url: https://lmstudio.ai/rss.xml
+  kind: rss
+  section: ai
+  subsection: tools
+  tier: official
+  lang: en
+  priority: 4
+  notes: 'verified 2026-10-13; 65 items; newest 2026-09-18. [disabled: over per-subsection cap; verified OK]'
+  enabled: false
+- id: tldr-ai
+  name: TLDR AI newsletter
+  url: https://tldr.tech/api/rss/ai
+  kind: rss
+  section: ai
+  subsection: tools
+  tier: aggregator
+  lang: en
+  priority: 5
+  notes: 'verified 2026-10-13; 20 items; newest 2026-10-13. Daily issue; split by items if parsing body. [disabled: over per-subsection cap; verified OK]'
+  enabled: false
+- id: bens-bites
+  name: Ben's Bites
+  url: https://www.bensbites.com/feed
+  kind: rss
+  section: ai
+  subsection: tools
+  tier: aggregator
+  lang: en
+  priority: 4
+  notes: 'verified 2026-10-13; 20 items; newest 2026-10-13. Builder-tool oriented. [disabled: over per-subsection cap; verified OK]'
+  enabled: false
+- id: vscode-updates
+  name: Visual Studio Code updates/blog
+  url: https://code.visualstudio.com/feed.xml
+  kind: rss
+  section: ai
+  subsection: tools
+  tier: official
+  lang: en
+  priority: 3
+  params:
+    include_re: (?i)(AI|agent|Copilot|MCP|chat|model)
+  enabled: false
+  notes: verified 2026-10-13; 41 items; newest 2026-10-13. Copilot/agent features in release notes.
+- id: augment-blog
+  name: Augment Code Blog
+  url: https://www.augmentcode.com/blog/rss.xml
+  kind: rss
+  section: ai
+  subsection: tools
+  tier: official
+  lang: en
+  priority: 3
+  enabled: false
+  notes: verified 2026-10-13; 50 items; newest 2026-10-08.
+- id: lovable-blog
+  name: Lovable Blog
+  url: https://lovable.dev/blog/rss.xml
+  kind: rss
+  section: ai
+  subsection: tools
+  tier: official
+  lang: en
+  priority: 3
+  enabled: false
+  notes: verified 2026-10-13; 164 items; newest 2026-10-12.
+- id: statnews-health-tech
+  name: STAT Health Tech
+  url: https://www.statnews.com/category/health-tech/feed/
+  kind: rss
+  section: ai
+  subsection: applications
+  tier: editorial
+  lang: en
+  priority: 7
+  notes: verified 2026-10-13; 20 items; newest 2026-10-13. Some STAT+ (paywalled) headlines.
+- id: statnews-ai
+  name: STAT AI tag
+  url: https://www.statnews.com/tag/artificial-intelligence/feed/
+  kind: rss
+  section: ai
+  subsection: applications
+  tier: editorial
+  lang: en
+  priority: 5
+  notes: verified 2026-10-13; 20 items; newest 2026-10-09; overlaps health-tech.
+- id: healthcaredive-healthit
+  name: 'Healthcare Dive: Health IT'
+  url: https://www.healthcaredive.com/feeds/topic/health-it/
+  kind: rss
+  section: ai
+  subsection: applications
+  tier: editorial
+  lang: en
+  priority: 5
+  params:
+    include_re: (?i)\b(AI|A\.I\.|artificial intelligence|generative|GenAI|LLM|agent(s|ic)?|ChatGPT|Copilot|Claude|automation|machine learning)\b
+  notes: verified 2026-10-13; 20 items; newest 2026-10-13; ~13/20 AI titles.
+- id: bankingdive-tech
+  name: 'Banking Dive: Technology'
+  url: https://www.bankingdive.com/feeds/topic/technology/
+  kind: rss
+  section: ai
+  subsection: applications
+  tier: editorial
+  lang: en
+  priority: 5
+  params:
+    include_re: (?i)\b(AI|A\.I\.|artificial intelligence|generative|GenAI|LLM|agent(s|ic)?|ChatGPT|Copilot|Claude|automation|machine learning)\b
+  notes: verified 2026-10-13; 20 items; newest 2026-10-13; ~9/20 AI titles.
+- id: retaildive-tech
+  name: 'Retail Dive: Technology'
+  url: https://www.retaildive.com/feeds/topic/technology/
+  kind: rss
+  section: ai
+  subsection: applications
+  tier: editorial
+  lang: en
+  priority: 4
+  params:
+    include_re: (?i)\b(AI|A\.I\.|artificial intelligence|generative|GenAI|LLM|agent(s|ic)?|ChatGPT|Copilot|Claude|automation|machine learning)\b
+  notes: 'verified 2026-10-13; 20 items; newest 2026-10-13; ~11/20 AI titles. [disabled: over per-subsection cap; verified OK]'
+  enabled: false
+- id: ciodive
+  name: CIO Dive
+  url: https://www.ciodive.com/feeds/news/
+  kind: rss
+  section: ai
+  subsection: applications
+  tier: editorial
+  lang: en
+  priority: 6
+  params:
+    include_re: (?i)\b(AI|A\.I\.|artificial intelligence|generative|GenAI|LLM|agent(s|ic)?|ChatGPT|Copilot|Claude|automation|machine learning)\b
+  notes: verified 2026-10-13; 10 items; newest 2026-10-13; ~7/10 AI. (feeds/topic/artificial-intelligence/ is 404.)
+- id: cio-com-ai
+  name: CIO.com (AI-filtered)
+  url: https://www.cio.com/feed/
+  kind: rss
+  section: ai
+  subsection: applications
+  tier: editorial
+  lang: en
+  priority: 5
+  params:
+    include_re: (?i)\b(AI|A\.I\.|artificial intelligence|generative|GenAI|LLM|agent(s|ic)?|ChatGPT|Copilot|Claude|automation|machine learning)\b
+  notes: verified 2026-10-13; 20 items; newest 2026-10-13; ~16/20 AI. Computerworld feed (same publisher) largely duplicates.
+- id: techcrunch-enterprise
+  name: TechCrunch Enterprise
+  url: https://techcrunch.com/category/enterprise/feed/
+  kind: rss
+  section: ai
+  subsection: applications
+  tier: editorial
+  lang: en
+  priority: 5
+  params:
+    include_re: (?i)\b(AI|A\.I\.|artificial intelligence|generative|GenAI|LLM|agent(s|ic)?|ChatGPT|Copilot|Claude|automation|machine learning)\b
+  notes: verified 2026-10-13; 20 items; newest 2026-10-10. Overlaps techcrunch AI feed — dedupe by URL.
+- id: edsurge-ai
+  name: EdSurge (AI-filtered)
+  url: https://www.edsurge.com/articles_rss
+  kind: rss
+  section: ai
+  subsection: applications
+  tier: editorial
+  lang: en
+  priority: 4
+  params:
+    include_re: (?i)\b(AI|A\.I\.|artificial intelligence|generative|GenAI|LLM|agent(s|ic)?|ChatGPT|Copilot|Claude|automation|machine learning)\b
+  notes: 'verified 2026-10-13; 50 items; newest 2026-10-07; ~19/50 AI. [disabled: over per-subsection cap; verified OK]'
+  enabled: false
+- id: lawsites-legal-ai
+  name: LawSites (Bob Ambrogi) — legal tech/AI
+  url: https://www.lawnext.com/feed
+  kind: rss
+  section: ai
+  subsection: applications
+  tier: editorial
+  lang: en
+  priority: 5
+  params:
+    include_re: (?i)\b(AI|A\.I\.|artificial intelligence|generative|GenAI|LLM|agent(s|ic)?|ChatGPT|Copilot|Claude|automation|machine learning)\b
+  notes: verified 2026-10-13; 100 items; newest 2026-10-13 (Legora, Harvey etc.).
+- id: aibusiness
+  name: AI Business
+  url: https://aibusiness.com/rss.xml
+  kind: rss
+  section: ai
+  subsection: applications
+  tier: editorial
+  lang: en
+  priority: 4
+  notes: 'verified 2026-10-13; 50 items; newest 2026-10-13. Enterprise-AI trade press. [disabled: over per-subsection cap; verified OK]'
+  enabled: false
+- id: a16z-news
+  name: 'a16z (Substack: a16z.news)'
+  url: https://www.a16z.news/feed
+  kind: rss
+  section: ai
+  subsection: applications
+  tier: editorial
+  lang: en
+  priority: 5
+  notes: 'verified 2026-10-13; 20 items; newest 2026-10-13 (''$108B AI opportunity for specialty...''). a16z.com/feed is 404. [disabled: over per-subsection cap; verified OK]'
+  enabled: false
+- id: menlo-ventures
+  name: Menlo Ventures perspectives
+  url: https://menlovc.com/feed/
+  kind: rss
+  section: ai
+  subsection: applications
+  tier: editorial
+  lang: en
+  priority: 4
+  notes: 'verified 2026-10-13; 10 items; newest 2026-10-05. Publishes State of Gen AI in Enterprise reports. [disabled: over per-subsection cap; verified OK]'
+  enabled: false
+- id: sequoia-stories
+  name: Sequoia Capital stories
+  url: https://www.sequoiacap.com/feed/
+  kind: rss
+  section: ai
+  subsection: applications
+  tier: editorial
+  lang: en
+  priority: 4
+  notes: 'verified 2026-10-13; 50 items; newest 2026-10-10. [disabled: over per-subsection cap; verified OK]'
+  enabled: false
+- id: openai-startup-stories
+  name: OpenAI News — Startup/AI Adoption categories (filtered view)
+  url: https://openai.com/news/rss.xml
+  kind: rss
+  section: ai
+  subsection: applications
+  tier: official
+  lang: en
+  priority: 5
+  params:
+    category_in:
+    - Startup
+    - AI Adoption
+    - Applied AI
+  enabled: false
+  notes: 'verified 2026-10-13; Same URL as existing openai-news (1288 items); filter on <category>: ''Startup'' (18, newest 2026-10-13 Higgsfield), ''AI Adoption'' (9, newest 2026-09-01), ''Applied AI''
+    (6, newest 2026-09-10). Old ''Story'' category stale (2025). Implement as filtered view, not 2nd fetch.'
+- id: 36kr-search-ai-app
+  name: '36氪 搜索: AI应用'
+  url: "{rsshub}/36kr/search/articles/AI应用"
+  kind: rss
+  section: ai
+  subsection: applications
+  tier: editorial
+  lang: zh
+  priority: 6
+  notes: verified 2026-10-13; RSSHub; 20 items; newest 2026-10-13 (cold fetch >15s; use 60s).
+- id: 36kr-search-ai-luodi
+  name: '36氪 搜索: AI落地'
+  url: "{rsshub}/36kr/search/articles/AI落地"
+  kind: rss
+  section: ai
+  subsection: applications
+  tier: editorial
+  lang: zh
+  priority: 6
+  notes: verified 2026-10-13; RSSHub; 20 items; newest 2026-10-13.
+- id: 36kr-search-agent
+  name: '36氪 搜索: 智能体'
+  url: "{rsshub}/36kr/search/articles/智能体"
+  kind: rss
+  section: ai
+  subsection: applications
+  tier: editorial
+  lang: zh
+  priority: 5
+  notes: 'verified 2026-10-13; RSSHub; 20 items; newest 2026-10-13; overlaps AI应用 results. [disabled: over per-subsection cap; verified OK]'
+  enabled: false
+- id: 36kr-search-ai-medical
+  name: '36氪 搜索: AI医疗'
+  url: "{rsshub}/36kr/search/articles/AI医疗"
+  kind: rss
+  section: ai
+  subsection: applications
+  tier: editorial
+  lang: zh
+  priority: 4
+  notes: 'verified 2026-10-13; RSSHub; 20 items; newest 2026-10-13. [disabled: over per-subsection cap; verified OK]'
+  enabled: false
+- id: gn-ai-adoption-en
+  name: 'Google News: AI agents / GenAI deployments'
+  url: https://news.google.com/rss/search?q=(%22AI+agents%22+OR+%22generative+AI%22)+(deploys+OR+rollout+OR+adoption+OR+%22customer+service%22+OR+hospital+OR+bank)+when:1d&hl=en-US&gl=US&ceid=US:en
+  kind: rss
+  section: ai
+  subsection: applications
+  tier: aggregator
+  lang: en
+  priority: 4
+  notes: 'verified 2026-10-13; 49 items; newest 2026-10-13 (JPMorgan blocks outside AI agents...). Links are news.google.com/rss/articles/CBMi... (302 to a JS interstitial, NOT to publisher; decoding needs
+    Google batchexecute). Use <source url=...> for publisher domain + title suffix '' - Publisher''; dedupe by title. [disabled: over per-subsection cap; verified OK]'
+  enabled: false
+- id: gn-ai-adoption-zh
+  name: 'Google News: 大模型/智能体 落地/应用/部署'
+  url: https://news.google.com/rss/search?q=(%E5%A4%A7%E6%A8%A1%E5%9E%8B+OR+%E6%99%BA%E8%83%BD%E4%BD%93)+(%E8%90%BD%E5%9C%B0+OR+%E5%BA%94%E7%94%A8+OR+%E9%83%A8%E7%BD%B2)+when:1d&hl=zh-CN&gl=CN&ceid=CN:zh-Hans
+  kind: rss
+  section: ai
+  subsection: applications
+  tier: aggregator
+  lang: zh
+  priority: 4
+  notes: 'verified 2026-10-13; 53 items; newest 2026-10-13. Lots of PR/press-release style hits. Links are news.google.com/rss/articles/CBMi... (302 to a JS interstitial, NOT to publisher; decoding needs
+    Google batchexecute). Use <source url=...> for publisher domain + title suffix '' - Publisher''; dedupe by title. [disabled: over per-subsection cap; verified OK]'
+  enabled: false
+- id: informationweek
+  name: InformationWeek
+  url: https://www.informationweek.com/rss.xml
+  kind: rss
+  section: ai
+  subsection: applications
+  tier: editorial
+  lang: en
+  priority: 3
+  params:
+    include_re: (?i)\b(AI|A\.I\.|artificial intelligence|generative|GenAI|LLM|agent(s|ic)?|ChatGPT|Copilot|Claude|automation|machine learning)\b
+  enabled: false
+  notes: verified 2026-10-13; 50 items; newest 2026-10-13; ~27/50 AI titles.
+- id: mit-sloan-review
+  name: MIT Sloan Management Review
+  url: https://sloanreview.mit.edu/feed/
+  kind: rss
+  section: ai
+  subsection: applications
+  tier: editorial
+  lang: en
+  priority: 3
+  params:
+    include_re: (?i)\b(AI|A\.I\.|artificial intelligence|generative|GenAI|LLM|agent(s|ic)?|ChatGPT|Copilot|Claude|automation|machine learning)\b
+  enabled: false
+  notes: verified 2026-10-13; 20 items; newest 2026-10-13.
+- id: pymnts-ai
+  name: PYMNTS AI
+  url: https://www.pymnts.com/category/artificial-intelligence-2/feed/
+  kind: rss
+  section: ai
+  subsection: applications
+  tier: editorial
+  lang: en
+  priority: 3
+  enabled: false
+  notes: verified 2026-10-13; 10 items; newest 2026-10-13. Payments/commerce AI; high volume, low depth.
+- id: supplychaindive-ai
+  name: Supply Chain Dive (AI-filtered)
+  url: https://www.supplychaindive.com/feeds/news/
+  kind: rss
+  section: ai
+  subsection: applications
+  tier: editorial
+  lang: en
+  priority: 2
+  params:
+    include_re: (?i)\b(AI|A\.I\.|artificial intelligence|generative|GenAI|LLM|agent(s|ic)?|ChatGPT|Copilot|Claude|automation|machine learning)\b
+  enabled: false
+  notes: verified 2026-10-13; 10 items; newest 2026-10-13; ~1/10 AI.
+- id: manufacturingdive-ai
+  name: Manufacturing Dive (AI-filtered)
+  url: https://www.manufacturingdive.com/feeds/news/
+  kind: rss
+  section: ai
+  subsection: applications
+  tier: editorial
+  lang: en
+  priority: 2
+  params:
+    include_re: (?i)\b(AI|A\.I\.|artificial intelligence|generative|GenAI|LLM|agent(s|ic)?|ChatGPT|Copilot|Claude|automation|machine learning)\b
+  enabled: false
+  notes: verified 2026-10-13; 10 items; newest 2026-10-13; ~2/10 AI.
+- id: hrdive-ai
+  name: HR Dive (AI-filtered)
+  url: https://www.hrdive.com/feeds/news/
+  kind: rss
+  section: ai
+  subsection: applications
+  tier: editorial
+  lang: en
+  priority: 2
+  params:
+    include_re: (?i)\b(AI|A\.I\.|artificial intelligence|generative|GenAI|LLM|agent(s|ic)?|ChatGPT|Copilot|Claude|automation|machine learning)\b
+  enabled: false
+  notes: verified 2026-10-13; 10 items; newest 2026-10-13.

@@ -1,0 +1,21 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+dist/
+data/
+data-test/
+# eval working files contain fetched article text and private digest content
+eval/runs/
+# never commit a real instance
+instance/
+*.local.yaml
+!instance.example/*.local.yaml
+.env
+deploy/macos/env
+
+# runtime/state files evolve writes when run from a checkout without an instance
+src/factpack/defaults/sources.auto.yaml
+src/factpack/defaults/sources.pending.yaml
+src/factpack/defaults/CHANGELOG-evolve.md

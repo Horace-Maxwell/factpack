@@ -1,0 +1,1667 @@
+# sources.verified3.yaml — new AI sub-section sources, verified 2026-10-15
+# Sub-sections: open_models, infra, science, health, autonomous, safety, consumer, society
+# Verified with httpx (browser UA, 15s timeout) + feedparser; HF via JSON createdAt.
+# Max 10 enabled per sub-section; extras carry enabled: false.
+# Not duplicated: every URL in config/*.yaml EXCEPT deepmind-science / openai-safety, which are
+# intentional filtered views of existing feeds (both enabled: false; prefer wiring as a filter).
+# RSSHub routes (leiphone/sspai/mittrchina) can take >15s on a cold fetch (fetch.timeout is 12s);
+# a 2nd attempt usually gets RSSHub's cache.
+
+- id: hf-mistralai-models
+  name: Mistral AI on Hugging Face (new models)
+  url: https://huggingface.co/api/models?author=mistralai&sort=createdAt&direction=-1&limit=20
+  kind: hf_models
+  section: ai
+  subsection: open_models
+  tier: official
+  lang: en
+  priority: 8
+  params:
+    exclude_re: gguf|fp8|eagle
+  notes: verified 2026-10-15; 20 items; newest 2026-10-14; 2 in last 30d
+
+- id: hf-google-models
+  name: Google on Hugging Face (new models)
+  url: https://huggingface.co/api/models?author=google&sort=createdAt&direction=-1&limit=20
+  kind: hf_models
+  section: ai
+  subsection: open_models
+  tier: official
+  lang: en
+  priority: 8
+  params:
+    exclude_re: gguf|int4|int8|awq|gptq|mlx|fp8|nvfp4|-bf16|onnx
+  notes: verified 2026-10-15; 20 items; newest 2026-09-14 (embeddinggemma-2); bursty
+
+- id: hf-microsoft-models
+  name: Microsoft on Hugging Face (new models)
+  url: https://huggingface.co/api/models?author=microsoft&sort=createdAt&direction=-1&limit=20
+  kind: hf_models
+  section: ai
+  subsection: open_models
+  tier: official
+  lang: en
+  priority: 7
+  params:
+    exclude_re: gguf|int4|int8|awq|gptq|mlx|fp8|nvfp4|-bf16|onnx
+  notes: verified 2026-10-15; 20 items; newest 2026-10-14; 5 in last 30d
+
+- id: hf-stepfun-models
+  name: StepFun 阶跃星辰 on Hugging Face
+  url: https://huggingface.co/api/models?author=stepfun-ai&sort=createdAt&direction=-1&limit=20
+  kind: hf_models
+  section: ai
+  subsection: open_models
+  tier: official
+  lang: en
+  priority: 7
+  params:
+    exclude_re: gguf|int4|int8|awq|gptq|mlx|fp8|nvfp4|-bf16|onnx
+  notes: verified 2026-10-15; 20 items; newest 2026-10-14 (Step-5-Preview); exclude_re drops quant variants (20->11)
+
+- id: hf-xiaomimimo-models
+  name: Xiaomi MiMo on Hugging Face
+  url: https://huggingface.co/api/models?author=XiaomiMiMo&sort=createdAt&direction=-1&limit=20
+  kind: hf_models
+  section: ai
+  subsection: open_models
+  tier: official
+  lang: en
+  priority: 7
+  params:
+    exclude_re: gguf|fp8
+  notes: verified 2026-10-15; 20 items; newest 2026-09-27 (MiMo-V2.6); 5 in last 30d
+
+- id: hf-inclusionai-models
+  name: inclusionAI (Ant Ling/Ming) on Hugging Face
+  url: https://huggingface.co/api/models?author=inclusionAI&sort=createdAt&direction=-1&limit=20
+  kind: hf_models
+  section: ai
+  subsection: open_models
+  tier: official
+  lang: en
+  priority: 6
+  params:
+    exclude_re: gguf|int4|int8|awq|gptq|mlx|fp8|nvfp4|-bf16|onnx
+  notes: verified 2026-10-15; 20 items; newest 2026-10-13 (Ling-3.1-flash); very active (20 in 30d)
+
+- id: hf-openbmb-models
+  name: OpenBMB (MiniCPM) on Hugging Face
+  url: https://huggingface.co/api/models?author=openbmb&sort=createdAt&direction=-1&limit=20
+  kind: hf_models
+  section: ai
+  subsection: open_models
+  tier: official
+  lang: en
+  priority: 6
+  params:
+    exclude_re: gguf|int4|int8|awq|gptq|mlx|fp8|nvfp4|-bf16|onnx
+  notes: verified 2026-10-15; 20 items; newest 2026-10-14; noisy quant uploads, exclude_re keeps 7/20
+
+- id: hf-allenai-models
+  name: Ai2 (allenai) on Hugging Face
+  url: https://huggingface.co/api/models?author=allenai&sort=createdAt&direction=-1&limit=20
+  kind: hf_models
+  section: ai
+  subsection: open_models
+  tier: official
+  lang: en
+  priority: 6
+  params:
+    exclude_re: gguf|int4|int8|awq|gptq|mlx|fp8|nvfp4|-bf16|onnx
+  notes: verified 2026-10-15; 20 items; newest 2026-10-12
+
+- id: hf-ibm-granite-models
+  name: IBM Granite on Hugging Face
+  url: https://huggingface.co/api/models?author=ibm-granite&sort=createdAt&direction=-1&limit=20
+  kind: hf_models
+  section: ai
+  subsection: open_models
+  tier: official
+  lang: en
+  priority: 5
+  params:
+    exclude_re: gguf|int4|int8|awq|gptq|mlx|fp8|nvfp4|-bf16|onnx
+  notes: verified 2026-10-15; 20 items; newest 2026-10-01
+
+- id: gn-zh-open-models
+  name: 'Google News 中文: 开源模型'
+  url: https://news.google.com/rss/search?q=(%E5%BC%80%E6%BA%90%E6%A8%A1%E5%9E%8B+OR+%E5%BC%80%E6%BA%90%E5%A4%A7%E6%A8%A1%E5%9E%8B+OR+%E5%BC%80%E6%BA%90%E6%9D%83%E9%87%8D)+when:2d&hl=zh-CN&gl=CN&ceid=CN:zh-Hans
+  kind: rss
+  section: ai
+  subsection: open_models
+  tier: aggregator
+  lang: zh
+  priority: 5
+  notes: verified 2026-10-15; 36 items; newest 2026-10-15
+
+- id: hf-internlm-models
+  name: InternLM (Shanghai AI Lab) on Hugging Face
+  url: https://huggingface.co/api/models?author=internlm&sort=createdAt&direction=-1&limit=20
+  kind: hf_models
+  section: ai
+  subsection: open_models
+  tier: official
+  lang: en
+  priority: 5
+  params:
+    exclude_re: gguf|int4|int8|awq|gptq|mlx|fp8|nvfp4|-bf16|onnx
+  notes: verified 2026-10-15; 20 items; newest 2026-09-29
+  enabled: false
+
+- id: hf-liquidai-models
+  name: Liquid AI on Hugging Face
+  url: https://huggingface.co/api/models?author=LiquidAI&sort=createdAt&direction=-1&limit=20
+  kind: hf_models
+  section: ai
+  subsection: open_models
+  tier: official
+  lang: en
+  priority: 5
+  params:
+    exclude_re: gguf|int4|int8|awq|gptq|mlx|fp8|nvfp4|-bf16|onnx
+  notes: verified 2026-10-15; 20 items; newest 2026-10-12; exclude_re keeps 5/20
+  enabled: false
+
+- id: hf-facebook-models
+  name: Meta (facebook org) on Hugging Face
+  url: https://huggingface.co/api/models?author=facebook&sort=createdAt&direction=-1&limit=20
+  kind: hf_models
+  section: ai
+  subsection: open_models
+  tier: official
+  lang: en
+  priority: 5
+  params:
+    exclude_re: gguf|int4|int8|awq|gptq|mlx|fp8|nvfp4|-bf16|onnx
+  notes: verified 2026-10-15; 20 items; newest 2026-09-30 (meta-llama org itself is stale, see REJECTED)
+  enabled: false
+
+- id: hf-apple-models
+  name: Apple on Hugging Face
+  url: https://huggingface.co/api/models?author=apple&sort=createdAt&direction=-1&limit=20
+  kind: hf_models
+  section: ai
+  subsection: open_models
+  tier: official
+  lang: en
+  priority: 4
+  params:
+    exclude_re: gguf|int4|int8|awq|gptq|mlx|fp8|nvfp4|-bf16|onnx
+  notes: verified 2026-10-15; 20 items; newest 2026-09-21
+  enabled: false
+
+- id: hf-swiss-ai-models
+  name: Swiss AI (Apertus) on Hugging Face
+  url: https://huggingface.co/api/models?author=swiss-ai&sort=createdAt&direction=-1&limit=20
+  kind: hf_models
+  section: ai
+  subsection: open_models
+  tier: official
+  lang: en
+  priority: 4
+  notes: verified 2026-10-15; 20 items; newest 2026-09-23
+  enabled: false
+
+- id: hf-upstage-models
+  name: Upstage (Solar) on Hugging Face
+  url: https://huggingface.co/api/models?author=upstage&sort=createdAt&direction=-1&limit=20
+  kind: hf_models
+  section: ai
+  subsection: open_models
+  tier: official
+  lang: en
+  priority: 4
+  notes: verified 2026-10-15; 20 items; newest 2026-09-21
+  enabled: false
+
+- id: hf-coherelabs-models
+  name: Cohere Labs on Hugging Face
+  url: https://huggingface.co/api/models?author=CohereLabs&sort=createdAt&direction=-1&limit=20
+  kind: hf_models
+  section: ai
+  subsection: open_models
+  tier: official
+  lang: en
+  priority: 4
+  params:
+    exclude_re: gguf|int4|int8|awq|gptq|mlx|fp8|nvfp4|-bf16|onnx
+  notes: verified 2026-10-15; 20 items; newest 2026-09-08 (36d, borderline)
+  enabled: false
+
+- id: hf-primeintellect-models
+  name: Prime Intellect on Hugging Face
+  url: https://huggingface.co/api/models?author=PrimeIntellect&sort=createdAt&direction=-1&limit=20
+  kind: hf_models
+  section: ai
+  subsection: open_models
+  tier: community
+  lang: en
+  priority: 3
+  params:
+    exclude_re: untied|sft|test
+  notes: verified 2026-10-15; 20 items; newest 2026-10-15; mostly experiment checkpoints
+  enabled: false
+
+- id: hf-unsloth-models
+  name: Unsloth quantized releases on Hugging Face
+  url: https://huggingface.co/api/models?author=unsloth&sort=createdAt&direction=-1&limit=20
+  kind: hf_models
+  section: ai
+  subsection: open_models
+  tier: community
+  lang: en
+  priority: 3
+  notes: verified 2026-10-15; 20 items; newest 2026-10-15; mirrors of new open models (good day-0 signal, but duplicative)
+  enabled: false
+
+- id: ollama-library
+  name: Ollama Library (RSSHub)
+  url: "{rsshub}/ollama/library"
+  kind: rss
+  section: ai
+  subsection: open_models
+  tier: community
+  lang: en
+  priority: 4
+  notes: verified 2026-10-15; 250 items; newest 2026-10-15; dates are last-UPDATED not created (old models re-stamped) -> noisy
+  enabled: false
+
+- id: hf-blog-community
+  name: Hugging Face community blog (RSSHub)
+  url: "{rsshub}/huggingface/blog-community"
+  kind: rss
+  section: ai
+  subsection: open_models
+  tier: community
+  lang: en
+  priority: 3
+  notes: verified 2026-10-15; 20 items; newest 2026-10-15; mixed quality, LocalLLaMA-ish
+  enabled: false
+
+- id: smol-ainews
+  name: AINews (smol.ai) daily
+  url: https://news.smol.ai/rss.xml
+  kind: rss
+  section: ai
+  subsection: open_models
+  tier: aggregator
+  lang: en
+  priority: 4
+  params:
+    exclude_re: ^not much happened
+  notes: verified 2026-10-15; 716 items; newest 2026-09-09 (35d, appears paused; 0 in last 30d)
+  enabled: false
+
+- id: vllm-blog
+  name: vLLM Blog
+  url: https://vllm.ai/blog/rss.xml
+  kind: rss
+  section: ai
+  subsection: infra
+  tier: official
+  lang: en
+  priority: 8
+  notes: verified 2026-10-15; 50 items; newest 2026-10-15; 14 in last 30d (blog.vllm.ai moved to vllm.ai/blog)
+
+- id: modal-blog
+  name: Modal Blog
+  url: https://modal.com/blog/atom.xml
+  kind: atom
+  section: ai
+  subsection: infra
+  tier: official
+  lang: en
+  priority: 6
+  notes: verified 2026-10-15; 143 items; newest 2026-10-14; 10 in last 30d
+
+- id: together-ai-blog
+  name: Together AI Blog
+  url: https://www.together.ai/blog/rss.xml
+  kind: rss
+  section: ai
+  subsection: infra
+  tier: official
+  lang: en
+  priority: 6
+  notes: verified 2026-10-15; 100 items; newest 2026-10-06; 6 in last 30d
+
+- id: nvidia-dev-inference
+  name: 'NVIDIA Technical Blog: inference performance'
+  url: https://developer.nvidia.com/blog/tag/inference-performance/feed/
+  kind: rss
+  section: ai
+  subsection: infra
+  tier: official
+  lang: en
+  priority: 6
+  notes: verified 2026-10-15; 80 items; newest 2026-10-12; 4 in last 30d (tag subset of existing developer.nvidia.com feed)
+
+- id: lmcache-blog
+  name: LMCache Blog
+  url: https://blog.lmcache.ai/en/feed/
+  kind: rss
+  section: ai
+  subsection: infra
+  tier: official
+  lang: en
+  priority: 5
+  notes: verified 2026-10-15; 10 items; newest 2026-10-13; 4 in last 30d
+
+- id: llm-d-blog
+  name: llm-d Blog
+  url: https://llm-d.ai/blog/rss.xml
+  kind: rss
+  section: ai
+  subsection: infra
+  tier: official
+  lang: en
+  priority: 5
+  notes: verified 2026-10-15; 20 items; newest 2026-09-14 (30d)
+
+- id: nvidia-dynamo-releases
+  name: NVIDIA Dynamo releases
+  url: https://github.com/ai-dynamo/dynamo/releases.atom
+  kind: atom
+  section: ai
+  subsection: infra
+  tier: official
+  lang: en
+  priority: 5
+  params:
+    exclude_re: -dev|rc\d|-post
+  notes: verified 2026-10-15; 10 items; newest 2026-10-14; very frequent model-specific -dev tags, exclude_re keeps ~3-5
+
+- id: anyscale-blog
+  name: Anyscale Blog
+  url: https://www.anyscale.com/rss.xml
+  kind: rss
+  section: ai
+  subsection: infra
+  tier: official
+  lang: en
+  priority: 5
+  notes: verified 2026-10-15; 18 items; newest 2026-10-15; 4 in last 30d (/blog/rss.xml is HTML)
+
+- id: thenewstack-ai
+  name: 'The New Stack: AI'
+  url: https://thenewstack.io/category/ai/feed/
+  kind: rss
+  section: ai
+  subsection: infra
+  tier: editorial
+  lang: en
+  priority: 4
+  params:
+    include_re: inference|serving|GPU|vLLM|SGLang|Kubernetes|deploy|open.weight|model
+  notes: verified 2026-10-15; 26 items; newest 2026-10-15; include_re keeps ~4/26
+
+- id: gn-zh-ai-infra
+  name: 'Google News 中文: AI Infra/推理部署'
+  url: https://news.google.com/rss/search?q=(%E6%8E%A8%E7%90%86%E5%BC%95%E6%93%8E+OR+vLLM+OR+SGLang+OR+%E6%8E%A8%E7%90%86%E9%83%A8%E7%BD%B2+OR+%E7%AE%97%E5%8A%9B%E8%B0%83%E5%BA%A6)+when:3d&hl=zh-CN&gl=CN&ceid=CN:zh-Hans
+  kind: rss
+  section: ai
+  subsection: infra
+  tier: aggregator
+  lang: zh
+  priority: 5
+  notes: verified 2026-10-15; 28 items; newest 2026-10-15
+
+- id: llm-d-releases
+  name: llm-d releases
+  url: https://github.com/llm-d/llm-d/releases.atom
+  kind: atom
+  section: ai
+  subsection: infra
+  tier: official
+  lang: en
+  priority: 4
+  params:
+    exclude_re: rc
+  notes: verified 2026-10-15; 10 items; newest 2026-10-14 (v1.0)
+  enabled: false
+
+- id: lmcache-releases
+  name: LMCache releases
+  url: https://github.com/LMCache/LMCache/releases.atom
+  kind: atom
+  section: ai
+  subsection: infra
+  tier: official
+  lang: en
+  priority: 4
+  params:
+    exclude_re: nightly|rc
+  notes: verified 2026-10-15; 10 items; newest 2026-10-15; dominated by per-backend Nightly builds (1/10 kept)
+  enabled: false
+
+- id: ktransformers-releases
+  name: KTransformers releases
+  url: https://github.com/kvcache-ai/ktransformers/releases.atom
+  kind: atom
+  section: ai
+  subsection: infra
+  tier: official
+  lang: en
+  priority: 4
+  params:
+    exclude_re: paper|rc
+  notes: verified 2026-10-15; 10 items; newest 2026-10-15
+  enabled: false
+
+- id: lmdeploy-releases
+  name: LMDeploy releases
+  url: https://github.com/InternLM/lmdeploy/releases.atom
+  kind: atom
+  section: ai
+  subsection: infra
+  tier: official
+  lang: en
+  priority: 4
+  params:
+    exclude_re: rc
+  notes: verified 2026-10-15; 10 items; newest 2026-09-28; ~monthly
+  enabled: false
+
+- id: mlx-lm-releases
+  name: mlx-lm releases
+  url: https://github.com/ml-explore/mlx-lm/releases.atom
+  kind: atom
+  section: ai
+  subsection: infra
+  tier: official
+  lang: en
+  priority: 3
+  params:
+    exclude_re: rc
+  notes: verified 2026-10-15; 10 items; newest 2026-09-30
+  enabled: false
+
+- id: ray-releases
+  name: Ray releases
+  url: https://github.com/ray-project/ray/releases.atom
+  kind: atom
+  section: ai
+  subsection: infra
+  tier: official
+  lang: en
+  priority: 3
+  notes: verified 2026-10-15; 10 items; newest 2026-10-02
+  enabled: false
+
+- id: tensorrt-llm-releases
+  name: TensorRT-LLM releases
+  url: https://github.com/NVIDIA/TensorRT-LLM/releases.atom
+  kind: atom
+  section: ai
+  subsection: infra
+  tier: official
+  lang: en
+  priority: 3
+  notes: verified 2026-10-15; 10 items; newest 2026-10-14; ALL recent tags are rc (v1.3.0rc29, v1.4.0rc0) -> excluding rc leaves nothing; ~weekly rc
+  enabled: false
+
+- id: databricks-blog
+  name: Databricks Blog
+  url: https://www.databricks.com/feed
+  kind: rss
+  section: ai
+  subsection: infra
+  tier: official
+  lang: en
+  priority: 3
+  params:
+    include_re: inference|serving|LLM|GPU|model|agent
+  notes: verified 2026-10-15; 10 items; newest 2026-10-15
+  enabled: false
+
+- id: lambda-blog
+  name: Lambda Blog
+  url: https://lambda.ai/blog/rss.xml
+  kind: rss
+  section: ai
+  subsection: infra
+  tier: official
+  lang: en
+  priority: 3
+  notes: verified 2026-10-15; 10 items; newest 2026-10-13
+  enabled: false
+
+- id: coreweave-blog
+  name: CoreWeave Blog
+  url: https://www.coreweave.com/blog/rss.xml
+  kind: rss
+  section: ai
+  subsection: infra
+  tier: official
+  lang: en
+  priority: 3
+  params:
+    include_re: inference|serving|GPU|cluster
+  notes: verified 2026-10-15; 100 items; newest 2026-10-15; high-volume/marketing
+  enabled: false
+
+- id: infoq-ai-ml
+  name: InfoQ AI/ML/Data Eng
+  url: https://feed.infoq.com/ai-ml-data-eng/
+  kind: rss
+  section: ai
+  subsection: infra
+  tier: editorial
+  lang: en
+  priority: 3
+  params:
+    include_re: inference|serving|LLM|GPU|vLLM|kernel|deploy
+  notes: verified 2026-10-15; 15 items; newest 2026-10-15
+  enabled: false
+
+- id: nature-machine-intelligence
+  name: Nature Machine Intelligence
+  url: https://www.nature.com/natmachintell.rss
+  kind: rss
+  section: ai
+  subsection: science
+  tier: editorial
+  lang: en
+  priority: 7
+  notes: verified 2026-10-15; 8 items; newest 2026-10-13
+
+- id: nature-subject-ml
+  name: 'Nature.com subject: machine learning'
+  url: https://www.nature.com/subjects/machine-learning.rss
+  kind: rss
+  section: ai
+  subsection: science
+  tier: editorial
+  lang: en
+  priority: 6
+  notes: verified 2026-10-15; 30 items; newest 2026-10-15; mixes Nature news + Sci Reports/Nat Comms papers
+
+- id: nature-computational-science
+  name: Nature Computational Science
+  url: https://www.nature.com/natcomputsci.rss
+  kind: rss
+  section: ai
+  subsection: science
+  tier: editorial
+  lang: en
+  priority: 5
+  notes: verified 2026-10-15; 8 items; newest 2026-10-15
+
+- id: arxiv-ai4s
+  name: 'arXiv: AI for science / scientific discovery'
+  url: https://export.arxiv.org/api/query?search_query=abs:%22AI+for+science%22+OR+abs:%22scientific+discovery%22+AND+cat:cs.*&sortBy=submittedDate&sortOrder=descending&max_results=40
+  kind: atom
+  section: ai
+  subsection: science
+  tier: community
+  lang: en
+  priority: 5
+  notes: verified 2026-10-15; 40 items; newest 2026-10-14
+
+- id: arxiv-qbio-ai
+  name: arXiv q-bio with deep learning / foundation models
+  url: https://export.arxiv.org/api/query?search_query=cat:q-bio.*+AND+(abs:%22deep+learning%22+OR+abs:%22language+model%22+OR+abs:%22foundation+model%22+OR+abs:%22machine+learning%22)&sortBy=submittedDate&sortOrder=descending&max_results=40
+  kind: atom
+  section: ai
+  subsection: science
+  tier: community
+  lang: en
+  priority: 5
+  notes: verified 2026-10-15; 40 items; newest 2026-10-14
+
+- id: qbitai-tag-ai4s
+  name: 量子位 AI4S 标签
+  url: "{rsshub}/qbitai/tag/AI4S"
+  kind: rss
+  section: ai
+  subsection: science
+  tier: editorial
+  lang: zh
+  priority: 6
+  notes: verified 2026-10-15; 8 items; newest 2026-10-08; low volume
+
+- id: mittrchina
+  name: DeepTech 深科技 (MIT TR China)
+  url: "{rsshub}/mittrchina/index"
+  kind: rss
+  section: ai
+  subsection: science
+  tier: editorial
+  lang: zh
+  priority: 6
+  params:
+    include_re: 蛋白|分子|材料|药物|基因|科学|物理|化学|数学|生物|气象|AI4S|科研|Nature|Science
+  notes: verified 2026-10-15; 10 items; newest 2026-10-15; RSSHub route sometimes times out under load
+
+- id: gn-zh-ai4s
+  name: 'Google News 中文: AI for Science'
+  url: https://news.google.com/rss/search?q=(AI4S+OR+%22AI+for+Science%22+OR+%E7%A7%91%E5%AD%A6%E6%99%BA%E8%83%BD)+when:3d&hl=zh-CN&gl=CN&ceid=CN:zh-Hans
+  kind: rss
+  section: ai
+  subsection: science
+  tier: aggregator
+  lang: zh
+  priority: 4
+  notes: verified 2026-10-15; 17 items; newest 2026-10-15
+
+- id: sciencedaily-ai
+  name: 'ScienceDaily: Artificial Intelligence'
+  url: https://www.sciencedaily.com/rss/computers_math/artificial_intelligence.xml
+  kind: rss
+  section: ai
+  subsection: science
+  tier: editorial
+  lang: en
+  priority: 4
+  notes: verified 2026-10-15; 60 items; newest 2026-10-14; ~2-3/week
+
+- id: quanta-all-ai
+  name: Quanta Magazine (all, AI-filtered)
+  url: https://www.quantamagazine.org/feed/
+  kind: rss
+  section: ai
+  subsection: science
+  tier: editorial
+  lang: en
+  priority: 4
+  params:
+    include_re: \bAI\b|A\.I\.|artificial intelligence|machine learning|chatbot|ChatGPT|OpenAI|Anthropic|Gemini|LLM|neural|machine
+  notes: verified 2026-10-15; 5 items; newest 2026-10-15; existing source is CS-only feed, this catches AI stories in physics/bio/math
+
+- id: arxiv-physics-ai
+  name: arXiv physics/cond-mat/astro with foundation models / LLMs
+  url: https://export.arxiv.org/api/query?search_query=(cat:physics.*+OR+cat:cond-mat.*+OR+cat:astro-ph.*)+AND+(abs:%22foundation+model%22+OR+abs:%22large+language+model%22+OR+abs:%22AI+scientist%22)&sortBy=submittedDate&sortOrder=descending&max_results=40
+  kind: atom
+  section: ai
+  subsection: science
+  tier: community
+  lang: en
+  priority: 4
+  notes: verified 2026-10-15; 40 items; newest 2026-10-14
+  enabled: false
+
+- id: deepmind-science
+  name: Google DeepMind blog (science-filtered view)
+  url: https://deepmind.google/blog/rss.xml
+  kind: rss
+  section: ai
+  subsection: science
+  tier: official
+  lang: en
+  priority: 7
+  params:
+    include_re: scien|biolog|protein|alphafold|alphagenome|weather|climate|material|mathemat|physics|fusion|genom|chemi|drug|disease|cell|quantum|earth
+  notes: verified 2026-10-15; SAME URL as existing deepmind feed -> implement as filtered view; 100 items, 25 match; newest match 2026-09-30 (SynthID Bio)
+  enabled: false
+
+- id: cell-patterns
+  name: 'Cell Press: Patterns'
+  url: https://www.cell.com/patterns/inpress.rss
+  kind: rss
+  section: ai
+  subsection: science
+  tier: editorial
+  lang: en
+  priority: 3
+  notes: verified 2026-10-15; 12 items; newest 2026-10-13
+  enabled: false
+
+- id: science-advances-ai
+  name: Science Advances (AI-filtered)
+  url: https://www.science.org/action/showFeed?type=etoc&feed=rss&jc=sciadv
+  kind: rss
+  section: ai
+  subsection: science
+  tier: editorial
+  lang: en
+  priority: 3
+  params:
+    include_re: \bAI\b|A\.I\.|artificial intelligence|machine learning|chatbot|ChatGPT|OpenAI|Anthropic|Gemini|LLM|deep learning|neural network|foundation model|language model
+  notes: verified 2026-10-15; 46 items; newest 2026-10-14; ~2/46 match
+  enabled: false
+
+- id: nature-news-rsshub-ai
+  name: Nature News (RSSHub, AI-filtered)
+  url: "{rsshub}/nature/news"
+  kind: rss
+  section: ai
+  subsection: science
+  tier: editorial
+  lang: en
+  priority: 4
+  params:
+    include_re: \bAI\b|A\.I\.|artificial intelligence|machine learning|chatbot|ChatGPT|OpenAI|Anthropic|Gemini|LLM|deep learning|preprint
+  notes: verified 2026-10-15; 25 items; newest 2026-10-15; overlaps nature.com/nature.rss
+  enabled: false
+
+- id: asimov-press
+  name: Asimov Press
+  url: https://www.asimov.press/feed
+  kind: rss
+  section: ai
+  subsection: science
+  tier: editorial
+  lang: en
+  priority: 3
+  notes: verified 2026-10-15; 20 items; newest 2026-10-15; biotech essays
+  enabled: false
+
+- id: owl-posting
+  name: Owl Posting (Abhishaike Mahajan)
+  url: https://www.owlposting.com/feed
+  kind: rss
+  section: ai
+  subsection: science
+  tier: community
+  lang: en
+  priority: 3
+  notes: verified 2026-10-15; 20 items; newest 2026-09-21; ML x bio
+  enabled: false
+
+- id: physorg-cs
+  name: Phys.org Computer Sciences
+  url: https://phys.org/rss-feed/technology-news/computer-sciences/
+  kind: rss
+  section: ai
+  subsection: science
+  tier: aggregator
+  lang: en
+  priority: 3
+  notes: verified 2026-10-15; 30 items; newest 2026-10-15; university press releases
+  enabled: false
+
+- id: medcity-ai
+  name: 'MedCity News: AI'
+  url: https://medcitynews.com/category/artificial-intelligence/feed/
+  kind: rss
+  section: ai
+  subsection: health
+  tier: editorial
+  lang: en
+  priority: 6
+  notes: verified 2026-10-15; 30 items; newest 2026-10-15; 20 in last 30d
+
+- id: endpoints-news-ai
+  name: Endpoints News (AI-filtered)
+  url: https://endpoints.news/feed/
+  kind: rss
+  section: ai
+  subsection: health
+  tier: editorial
+  lang: en
+  priority: 6
+  params:
+    include_re: \bAI\b|A\.I\.|artificial intelligence|machine learning|chatbot|ChatGPT|OpenAI|Anthropic|Gemini|LLM|computational
+  notes: verified 2026-10-15; 24 items; newest 2026-10-15; ~5/24 match (free feed; some links paywalled)
+
+- id: npj-digital-medicine
+  name: npj Digital Medicine
+  url: https://www.nature.com/npjdigitalmed.rss
+  kind: rss
+  section: ai
+  subsection: health
+  tier: editorial
+  lang: en
+  priority: 6
+  notes: verified 2026-10-15; 8 items; newest 2026-10-15
+
+- id: gn-health-ai
+  name: 'Google News: AI in healthcare'
+  url: https://news.google.com/rss/search?q=(%22AI%22+OR+%22artificial+intelligence%22)+(FDA+OR+clinical+OR+hospital+OR+%22health+system%22+OR+diagnosis+OR+%22drug+discovery%22)+when:1d&hl=en-US&gl=US&ceid=US:en
+  kind: rss
+  section: ai
+  subsection: health
+  tier: aggregator
+  lang: en
+  priority: 5
+  notes: verified 2026-10-15; 100 items; newest 2026-10-15
+
+- id: gn-zh-health-ai
+  name: 'Google News 中文: AI医疗/AI制药'
+  url: https://news.google.com/rss/search?q=(AI%E5%8C%BB%E7%96%97+OR+%E5%8C%BB%E7%96%97%E5%A4%A7%E6%A8%A1%E5%9E%8B+OR+AI%E5%88%B6%E8%8D%AF)+when:2d&hl=zh-CN&gl=CN&ceid=CN:zh-Hans
+  kind: rss
+  section: ai
+  subsection: health
+  tier: aggregator
+  lang: zh
+  priority: 5
+  notes: verified 2026-10-15; 20 items; newest 2026-10-15
+
+- id: cn-healthcare-ai
+  name: 健康界 cn-healthcare (AI-filtered)
+  url: "{rsshub}/cn-healthcare/index"
+  kind: rss
+  section: ai
+  subsection: health
+  tier: editorial
+  lang: zh
+  priority: 5
+  params:
+    include_re: AI|人工智能|大模型|智能体|算法|数字医疗|DeepSeek
+  notes: verified 2026-10-15; 50 items; newest 2026-10-15; ~12/50 match
+
+- id: lancet-digital-health
+  name: The Lancet Digital Health (current issue)
+  url: https://www.thelancet.com/rssfeed/landig_current.xml
+  kind: rss
+  section: ai
+  subsection: health
+  tier: editorial
+  lang: en
+  priority: 5
+  notes: verified 2026-10-15; 12 items; newest 2026-09-03 (41d; monthly issue feed)
+
+- id: hitconsultant-ai
+  name: HIT Consultant (AI-filtered)
+  url: https://hitconsultant.net/feed/
+  kind: rss
+  section: ai
+  subsection: health
+  tier: editorial
+  lang: en
+  priority: 4
+  params:
+    include_re: \bAI\b|A\.I\.|artificial intelligence|machine learning|chatbot|ChatGPT|OpenAI|Anthropic|Gemini|LLM|agentic
+  notes: verified 2026-10-15; 15 items; newest 2026-10-14; ~6/15 match
+
+- id: nature-medicine-ai
+  name: Nature Medicine (AI-filtered)
+  url: https://www.nature.com/nm.rss
+  kind: rss
+  section: ai
+  subsection: health
+  tier: editorial
+  lang: en
+  priority: 4
+  params:
+    include_re: \bAI\b|A\.I\.|artificial intelligence|machine learning|chatbot|ChatGPT|OpenAI|Anthropic|Gemini|LLM|deep learning|foundation model|language model
+  notes: verified 2026-10-15; 8 items; newest 2026-10-15; ~2/8 match
+
+- id: jmir-ai
+  name: JMIR Publications (AI-filtered)
+  url: https://www.jmir.org/feed/atom
+  kind: atom
+  section: ai
+  subsection: health
+  tier: editorial
+  lang: en
+  priority: 3
+  params:
+    include_re: \bAI\b|A\.I\.|artificial intelligence|machine learning|chatbot|ChatGPT|OpenAI|Anthropic|Gemini|LLM|deep learning|language model
+  notes: verified 2026-10-15; 10 items; newest 2026-10-15; ~2/10 match
+  enabled: false
+
+- id: fda-cdrh-ai
+  name: FDA CDRH updates (RSSHub, AI-filtered)
+  url: "{rsshub}/fda/cdrh"
+  kind: rss
+  section: ai
+  subsection: health
+  tier: official
+  lang: en
+  priority: 4
+  params:
+    include_re: \bAI\b|artificial intelligence|machine learning|digital health|AI-enabled
+  notes: verified 2026-10-15; 30 items; newest 2026-10-15; AI filter yields ~4/30, mostly generic
+  enabled: false
+
+- id: beckers-hospital-review-ai
+  name: Becker's Hospital Review (AI-filtered)
+  url: https://www.beckershospitalreview.com/feed/
+  kind: rss
+  section: ai
+  subsection: health
+  tier: editorial
+  lang: en
+  priority: 3
+  params:
+    include_re: \bAI\b|A\.I\.|artificial intelligence|machine learning|chatbot|ChatGPT|OpenAI|Anthropic|Gemini|LLM
+  notes: verified 2026-10-15; 10 items; newest 2026-10-15; ~1/10 match (AI subfeeds 403)
+  enabled: false
+
+- id: healthtech-magazine
+  name: HealthTech Magazine
+  url: https://healthtechmagazine.net/rss.xml
+  kind: rss
+  section: ai
+  subsection: health
+  tier: editorial
+  lang: en
+  priority: 2
+  params:
+    include_re: \bAI\b|A\.I\.|artificial intelligence|machine learning|chatbot|ChatGPT|OpenAI|Anthropic|Gemini|LLM
+  notes: verified 2026-10-15; 10 items; newest 2026-10-14
+  enabled: false
+
+- id: medcity-healthtech
+  name: 'MedCity News: Health Tech'
+  url: https://medcitynews.com/category/channel/health-tech/feed/
+  kind: rss
+  section: ai
+  subsection: health
+  tier: editorial
+  lang: en
+  priority: 3
+  notes: verified 2026-10-15; 30 items; newest 2026-10-14; overlaps medcity-ai
+  enabled: false
+
+- id: qbitai-tag-medical
+  name: 量子位 医疗 标签
+  url: "{rsshub}/qbitai/tag/医疗"
+  kind: rss
+  section: ai
+  subsection: health
+  tier: editorial
+  lang: zh
+  priority: 4
+  notes: verified 2026-10-15; 10 items; newest 2026-09-18 (26d), low volume
+  enabled: false
+
+- id: waymo-blog
+  name: Waymo Blog
+  url: https://waymo.com/blog/rss.xml
+  kind: rss
+  section: ai
+  subsection: autonomous
+  tier: official
+  lang: en
+  priority: 8
+  notes: verified 2026-10-15; 323 items; newest 2026-10-08; 7 in last 30d
+
+- id: aurora-newsroom
+  name: Aurora Innovation newsroom
+  url: https://aurora.tech/rss.xml
+  kind: rss
+  section: ai
+  subsection: autonomous
+  tier: official
+  lang: en
+  priority: 5
+  notes: verified 2026-10-15; 50 items; newest 2026-10-08
+
+- id: electrek-tesla-autopilot
+  name: 'Electrek: Tesla Autopilot/FSD'
+  url: https://electrek.co/guides/tesla-autopilot/feed/
+  kind: rss
+  section: ai
+  subsection: autonomous
+  tier: editorial
+  lang: en
+  priority: 6
+  params:
+    include_re: FSD|Robotaxi|Autopilot|self-driving|autonomous|Cybercab|Assisted Driving
+  notes: verified 2026-10-15; 100 items; newest 2026-10-15; 6 in last 30d
+
+- id: teslarati-robotaxi
+  name: 'Teslarati: Robotaxi'
+  url: https://www.teslarati.com/tag/robotaxi/feed/
+  kind: rss
+  section: ai
+  subsection: autonomous
+  tier: editorial
+  lang: en
+  priority: 5
+  notes: verified 2026-10-15; 10 items; newest 2026-10-13
+
+- id: techcrunch-av
+  name: 'TechCrunch: autonomous vehicles tag'
+  url: https://techcrunch.com/tag/autonomous-vehicles/feed/
+  kind: rss
+  section: ai
+  subsection: autonomous
+  tier: editorial
+  lang: en
+  priority: 6
+  notes: verified 2026-10-15; 20 items; newest 2026-10-13; 8 in last 30d
+
+- id: verge-autonomous-cars
+  name: 'The Verge: autonomous cars'
+  url: https://www.theverge.com/rss/autonomous-cars/index.xml
+  kind: rss
+  section: ai
+  subsection: autonomous
+  tier: editorial
+  lang: en
+  priority: 5
+  notes: verified 2026-10-15; 10 items; newest 2026-10-13
+
+- id: last-driver-license-holder
+  name: The Last Driver License Holder
+  url: https://thelastdriverlicenseholder.com/feed/
+  kind: rss
+  section: ai
+  subsection: autonomous
+  tier: community
+  lang: en
+  priority: 4
+  notes: verified 2026-10-15; 10 items; newest 2026-10-09; robotaxi sightings/industry blog
+
+- id: gn-av-companies
+  name: 'Google News: Pony.ai / WeRide / Apollo Go / Zoox'
+  url: https://news.google.com/rss/search?q=(%22Pony.ai%22+OR+WeRide+OR+%22Baidu+Apollo%22+OR+%22Apollo+Go%22+OR+Zoox)+when:3d&hl=en-US&gl=US&ceid=US:en
+  kind: rss
+  section: ai
+  subsection: autonomous
+  tier: aggregator
+  lang: en
+  priority: 5
+  notes: verified 2026-10-15; 27 items; newest 2026-10-15; Pony/WeRide IR feeds 403, Zoox has no feed
+
+- id: gn-zh-autonomous
+  name: 'Google News 中文: 自动驾驶/智驾/Robotaxi'
+  url: https://news.google.com/rss/search?q=(%E8%87%AA%E5%8A%A8%E9%A9%BE%E9%A9%B6+OR+%E6%99%BA%E9%A9%BE+OR+Robotaxi+OR+%E8%90%9D%E5%8D%9C%E5%BF%AB%E8%B7%91)+when:1d&hl=zh-CN&gl=CN&ceid=CN:zh-Hans
+  kind: rss
+  section: ai
+  subsection: autonomous
+  tier: aggregator
+  lang: zh
+  priority: 6
+  notes: verified 2026-10-15; 100 items; newest 2026-10-15
+
+- id: leiphone-transportation
+  name: 雷峰网 智能驾驶频道
+  url: "{rsshub}/leiphone/category/transportation"
+  kind: rss
+  section: ai
+  subsection: autonomous
+  tier: editorial
+  lang: zh
+  priority: 5
+  params:
+    include_re: 智驾|自动驾驶|Robotaxi|无人驾驶|辅助驾驶|端到端|VLA|世界模型|FSD
+  notes: verified 2026-10-15; 10 items; newest 2026-10-12; RSSHub route sometimes times out
+
+- id: cleantechnica-av
+  name: 'CleanTechnica: autonomous vehicles'
+  url: https://cleantechnica.com/category/clean-transport-2/autonomous-vehicles/feed/
+  kind: rss
+  section: ai
+  subsection: autonomous
+  tier: editorial
+  lang: en
+  priority: 3
+  notes: verified 2026-10-15; 45 items; newest 2026-10-14
+  enabled: false
+
+- id: gn-av-en
+  name: 'Google News: robotaxi / autonomous driving'
+  url: https://news.google.com/rss/search?q=(robotaxi+OR+%22autonomous+driving%22+OR+Waymo+OR+%22Tesla+FSD%22)+when:1d&hl=en-US&gl=US&ceid=US:en
+  kind: rss
+  section: ai
+  subsection: autonomous
+  tier: aggregator
+  lang: en
+  priority: 4
+  notes: verified 2026-10-15; 67 items; newest 2026-10-15
+  enabled: false
+
+- id: techcrunch-transportation-av
+  name: TechCrunch Transportation (AV-filtered)
+  url: https://techcrunch.com/category/transportation/feed/
+  kind: rss
+  section: ai
+  subsection: autonomous
+  tier: editorial
+  lang: en
+  priority: 4
+  params:
+    include_re: robotaxi|autonomous|self-driving|Waymo|Zoox|FSD|Aurora|Wayve|Pony|WeRide|driverless
+  notes: verified 2026-10-15; 20 items; newest 2026-10-15; ~7/20 match; overlaps techcrunch-av
+  enabled: false
+
+- id: teslarati-fsd
+  name: 'Teslarati: Full Self-Driving'
+  url: https://www.teslarati.com/tag/full-self-driving/feed/
+  kind: rss
+  section: ai
+  subsection: autonomous
+  tier: editorial
+  lang: en
+  priority: 3
+  notes: verified 2026-10-15; 10 items; newest 2026-09-22
+  enabled: false
+
+- id: ieee-spectrum-transportation
+  name: 'IEEE Spectrum: Transportation'
+  url: https://spectrum.ieee.org/feeds/topic/transportation.rss
+  kind: rss
+  section: ai
+  subsection: autonomous
+  tier: editorial
+  lang: en
+  priority: 3
+  params:
+    include_re: autonom|self-driving|driverless|robotaxi|ADAS
+  notes: verified 2026-10-15; 30 items; newest 2026-10-02
+  enabled: false
+
+- id: far-ai-blog
+  name: FAR.AI Blog
+  url: https://far.ai/blog/rss.xml
+  kind: rss
+  section: ai
+  subsection: safety
+  tier: official
+  lang: en
+  priority: 6
+  notes: verified 2026-10-15; 55 items; newest 2026-09-22; 3 in last 30d
+
+- id: lesswrong-frontpage-75
+  name: LessWrong frontpage (karma>=75)
+  url: https://www.lesswrong.com/feed.xml?view=frontpage-rss&karmaThreshold=75
+  kind: rss
+  section: ai
+  subsection: safety
+  tier: community
+  lang: en
+  priority: 5
+  params:
+    include_re: \bAI\b|A\.I\.|artificial intelligence|machine learning|chatbot|ChatGPT|OpenAI|Anthropic|Gemini|LLM|alignment|safety|interpretab|misalign|RL
+  notes: verified 2026-10-15; 10 items; newest 2026-10-14; 10 in last 30d (existing source is curated view)
+
+- id: miri-blog
+  name: MIRI
+  url: https://intelligence.org/feed/
+  kind: rss
+  section: ai
+  subsection: safety
+  tier: official
+  lang: en
+  priority: 5
+  notes: verified 2026-10-15; 6 items; newest 2026-09-30
+
+- id: ai-futures-project
+  name: AI Futures Project blog
+  url: https://blog.ai-futures.org/feed
+  kind: rss
+  section: ai
+  subsection: safety
+  tier: community
+  lang: en
+  priority: 5
+  notes: verified 2026-10-15; 20 items; newest 2026-10-02
+
+- id: ai-safety-frontier
+  name: AI Safety Frontier (monthly paper highlights)
+  url: https://aisafetyfrontier.substack.com/feed
+  kind: rss
+  section: ai
+  subsection: safety
+  tier: community
+  lang: en
+  priority: 4
+  notes: verified 2026-10-15; 20 items; newest 2026-10-06; monthly
+
+- id: fli-news
+  name: Future of Life Institute
+  url: https://futureoflife.org/feed/
+  kind: rss
+  section: ai
+  subsection: safety
+  tier: official
+  lang: en
+  priority: 4
+  notes: verified 2026-10-15; 20 items; newest 2026-09-28
+
+- id: gn-caisi
+  name: 'Google News: US CAISI (NIST)'
+  url: https://news.google.com/rss/search?q=%22Center+for+AI+Standards+and+Innovation%22+OR+CAISI+when:7d&hl=en-US&gl=US&ceid=US:en
+  kind: rss
+  section: ai
+  subsection: safety
+  tier: aggregator
+  lang: en
+  priority: 4
+  notes: verified 2026-10-15; 7 items; newest 2026-10-14; NIST has no CAISI-specific feed
+
+- id: gn-zh-ai-safety
+  name: 'Google News 中文: AI安全/对齐'
+  url: https://news.google.com/rss/search?q=(AI%E5%AE%89%E5%85%A8+OR+%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%AE%89%E5%85%A8+OR+AI%E5%AF%B9%E9%BD%90)+when:2d&hl=zh-CN&gl=CN&ceid=CN:zh-Hans
+  kind: rss
+  section: ai
+  subsection: safety
+  tier: aggregator
+  lang: zh
+  priority: 5
+  notes: verified 2026-10-15; 55 items; newest 2026-10-15
+
+- id: qbitai-tag-ai-safety
+  name: 量子位 AI安全 标签
+  url: "{rsshub}/qbitai/tag/AI安全"
+  kind: rss
+  section: ai
+  subsection: safety
+  tier: editorial
+  lang: zh
+  priority: 4
+  notes: verified 2026-10-15; 5 items; newest 2026-09-20 (24d), low volume
+
+- id: openai-safety
+  name: OpenAI News (safety-filtered view)
+  url: https://openai.com/news/rss.xml
+  kind: rss
+  section: ai
+  subsection: safety
+  tier: official
+  lang: en
+  priority: 7
+  params:
+    include_re: safety|safeguard|alignment|preparedness|misuse|disrupting|red.?team|frontier risk|system card|scheming|monitorab|jailbreak
+  notes: verified 2026-10-15; SAME URL as existing openai-news -> filtered view; ~8 Safety-category posts in last 45d (newest 2026-10-08). Feed has <category> Safety/Security tags; a category filter would be cleaner than include_re
+  enabled: false
+
+- id: alignment-forum-frontpage-30
+  name: Alignment Forum frontpage (karma>=30)
+  url: https://www.alignmentforum.org/feed.xml?view=frontpage-rss&karmaThreshold=30
+  kind: rss
+  section: ai
+  subsection: safety
+  tier: community
+  lang: en
+  priority: 4
+  notes: verified 2026-10-15; 10 items; newest 2026-10-11; mostly a subset of existing alignmentforum feed
+  enabled: false
+
+- id: astral-codex-ten-ai
+  name: Astral Codex Ten (AI-filtered)
+  url: https://www.astralcodexten.com/feed
+  kind: rss
+  section: ai
+  subsection: safety
+  tier: community
+  lang: en
+  priority: 3
+  params:
+    include_re: \bAI\b|A\.I\.|artificial intelligence|machine learning|chatbot|ChatGPT|OpenAI|Anthropic|Gemini|LLM|alignment|superintelligence
+  notes: verified 2026-10-15; 20 items; newest 2026-10-15; ~5/20 match
+  enabled: false
+
+- id: peter-wildeford
+  name: The Power Law (Peter Wildeford)
+  url: https://peterwildeford.substack.com/feed
+  kind: rss
+  section: ai
+  subsection: safety
+  tier: community
+  lang: en
+  priority: 3
+  notes: verified 2026-10-15; 20 items; newest 2026-08-31 (44d, borderline)
+  enabled: false
+
+- id: verge-ai
+  name: 'The Verge: AI'
+  url: https://www.theverge.com/rss/ai-artificial-intelligence/index.xml
+  kind: rss
+  section: ai
+  subsection: consumer
+  tier: editorial
+  lang: en
+  priority: 6
+  notes: verified 2026-10-15; 10 items; newest 2026-10-15
+
+- id: techcrunch-apps-ai
+  name: TechCrunch Apps (AI-filtered)
+  url: https://techcrunch.com/category/apps/feed/
+  kind: rss
+  section: ai
+  subsection: consumer
+  tier: editorial
+  lang: en
+  priority: 5
+  params:
+    include_re: \bAI\b|A\.I\.|artificial intelligence|machine learning|chatbot|ChatGPT|OpenAI|Anthropic|Gemini|LLM|agent
+  notes: verified 2026-10-15; 20 items; newest 2026-10-15; ~15/20 match
+
+- id: zdnet-ai
+  name: 'ZDNET: AI'
+  url: https://www.zdnet.com/topic/artificial-intelligence/rss.xml
+  kind: rss
+  section: ai
+  subsection: consumer
+  tier: editorial
+  lang: en
+  priority: 4
+  notes: verified 2026-10-15; 25 items; newest 2026-10-15
+
+- id: cnet-ai
+  name: 'CNET: AI'
+  url: https://www.cnet.com/rss/ai/
+  kind: rss
+  section: ai
+  subsection: consumer
+  tier: editorial
+  lang: en
+  priority: 4
+  notes: verified 2026-10-15; 19 items; newest 2026-10-15
+
+- id: tomsguide-ai
+  name: 'Tom''s Guide: AI'
+  url: https://www.tomsguide.com/feeds/tag/ai
+  kind: rss
+  section: ai
+  subsection: consumer
+  tier: editorial
+  lang: en
+  priority: 3
+  params:
+    exclude_re: deal|sale|\$\d|discount|coupon
+  notes: verified 2026-10-15; 50 items; newest 2026-10-15; high volume, hands-on tests
+
+- id: ifanr-ai
+  name: 爱范儿 (native feed, AI-filtered)
+  url: https://www.ifanr.com/feed
+  kind: rss
+  section: ai
+  subsection: consumer
+  tier: editorial
+  lang: zh
+  priority: 5
+  params:
+    include_re: AI|大模型|智能体|豆包|元宝|千问|Kimi|ChatGPT|Gemini|Claude
+  notes: verified 2026-10-15; 20 items; newest 2026-10-15; ~10/20 match (RSSHub ifanr/index route broken)
+
+- id: sspai-tag-ai
+  name: 少数派 AI 标签
+  url: "{rsshub}/sspai/tag/AI"
+  kind: rss
+  section: ai
+  subsection: consumer
+  tier: editorial
+  lang: zh
+  priority: 4
+  notes: verified 2026-10-15; 50 items; newest 2026-10-15; RSSHub route slow (timeouts under load)
+
+- id: gn-zh-ai-apps
+  name: 'Google News 中文: AI应用 (豆包/元宝/千问/Kimi)'
+  url: https://news.google.com/rss/search?q=(AI%E5%BA%94%E7%94%A8+OR+%E8%B1%86%E5%8C%85+OR+%E5%85%83%E5%AE%9D+OR+%E5%8D%83%E9%97%AE+OR+Kimi)+(%E7%94%A8%E6%88%B7+OR+%E4%B8%8A%E7%BA%BF+OR+%E6%9C%88%E6%B4%BB)+when:1d&hl=zh-CN&gl=CN&ceid=CN:zh-Hans
+  kind: rss
+  section: ai
+  subsection: consumer
+  tier: aggregator
+  lang: zh
+  priority: 5
+  notes: verified 2026-10-15; 29 items; newest 2026-10-15
+
+- id: zhidx
+  name: 智东西
+  url: https://zhidx.com/rss
+  kind: rss
+  section: ai
+  subsection: consumer
+  tier: editorial
+  lang: zh
+  priority: 4
+  notes: verified 2026-10-15; 20 items; newest 2026-10-15; mixes chips/models/products
+
+- id: lennys-newsletter
+  name: Lenny's Newsletter
+  url: https://www.lennysnewsletter.com/feed
+  kind: rss
+  section: ai
+  subsection: consumer
+  tier: community
+  lang: en
+  priority: 3
+  params:
+    include_re: \bAI\b|A\.I\.|artificial intelligence|machine learning|chatbot|ChatGPT|OpenAI|Anthropic|Gemini|LLM|agent|model
+  notes: verified 2026-10-15; 20 items; newest 2026-10-14; AI product teardowns/interviews
+
+- id: android-police-ai
+  name: Android Police (AI-filtered)
+  url: https://www.androidpolice.com/feed/
+  kind: rss
+  section: ai
+  subsection: consumer
+  tier: editorial
+  lang: en
+  priority: 2
+  params:
+    include_re: \bAI\b|A\.I\.|artificial intelligence|machine learning|chatbot|ChatGPT|OpenAI|Anthropic|Gemini|LLM
+    exclude_re: deal|\$\d
+  notes: verified 2026-10-15; 10 items; newest 2026-10-15
+  enabled: false
+
+- id: mashable-tech-ai
+  name: Mashable Tech (AI-filtered)
+  url: https://mashable.com/feeds/rss/tech
+  kind: rss
+  section: ai
+  subsection: consumer
+  tier: editorial
+  lang: en
+  priority: 2
+  params:
+    include_re: \bAI\b|A\.I\.|artificial intelligence|machine learning|chatbot|ChatGPT|OpenAI|Anthropic|Gemini|LLM
+    exclude_re: deal|save \$|\$\d
+  notes: verified 2026-10-15; 100 items; newest 2026-10-15; deal-heavy
+  enabled: false
+
+- id: pew-research-ai
+  name: Pew Research Center (AI-filtered)
+  url: https://www.pewresearch.org/feed/
+  kind: rss
+  section: ai
+  subsection: society
+  tier: official
+  lang: en
+  priority: 6
+  params:
+    include_re: \bAI\b|A\.I\.|artificial intelligence|machine learning|chatbot|ChatGPT|OpenAI|Anthropic|Gemini|LLM
+    exclude_re: ^(Methodology|Acknowledgments|Appendix|Topline)
+  notes: verified 2026-10-15; 100 items; newest 2026-10-14; ~17/100 match (topic/internet-technology/feed returns the same all-site feed)
+
+- id: rest-of-world-ai
+  name: Rest of World (AI-filtered)
+  url: https://restofworld.org/feed/latest
+  kind: rss
+  section: ai
+  subsection: society
+  tier: editorial
+  lang: en
+  priority: 6
+  params:
+    include_re: \bAI\b|A\.I\.|artificial intelligence|machine learning|chatbot|ChatGPT|OpenAI|Anthropic|Gemini|LLM|automation|gig
+  notes: verified 2026-10-15; 12 items; newest 2026-10-15; ~8/12 match
+
+- id: atlantic-technology-ai
+  name: 'The Atlantic: Technology (AI-filtered)'
+  url: https://www.theatlantic.com/feed/channel/technology/
+  kind: rss
+  section: ai
+  subsection: society
+  tier: editorial
+  lang: en
+  priority: 5
+  params:
+    include_re: \bAI\b|A\.I\.|artificial intelligence|machine learning|chatbot|ChatGPT|OpenAI|Anthropic|Gemini|LLM
+  notes: verified 2026-10-15; 25 items; newest 2026-10-09
+
+- id: ai-now-institute
+  name: AI Now Institute
+  url: https://ainowinstitute.org/feed
+  kind: rss
+  section: ai
+  subsection: society
+  tier: official
+  lang: en
+  priority: 5
+  notes: verified 2026-10-15; 10 items; newest 2026-10-08
+
+- id: guardian-ai-society
+  name: 'The Guardian: AI (work & society filter)'
+  url: https://www.theguardian.com/technology/artificialintelligenceai/rss
+  kind: rss
+  section: ai
+  subsection: society
+  tier: editorial
+  lang: en
+  priority: 5
+  params:
+    include_re: job|work|worker|employ|labou?r|school|student|teacher|society|inequal|unemploy|layoff|wage|surveillance|child
+  notes: verified 2026-10-15; 20 items; newest 2026-10-15; ~8/20 match
+
+- id: gn-ai-jobs
+  name: 'Google News: AI jobs / layoffs / workforce'
+  url: https://news.google.com/rss/search?q=(AI+jobs+OR+%22AI+layoffs%22+OR+%22AI+workforce%22+OR+%22AI+unemployment%22)+when:1d&hl=en-US&gl=US&ceid=US:en
+  kind: rss
+  section: ai
+  subsection: society
+  tier: aggregator
+  lang: en
+  priority: 5
+  notes: verified 2026-10-15; 100 items; newest 2026-10-15
+
+- id: gn-zh-ai-jobs
+  name: 'Google News 中文: AI 就业/裁员'
+  url: https://news.google.com/rss/search?q=(AI+%E5%B0%B1%E4%B8%9A+OR+AI+%E5%A4%B1%E4%B8%9A+OR+AI+%E8%A3%81%E5%91%98+OR+AI+%E5%B2%97%E4%BD%8D)+when:2d&hl=zh-CN&gl=CN&ceid=CN:zh-Hans
+  kind: rss
+  section: ai
+  subsection: society
+  tier: aggregator
+  lang: zh
+  priority: 5
+  notes: verified 2026-10-15; 60 items; newest 2026-10-15
+
+- id: noahpinion-ai
+  name: Noahpinion (AI-filtered)
+  url: https://www.noahpinion.blog/feed
+  kind: rss
+  section: ai
+  subsection: society
+  tier: community
+  lang: en
+  priority: 4
+  params:
+    include_re: \bAI\b|A\.I\.|artificial intelligence|machine learning|chatbot|ChatGPT|OpenAI|Anthropic|Gemini|LLM|automation|jobs
+  notes: verified 2026-10-15; 20 items; newest 2026-10-15; ~6/20 match (opinion)
+
+- id: 404-media-ai
+  name: 404 Media (AI-filtered)
+  url: https://www.404media.co/rss/
+  kind: rss
+  section: ai
+  subsection: society
+  tier: editorial
+  lang: en
+  priority: 4
+  params:
+    include_re: \bAI\b|A\.I\.|artificial intelligence|machine learning|chatbot|ChatGPT|OpenAI|Anthropic|Gemini|LLM
+  notes: verified 2026-10-15; 15 items; newest 2026-10-15; ~6/15 match
+
+- id: mit-tr-policy
+  name: 'MIT Technology Review: Policy'
+  url: https://www.technologyreview.com/topic/policy/feed
+  kind: rss
+  section: ai
+  subsection: society
+  tier: editorial
+  lang: en
+  priority: 4
+  notes: verified 2026-10-15; 10 items; newest 2026-09-23
+
+- id: bbc-technology-ai
+  name: BBC Technology (AI-filtered)
+  url: https://feeds.bbci.co.uk/news/technology/rss.xml
+  kind: rss
+  section: ai
+  subsection: society
+  tier: editorial
+  lang: en
+  priority: 3
+  params:
+    include_re: \bAI\b|A\.I\.|artificial intelligence|machine learning|chatbot|ChatGPT|OpenAI|Anthropic|Gemini|LLM
+  notes: verified 2026-10-15; 21 items; newest 2026-10-15; ~10/21 match
+  enabled: false
+
+- id: nyt-technology-ai
+  name: NYT Technology (AI-filtered)
+  url: https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml
+  kind: rss
+  section: ai
+  subsection: society
+  tier: editorial
+  lang: en
+  priority: 3
+  params:
+    include_re: \bAI\b|A\.I\.|artificial intelligence|machine learning|chatbot|ChatGPT|OpenAI|Anthropic|Gemini|LLM
+  notes: verified 2026-10-15; 24 items; newest 2026-10-15; overlaps existing NYT AI spotlight feed
+  enabled: false
+
+- id: brookings-articles-ai
+  name: Brookings articles (AI-filtered)
+  url: https://www.brookings.edu/feed/?post_type=article
+  kind: rss
+  section: ai
+  subsection: society
+  tier: editorial
+  lang: en
+  priority: 3
+  params:
+    include_re: \bAI\b|A\.I\.|artificial intelligence|machine learning|chatbot|ChatGPT|OpenAI|Anthropic|Gemini|LLM|automation
+  notes: verified 2026-10-15; 10 items; newest 2026-10-15; 0/10 matched today -> low yield; topic feed fails to parse
+  enabled: false
+
+# =====================================================================================
+# REJECTED (verified 2026-10-15)
+# --- open_models: HF orgs whose newest model is > 45 days old (low-frequency but high-signal;
+#     consider enabling anyway, since one release from these orgs is big news)
+# hf meta-llama        newest 2025-04-28 (534d)       hf moonshotai   newest 2026-06-13 (Kimi-K3, 123d)
+# hf MiniMaxAI         newest 2026-08-07 (68d)        hf baidu        newest 2026-06-19 (117d)
+# hf ByteDance-Seed    newest 2026-07-03 (103d)       hf 01-ai        newest 2024-08-21
+# hf xai-org           newest 2025-08-22 (2 models)   hf openai       newest 2026-04-17 (180d)
+# hf HuggingFaceTB 2026-04-24; tiiuae 2026-04-30; NousResearch 2026-03-06; arcee-ai 2026-04-08;
+#   ai21labs 2026-01-06; Salesforce 2026-06-16; Kwai-Kolors 2026-07-11; deepcogito 2025-10-25; bigcode 2024
+# (hf nvidia, tencent, Qwen, deepseek-ai, zai-org already in config)
+# localllama.substack.com/feed 404; lmsys.org/rss.xml 404 (RSSHub /lmsys/blog 404); hnrss open-weights
+#   query: OR operators ignored, returns unrelated stories; huggingface/blog-zh newest 2026-06-11
+# --- infra
+# modal.com/blog/{feed,rss}.xml 404 (use atom.xml, accepted); fireworks.ai, baseten.co, groq.com,
+#   cerebras.ai, crusoe.ai: no feed found (/feed, /rss.xml, /blog/rss.xml all 404 or HTML)
+# databricks.com/blog/category/generative-ai/feed 404; blog.vllm.ai/feed.xml 404 (moved, accepted vllm.ai/blog/rss.xml)
+# semianalysis.com/feed/ newest 2025-09-16 (existing newsletter.semianalysis.com covers it)
+# HF TGI releases newest 2025-12-19 (299d, maintenance mode); mlc-llm releases 2026-07-07; exo 2026-04-23
+# triton-lang/triton releases: only stable 3.8.0 on 2026-08-31 once tutorial tags excluded
+# vllm/sglang/llama.cpp/ollama releases, pytorch blog, HF blog, ollama blog: already in config
+# runpod.io/blog/rss.xml: 79 posts/30d, SEO content -> not worth it
+# --- science
+# isomorphiclabs.com, arcinstitute.org, evolutionaryscale.ai, futurehouse.org / edisonscientific.com,
+#   lila.ai, periodic.com: no RSS/Atom found (would need html_list scrapers)
+# Microsoft Research AI for Science lab feed: newest 2025-06-18 (483d)
+# science.org topic AI feed: XML parse error; chemrxiv 403; bioRxiv connect feeds 404; eurekalert 404;
+#   newscientist 406; C&EN 404
+# 36kr search "AI for Science" (space breaks route, returns unrelated); 36kr search/* now throws
+#   TypeError in RSSHub (route broken, all keywords 503); /jiqizhixin RSSHub route 404, native rss not well-formed
+# --- health
+# Fierce Healthcare/Biotech: /rss.xml = sponsored content; /rss/xml + /feed = undated items with HTML
+#   titles; fiercebiotech /rss/xml 403
+# ai.nejm.org feeds 404 (site 403); JAMA Health Forum 404; Rock Health 403; MobiHealthNews 403;
+#   Healthcare IT News 403; healthcaredive AI topic 403 (health-it topic already in config);
+#   STAT category/artificial-intelligence 404 (STAT health-tech + AI tag already in config)
+# FDA press releases: 0/20 AI matches; FDA medical-devices RSS 404
+# vcbeat (动脉网): no RSSHub route; native /feed not well-formed. 36kr search AI医疗/AI制药 503 (route broken)
+# --- autonomous
+# zoox.com: no feed; Pony.ai / WeRide / Mobileye IR RSS 403; electrek self-driving guide newest 2020
+# qbitai tag 自动驾驶 newest 2026-04-21, Robotaxi 2026-02-27, 特斯拉 2026-07-15; notateslaapp OTA undated
+# robotreport autonomous-vehicles category 404 (therobotreport main feed in config); Wayve in config
+# 36kr search 自动驾驶/Robotaxi + ithome tag 自动驾驶/智能驾驶 -> RSSHub 503
+# --- safety
+# alignmentforum curated-rss newest 2026-08-29 (46d); LessWrong curated + AF default feed already in config
+# alignment.anthropic.com: no feed (feed.xml/rss.xml/index.xml 404); Apollo Research: no feed (substack is
+#   a 2025 placeholder); RSSHub /anthropic/red: items undated and red.anthropic.com now redirects to
+#   anthropic.com/research/team/frontier-red-team (covered by existing anthropic-research)
+# NIST CAISI rss.xml empty (used Google News query instead); safe.ai/blog no feed; Goodfire 404; GovAI 404;
+#   aisi.gov.uk blog feed 404 (gov.uk AISI atom + sitemap in config)
+# deepmindsafetyresearch.medium.com newest 2026-05-29; ML Safety Newsletter 2026-08-26 (49d);
+#   Steven Adler 2026-08-28 (47d); Helen Toner 2026-04-06; Miles Brundage 2026-07-16
+# Already in config: METR, Redwood (blog.redwoodresearch.org), Epoch, newsletter.safe.ai (AISN),
+#   Transformer, CSET, UK AISI
+# --- consumer
+# engadget ?category=ai is not actually filtered (dup of engadget rss in config); engadget /ai/rss.xml 404
+# a16z.com/consumer/feed + a16z.com/feed 404 (a16z.news in config); Appfigures RSS has no dates;
+#   Similarweb blog 202 bot-check; Sensor Tower 404; RSSHub ifanr/index broken (TypeError); 36kr AI应用 in config
+# --- society
+# Stanford HAI: no feed (/feed etc. return HTML; no RSSHub route); Brookings topic feed: XML undefined
+#   entity -> unparseable; IMF blogs 403; World Bank blogs 404; Ada Lovelace feed empty; Data & Society
+#   feed empty; OECD.AI 404; EPI stale; Fortune AI 404; WaPo tech 502; Pew short-reads 403; Rest of World
+#   AI topic 403; MIT TR humans-and-technology newest 2026-06-08; Axios already in config (api.axios.com)

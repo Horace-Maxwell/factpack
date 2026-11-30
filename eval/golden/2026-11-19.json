@@ -1,0 +1,289 @@
+{
+  "day": "2026-11-19",
+  "window_utc": ["2026-11-18T13:30:00Z", "2026-11-19T13:30:00Z"],
+  "labeler": "claude-subagent",
+  "reviewed": false,
+  "references": [
+    "https://www.techmeme.com/261118/h0830",
+    "https://www.techmeme.com/261118/h1800",
+    "https://www.techmeme.com/261119/h0830",
+    "https://www.techmeme.com/261119/p1",
+    "https://en.wikipedia.org/wiki/Portal:Current_events/2026_November_18",
+    "https://en.wikipedia.org/wiki/Portal:Current_events/2026_November_19",
+    "https://news.ycombinator.com/front?day=2026-11-18",
+    "https://news.ycombinator.com/front?day=2026-11-19",
+    "https://latent.space/news/",
+    "https://latent.space/p/ainews-gemini-4-neon-gdm-s-opus-sol-contender/",
+    "https://latent.space/p/ainews-anthropic-successfully-completes-largest-ipo-in-history-valued-at-1-5t/",
+    "https://stockmarketwatch.com/digest/2026-11-18",
+    "https://www.ibtimes.com/us-stocks-dow-falls-nvidia-earnings-fed-rate-hikes-3809938",
+    "https://www.lanacion.com.ar/usa/how-major-us-stock-indexes-fared-wednesday-11182026-nid18112026/",
+    "https://www.tmtpost.com/8210615.html",
+    "https://aitoolly.com/zh/ai-news/2026-11-19",
+    "https://tech.ifeng.com/c/8yB3eQkaYHY",
+    "https://www.aljazeera.com/news/2026/11/19/trump-meets-putin-and-xi-ahead-of-us-russia-china-trilateral-talks",
+    "https://www.khaleejtimes.com/trump-xi-putin-trilateral-meeting-china-summit",
+    "https://techcrunch.com/2026/11/18/anthropic-reportedly-prices-ipo-at-83-a-share-above-projected-range/",
+    "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/",
+    "https://theedgemalaysia.com/node/826516",
+    "https://thenextweb.com/news/alibaba-results-profit-triples-ai-cloud-revenue-53",
+    "https://aiweekly.co/alerts/tsmc-and-samsung-pause-some-china-chip-shipments-under-new-bis-rule",
+    "https://aiweekly.co/alerts/moonshot-ai-cancels-150m-nvidia-b300-rental-in-indonesia",
+    "https://bleepingcomputer.com/news/security/critical-nginx-nginx2root-bugs-let-attackers-hijack-servers",
+    "https://bleepingcomputer.com/news/security/microsofts-agent-framework-pypi-package-compromised-to-steal-credentials",
+    "https://gvwire.com/2026/11/18/trump-administration-weighs-forcing-us-firms-to-disclose-chinese-ai-use/",
+    "https://thenextweb.com/news/misanthropic-statement-anthropic-not-safe-ai-company-cais-ipo",
+    "https://www.thenationalnews.com/news/gulf/2026/11/19/saudi-sovereign-wealth-fund-tower-in-riyadh-damaged-in-houthi-strike/",
+    "https://technode.com/2026/11/19/tencent-releases-hy4-flash-model-weights-for-local-deployment/",
+    "https://www.aljazeera.com/news/2026/11/18/palestinians-flee-refugee-camp-as-israel-begins-operation-in-central-gaza",
+    "https://www.hrw.org/news/2026/11/19/world-court-finds-myanmar-committed-rohingya-genocide",
+    "https://aa.com.tr/en/world/un-court-rules-myanmar-committed-genocide-against-rohingya-in-1st-such-ruling-against-a-state/4130877"
+  ],
+  "events": [
+    {
+      "id": "e01",
+      "section": "ai",
+      "subsection_hint": "business",
+      "tier": "must",
+      "summary_en": "Anthropic priced its upsized IPO at $83 per share, above the $70-78 range, raising about $81.3B (the largest IPO on record) at a ~$1.5T fully diluted valuation, with Nasdaq trading under ANT set for Nov 19.",
+      "summary_zh": "Anthropic 将扩大规模后的 IPO 定价为每股 83 美元，高于 70-78 美元区间，募资约 813 亿美元创史上最大 IPO，完全摊薄估值约 1.5 万亿美元，11 月 19 日以代码 ANT 在纳斯达克上市。",
+      "time_utc": "2026-11-18T22:10:00Z",
+      "match": [["Anthropic"], ["IPO", "上市", "定价", "发行价", "募资"]],
+      "evidence": [
+        "https://techcrunch.com/2026/11/18/anthropic-reportedly-prices-ipo-at-83-a-share-above-projected-range/",
+        "https://www.techmeme.com/261119/h0830",
+        "https://latent.space/p/ainews-anthropic-successfully-completes-largest-ipo-in-history-valued-at-1-5t/"
+      ]
+    },
+    {
+      "id": "e02",
+      "section": "ai",
+      "subsection_hint": "llm",
+      "tier": "must",
+      "summary_en": "Google DeepMind released Gemini 4 Neon, a mid-tier frontier model for coding, agents and knowledge work priced at $3/$15 per million tokens with 1M context, available in the Gemini API, Antigravity and the Gemini app.",
+      "summary_zh": "Google DeepMind 发布 Gemini 4 Neon，定位 Gemini 4 家族中端前沿模型，主打编程、智能体与知识工作，定价每百万 token 输入 3 美元/输出 15 美元、1M 上下文，上线 Gemini API、Antigravity 与 Gemini 应用。",
+      "time_utc": "2026-11-18T16:00:00Z",
+      "match": [["Gemini"], ["Neon"]],
+      "evidence": [
+        "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/",
+        "https://latent.space/p/ainews-gemini-4-neon-gdm-s-opus-sol-contender/",
+        "https://news.ycombinator.com/front?day=2026-11-18"
+      ]
+    },
+    {
+      "id": "e03",
+      "section": "ai",
+      "subsection_hint": "business",
+      "tier": "must",
+      "summary_en": "Alibaba's September-quarter revenue rose 10% to 271.5B yuan and net profit roughly tripled, with AI cloud and compute revenue up 53% and capex up 60%, while the Qwen app unit's losses widened.",
+      "summary_zh": "阿里巴巴 9 月季度营收增长 10% 至 2715 亿元、净利润约增至三倍，AI 云与算力服务收入增长 53%，资本开支增长 60%，千问所在的 AI 应用板块亏损扩大。",
+      "time_utc": "2026-11-19T10:30:00Z",
+      "match": [["Alibaba", "阿里巴巴", "阿里"], ["财报", "业绩", "营收", "revenue", "earnings", "季度", "净利润", "云收入"]],
+      "evidence": [
+        "https://thenextweb.com/news/alibaba-results-profit-triples-ai-cloud-revenue-53",
+        "https://theedgemalaysia.com/node/826516",
+        "https://www.techmeme.com/261119/h0830"
+      ]
+    },
+    {
+      "id": "e04",
+      "section": "ai",
+      "subsection_hint": "compute",
+      "tier": "must",
+      "summary_en": "TSMC and Samsung suspended some chip shipments to Chinese customers (e.g. Xiaomi, Oppo, Vivo, Baidu's Kunlun, ByteDance) while seeking US licences under a new BIS rule that treats China-designed advanced chips as controlled AI chips.",
+      "summary_zh": "台积电和三星暂停向部分中国客户（如小米、OPPO、vivo、百度昆仑芯、字节跳动）发货，等待美国新 BIS 规则下的出口许可，新规将中国设计的先进芯片视同受管控 AI 芯片。",
+      "time_utc": "2026-11-19T05:00:00Z",
+      "match": [["TSMC", "台积电"], ["Samsung", "三星"], ["暂停", "suspend", "halt", "pause", "停止", "许可", "licen"]],
+      "evidence": [
+        "https://aiweekly.co/alerts/tsmc-and-samsung-pause-some-china-chip-shipments-under-new-bis-rule",
+        "https://www.techmeme.com/261119/h0830"
+      ]
+    },
+    {
+      "id": "e05",
+      "section": "global",
+      "subsection_hint": null,
+      "tier": "must",
+      "summary_en": "Xi Jinping, Donald Trump and Vladimir Putin held their first-ever trilateral meeting on the sidelines of APEC in Shenzhen, discussing nuclear arms reduction, Ukraine, Iran and trade.",
+      "summary_zh": "习近平、特朗普、普京在深圳 APEC 期间举行首次中美俄三方会晤，讨论核裁军、乌克兰、伊朗与贸易等议题。",
+      "time_utc": "2026-11-19T07:00:00Z",
+      "match": [["Putin", "普京"], ["Trump", "特朗普"], ["三方", "三边", "三国", "trilateral", "习近平", "Xi Jinping", "深圳", "Shenzhen", "APEC"]],
+      "evidence": [
+        "https://www.aljazeera.com/news/2026/11/19/trump-meets-putin-and-xi-ahead-of-us-russia-china-trilateral-talks",
+        "https://www.khaleejtimes.com/trump-xi-putin-trilateral-meeting-china-summit",
+        "https://en.wikipedia.org/wiki/Portal:Current_events/2026_November_19"
+      ]
+    },
+    {
+      "id": "e06",
+      "section": "finance",
+      "subsection_hint": null,
+      "tier": "must",
+      "summary_en": "Minutes of the Fed's October meeting showed almost all officials expect further rate increases, with two open to a larger-than-quarter-point hike, reinforcing bets on a December hike.",
+      "summary_zh": "美联储 10 月会议纪要显示几乎所有官员预计将进一步加息，两人认为可考虑超过 25 个基点的加息，强化市场对 12 月加息的预期。",
+      "time_utc": "2026-11-18T19:00:00Z",
+      "match": [["Fed", "FOMC", "美联储"], ["minutes", "纪要"]],
+      "evidence": [
+        "https://www.ibtimes.com/us-stocks-dow-falls-nvidia-earnings-fed-rate-hikes-3809938",
+        "https://stockmarketwatch.com/digest/2026-11-18"
+      ]
+    },
+    {
+      "id": "e07",
+      "section": "tech",
+      "subsection_hint": null,
+      "tier": "must",
+      "summary_en": "Researchers (Wiz, Xint) disclosed 'nginx2root', a set of critical unauthenticated remote code execution flaws in NGINX's HTTP/2 handling, fixed in NGINX 1.31.9 and 1.30.7.",
+      "summary_zh": "Wiz、Xint 等研究人员披露 NGINX HTTP/2 处理中的一组严重无需认证远程代码执行漏洞（nginx2root），已在 1.31.9 与 1.30.7 版本修复。",
+      "time_utc": "2026-11-18T15:00:00Z",
+      "match": [["nginx"], ["RCE", "远程代码执行", "漏洞", "vulnerab", "CVE", "nginx2root"]],
+      "evidence": [
+        "https://bleepingcomputer.com/news/security/critical-nginx-nginx2root-bugs-let-attackers-hijack-servers",
+        "https://news.ycombinator.com/front?day=2026-11-18",
+        "https://www.techmeme.com/261118/h1800"
+      ]
+    },
+    {
+      "id": "e08",
+      "section": "ai",
+      "subsection_hint": "consumer",
+      "tier": "should",
+      "summary_en": "Google renamed its Gemini Spark agent to Tasks, made it free in six countries including the US, Japan and India, and added US-only calling of businesses and Google Pay checkout.",
+      "summary_zh": "谷歌将 Gemini Spark 智能体更名为 Tasks，在美国、日本、印度等六国免费开放，并在美国新增代打商家电话和 Google Pay 结账功能。",
+      "time_utc": "2026-11-18T17:00:00Z",
+      "match": [["Tasks"], ["Spark", "Gemini", "谷歌", "Google"], ["免费", "free", "更名", "改名", "rebrand", "renam"]],
+      "evidence": [
+        "https://www.techmeme.com/261118/h1800",
+        "https://www.techmeme.com/261119/h0830"
+      ]
+    },
+    {
+      "id": "e09",
+      "section": "ai",
+      "subsection_hint": "research",
+      "tier": "should",
+      "summary_en": "OpenAI said its models improved power/performance/area by up to 14% on blocks of AMD's flagship GPU design, with some changes in a design sent for manufacturing, and also improved its own Jalapeño inference chip.",
+      "summary_zh": "OpenAI 称其模型在 AMD 旗舰 GPU 设计的部分模块上将功耗/性能/面积改进最多 14%，部分改动已进入流片设计，同时改进了自研 Jalapeño 推理芯片。",
+      "time_utc": "2026-11-18T17:00:00Z",
+      "match": [["OpenAI"], ["AMD"], ["芯片设计", "chip design", "PPA", "RTL", "设计"]],
+      "evidence": [
+        "https://latent.space/p/ainews-gemini-4-neon-gdm-s-opus-sol-contender/",
+        "https://news.ycombinator.com/front?day=2026-11-18",
+        "https://www.techmeme.com/261119/h0830"
+      ]
+    },
+    {
+      "id": "e10",
+      "section": "ai",
+      "subsection_hint": "business",
+      "tier": "should",
+      "summary_en": "Palo Alto Networks agreed to buy Applied Compute, a startup for post-training and serving open-weight models, for $4.5B in stock, announced alongside fiscal Q1 results that beat estimates.",
+      "summary_zh": "Palo Alto Networks 宣布以 45 亿美元全股票收购开源权重模型后训练与部署初创公司 Applied Compute，同时公布超预期的财季业绩。",
+      "time_utc": "2026-11-18T21:10:00Z",
+      "match": [["Palo Alto"], ["Applied Compute"]],
+      "evidence": [
+        "https://latent.space/p/ainews-gemini-4-neon-gdm-s-opus-sol-contender/",
+        "https://www.techmeme.com/261118/h1800"
+      ]
+    },
+    {
+      "id": "e11",
+      "section": "ai",
+      "subsection_hint": "compute",
+      "tier": "should",
+      "summary_en": "Moonshot AI (Kimi) reportedly cancelled a ~$150M contract to rent Nvidia Blackwell B300 capacity in an Indonesian data center after a new US rule restricting Chinese remote access to advanced chips.",
+      "summary_zh": "据报道，月之暗面（Kimi）在美国限制中国企业远程使用先进芯片的新规出台后，取消了在印尼数据中心租用英伟达 Blackwell B300 算力、价值约 1.5 亿美元的合同。",
+      "time_utc": "2026-11-19T11:00:00Z",
+      "match": [["Moonshot", "月之暗面", "Kimi"], ["Blackwell", "B300", "Indonesia", "印尼", "印度尼西亚"]],
+      "evidence": [
+        "https://aiweekly.co/alerts/moonshot-ai-cancels-150m-nvidia-b300-rental-in-indonesia",
+        "https://www.techmeme.com/261119/p1"
+      ]
+    },
+    {
+      "id": "e12",
+      "section": "ai",
+      "subsection_hint": "policy",
+      "tier": "should",
+      "summary_en": "Reuters reported the Trump administration is weighing requiring US companies to publicly disclose their use of Chinese AI models such as Qwen, a 'name and shame' approach short of restrictions.",
+      "summary_zh": "路透社报道，特朗普政府正考虑要求美国企业公开披露其使用千问等中国 AI 模型的情况，以“点名”方式施压而非直接限制。",
+      "time_utc": "2026-11-18T20:00:00Z",
+      "match": [["披露", "disclos"], ["中国AI", "中国 AI", "中国模型", "中国大模型", "中国开源模型", "中国人工智能", "Chinese AI", "Chinese model"]],
+      "evidence": [
+        "https://gvwire.com/2026/11/18/trump-administration-weighs-forcing-us-firms-to-disclose-chinese-ai-use/",
+        "https://www.techmeme.com/261118/h1800"
+      ]
+    },
+    {
+      "id": "e13",
+      "section": "ai",
+      "subsection_hint": "safety",
+      "tier": "should",
+      "summary_en": "The Center for AI Safety organized the 'MisAnthropic Statement', signed by scientists and tech figures on the eve of the IPO, saying Anthropic is not a safe AI company and uses safety branding to amass power.",
+      "summary_zh": "IPO 前夕，AI 安全中心（CAIS）发起“MisAnthropic 声明”，多位科学家与科技人士联署，称 Anthropic 并非安全的 AI 公司，借安全品牌积累权力。",
+      "time_utc": "2026-11-18T16:00:00Z",
+      "match": [["Anthropic"], ["MisAnthropic", "CAIS", "Center for AI Safety", "AI安全中心", "AI 安全中心", "人工智能安全中心", "联名", "联署"]],
+      "evidence": [
+        "https://thenextweb.com/news/misanthropic-statement-anthropic-not-safe-ai-company-cais-ipo",
+        "https://www.techmeme.com/261118/h1800"
+      ]
+    },
+    {
+      "id": "e14",
+      "section": "tech",
+      "subsection_hint": null,
+      "tier": "should",
+      "summary_en": "Attackers published two malicious versions (1.26.1, 1.26.2) of Microsoft's agent-framework Python package on PyPI that stole Azure, AWS, GitHub and CI/OIDC credentials.",
+      "summary_zh": "攻击者在 PyPI 上发布微软 agent-framework Python 包的两个恶意版本（1.26.1、1.26.2），窃取 Azure、AWS、GitHub 及 CI/OIDC 凭证。",
+      "time_utc": "2026-11-18T17:00:00Z",
+      "match": [["Agent Framework", "agent-framework"], ["PyPI", "投毒", "恶意", "malicious", "凭证", "credential", "供应链", "supply chain", "compromis"]],
+      "evidence": [
+        "https://bleepingcomputer.com/news/security/microsofts-agent-framework-pypi-package-compromised-to-steal-credentials",
+        "https://www.techmeme.com/261119/h0830"
+      ]
+    },
+    {
+      "id": "e15",
+      "section": "global",
+      "subsection_hint": null,
+      "tier": "should",
+      "summary_en": "A Houthi missile attack damaged several floors of the Public Investment Fund tower and nearby buildings in Riyadh's King Abdullah Financial District, with no injuries reported.",
+      "summary_zh": "胡塞武装导弹袭击利雅得阿卜杜拉国王金融区，沙特公共投资基金（PIF）大楼多层及周边建筑受损，暂无人员伤亡。",
+      "time_utc": "2026-11-19T01:45:00Z",
+      "match": [["Houthi", "胡塞"], ["Riyadh", "利雅得", "PIF", "公共投资基金", "沙特"]],
+      "evidence": [
+        "https://www.thenationalnews.com/news/gulf/2026/11/19/saudi-sovereign-wealth-fund-tower-in-riyadh-damaged-in-houthi-strike/",
+        "https://en.wikipedia.org/wiki/Portal:Current_events/2026_November_19"
+      ]
+    },
+    {
+      "id": "e16",
+      "section": "ai",
+      "subsection_hint": "business",
+      "tier": "should",
+      "summary_en": "Lenovo's fiscal Q2 revenue rose 48% to a record $30.2B on AI server demand (AI-related revenue up 79%), but it posted a net loss of about $640M.",
+      "summary_zh": "联想第二财季营收同比增长 48% 至创纪录的 302 亿美元，AI 相关收入增长 79%，但归母净亏损约 6.4 亿美元。",
+      "time_utc": "2026-11-19T04:15:00Z",
+      "match": [["Lenovo", "联想"], ["营收", "收入", "revenue", "亏损", "loss", "财报", "业绩", "季度"]],
+      "evidence": [
+        "https://tech.ifeng.com/c/8yB3eQkaYHY",
+        "https://www.techmeme.com/261119/h0830"
+      ]
+    },
+    {
+      "id": "e17",
+      "section": "finance",
+      "subsection_hint": null,
+      "tier": "should",
+      "summary_en": "US stocks were mixed: the Dow fell 1.1% and the S&P 500 slipped 0.2% for a fifth straight loss while the Nasdaq rose 0.4%; Nvidia erased its post-earnings gain to close down about 2.9% and oil fell about 3%.",
+      "summary_zh": "美股涨跌互现：道指跌 1.1%，标普 500 跌 0.2% 录得五连跌，纳指涨 0.4%；英伟达财报后涨幅尽失、收跌约 2.9%，油价下跌约 3%。",
+      "time_utc": "2026-11-18T21:00:00Z",
+      "match": [["Dow", "道指", "道琼斯", "S&P", "标普"], ["跌", "fell", "drop", "lower", "下滑", "收低"]],
+      "evidence": [
+        "https://www.lanacion.com.ar/usa/how-major-us-stock-indexes-fared-wednesday-11182026-nid18112026/",
+        "https://www.ibtimes.com/us-stocks-dow-falls-nvidia-earnings-fed-rate-hikes-3809938",
+        "https://stockmarketwatch.com/digest/2026-11-18"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+# Native JSON APIs (free, no key)
+- id: techmeme
+  name: Techmeme
+  url: https://www.techmeme.com/feed.xml
+  kind: rss
+  section: tech
+  tier: aggregator
+  lang: en
+  priority: 7
+- id: reddit-localllama
+  name: r/LocalLLaMA
+  url: https://www.reddit.com/r/LocalLLaMA/top.json?t=day&limit=25
+  kind: reddit
+  section: ai
+  subsection: llm
+  tier: community
+  lang: en
+  priority: 4
+  enabled: false
+- id: reddit-robotics
+  name: r/robotics
+  url: https://www.reddit.com/r/robotics/top.json?t=day&limit=25
+  kind: reddit
+  section: ai
+  subsection: embodied
+  tier: community
+  lang: en
+  priority: 3
+  enabled: false
+- id: github-new-agent-repos
+  name: GitHub 新热项目（Agent/MCP/Skills）
+  url: https://api.github.com/search/repositories?q=created:%3E{date_minus_7d}+stars:%3E50+topic:agent,mcp,claude-code,agent-skills,llm&sort=stars&order=desc&per_page=30
+  kind: github_search
+  section: ai
+  subsection: tools
+  tier: community
+  lang: en
+  priority: 5
+  params: {trending: true}
+- id: github-new-claude-skills
+  name: GitHub 新热 Skills
+  url: https://api.github.com/search/repositories?q=%22skills%22+claude+created:%3E{date_minus_7d}&sort=stars&order=desc&per_page=20
+  kind: github_search
+  section: ai
+  subsection: tools
+  tier: community
+  lang: en
+  priority: 4
+  params: {trending: true}
+- id: anthropic-skills-commits
+  name: anthropics/skills
+  url: https://github.com/anthropics/skills/commits/main.atom
+  kind: atom
+  section: ai
+  subsection: tools
+  tier: official
+  lang: en
+  priority: 6

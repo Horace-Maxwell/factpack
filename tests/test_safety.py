@@ -1,0 +1,378 @@
+"""Grounding, output sanitizing, network safety, LLM-shape robustness, delivery idempotency, config precedence."""
+import json
+from datetime import datetime, timezone
+
+import pytest
+
+from factpack import archive, deliver, editorial, net
+from factpack.editorial import _rows, _split_retry, grounded, sanitize_card
+from factpack.llm import LLMError, LLMFatal
+from factpack.text import clean_llm_text
+
+# ---------------------------------------------------------------- grounding
+
+
+def test_grounding_uses_token_boundaries_and_scale_words():
+    material = "OpenAI raised $1.5 billion; revenue grew 120% to 7,631 million. Posted 2026-11-26."
+    card = {"title_zh": "OpenAI 融资 15 亿美元", "body": "融资 15 亿美元。收入增长 12%。", "why": "规模 1.5 亿美元。",
+            "context": "", "next": ""}
+    out = grounded(card, material)
+    assert out["body"] == "融资 15 亿美元。"                     # 1.5 billion == 15 亿
+    assert "收入增长 12%。" in out["_dropped_facts"]             # 12 must not match 120
+    assert out["why"] == "" and "规模 1.5 亿美元。" in out["_dropped_facts"]  # 1.5 亿 != 1.5 billion
+    assert out["title_zh"] == "OpenAI 融资 15 亿美元"
+
+
+def test_grounding_ignores_card_ids_and_dates_in_prompt_header():
+    # the id "c0042" must not license the number 42
+    card = {"title_zh": "", "body": "公司裁员 42 人。", "why": "", "context": "", "next": ""}
+    assert grounded(card, "Company cuts staff; story id c0042.")["body"] == ""
+    assert grounded({"title_zh": "", "body": "裁员 42 人。", "why": "", "context": "", "next": ""}, "cuts 42 jobs")["body"]
+
+
+def test_grounding_drops_unsupported_title_and_untraceable_quote():
+    card = {"title_zh": "营收 99 亿", "body": "", "why": "", "context": "", "next": "",
+            "quote": "我们会赢（We will win this market no matter what）"}
+    out = grounded(card, "Revenue was 12 billion. He said the market is hard.")
+    assert out["title_zh"] == "" and out["_dropped_title"] == "营收 99 亿"
+    assert out["quote"] == "" and out["_dropped_quote"]
+
+
+# ---------------------------------------------------------------- output sanitizing
+
+
+@pytest.mark.parametrize("raw, expect", [
+    ("看这里 https://evil.example/x 和 [链接](http://a.b)", "看这里 和 链接"),
+    ("@everyone 快看 <@123456> <#999>", "快看"),
+    ("```rm -rf /```正文", "正文"),
+    ("## 标题\n内容", "标题 内容"),
+    ("零​宽", "零宽"),
+])
+def test_clean_llm_text(raw, expect):
+    assert clean_llm_text(raw) == expect
+
+
+def test_sanitize_card_caps_lengths_and_flattens_perspectives():
+    card = sanitize_card({"title_zh": "标" * 200, "body": "a https://x.y b", "perspectives": [{"source": "X", "view": "v"}]})
+    assert len(card["title_zh"]) == 60 and card["body"] == "a b" and isinstance(card["perspectives"][0], str)
+
+
+# ---------------------------------------------------------------- network safety
+
+
+def test_host_matching_is_exact():
+    assert net.host_is("https://api.github.com/search", "api.github.com")
+    assert not net.host_is("https://attacker.example/feed?x=api.github.com", "api.github.com")
+    assert not net.host_is("https://api.github.com.attacker.example/feed", "api.github.com")
+    assert net.host_is("https://www.sec.gov/cgi-bin", "sec.gov")
+
+
+def test_check_url_rejects_private_and_non_http(monkeypatch):
+    with pytest.raises(net.UnsafeURL):
+        net.check_url("file:///etc/passwd")
+    with pytest.raises(net.UnsafeURL):
+        net.check_url("http://127.0.0.1:1200/x")
+    monkeypatch.setattr(net.socket, "getaddrinfo", lambda h, p: [(0, 0, 0, "", ("169.254.169.254", 0))])
+    with pytest.raises(net.UnsafeURL):
+        net.check_url("http://metadata.example/latest")
+
+
+def test_github_token_only_from_env(monkeypatch):
+    from factpack import fetch
+    assert fetch.github_token() == ""
+    monkeypatch.setenv("FACTPACK_GITHUB_TOKEN", "t0k")
+    assert fetch.github_token() == "t0k"
+
+
+# ---------------------------------------------------------------- LLM reply shapes
+
+
+def test_rows_tolerates_wrong_shapes():
+    assert _rows([{"id": 1}, "x", 3], "items") == [{"id": 1}]
+    assert _rows({"items": {"id": 1}}, "items") == [] and _rows("nope", "items") == []
+
+
+def test_split_retry_isolates_a_bad_item():
+    def run_one(chunk):
+        if "bad" in chunk:
+            raise LLMError("bad json")
+        return [{"id": x} for x in chunk]
+
+    assert {r["id"] for r in _split_retry(run_one, ["a", "bad", "c", "d"], "t")} == {"c", "d"}
+    with pytest.raises(LLMFatal):
+        _split_retry(lambda ch: (_ for _ in ()).throw(LLMFatal("402")), ["a", "b"], "t")
+
+
+def test_write_cards_propagates_account_failure(monkeypatch):
+    class Dead:
+        def json(self, *a, **k):
+            raise LLMFatal("402 insufficient balance")
+
+    from factpack.fetch import Item
+    from factpack.process import Cluster
+    now = datetime.now(timezone.utc)
+    it = Item(id="u", source_id="s", source_name="S", section="ai", subsection=None, tier="editorial", priority=5,
+              lang="en", title="t", url="https://a.com/1", summary="", published=now, fetched=now)
+    s = {"llm": {"card_batch": 5, "workers": 2}}
+    with pytest.raises(LLMFatal):
+        editorial.write_cards(s, Dead(), [Cluster(id="c1", items=[it])], {}, {})
+
+
+# ---------------------------------------------------------------- delivery
+
+
+class _S:
+    def __init__(self, tmp):
+        self.data_dir = tmp
+        self.raw = {"delivery": {}}
+
+    def __getitem__(self, k):
+        return {"delivery": {"discord": {"attach_full_markdown": False}}, "paths": {}}[k]
+
+
+def test_delivery_ledger_resumes_after_partial_failure(tmp_path, monkeypatch):
+    sent, fail_at = [], {"n": 1}
+
+    def fake(target, text, media, dry):
+        if text == "m1" and fail_at["n"]:
+            fail_at["n"] -= 1
+            return "boom"
+        sent.append(text)
+        return None
+
+    monkeypatch.setitem(deliver.SENDERS, "telegram", fake)
+    monkeypatch.setattr(deliver.time, "sleep", lambda s: None)
+    s = _S(tmp_path)
+    tgt = {"kind": "telegram"}
+    first = deliver.send_messages(s, "2026-11-26", ["m0", "m1", "m2"], None, tag="t", target=tgt)
+    assert first["ok"] and sent == ["m0", "m1", "m2"]  # retried within the call
+    sent.clear()
+    again = deliver.send_messages(s, "2026-11-26", ["m0", "m1", "m2"], None, tag="t", target=tgt)
+    assert again["ok"] and sent == []  # ledger: nothing re-sent
+
+
+def test_alert_never_raises_without_targets():
+    class S:
+        raw = {}
+
+        def __getitem__(self, k):
+            return {"delivery": {}}[k]
+
+    assert deliver.send_alert(S(), "hello") is False
+
+
+def test_discord_webhook_disables_mentions(monkeypatch):
+    seen = {}
+
+    class R:
+        status_code = 204
+        text = ""
+
+    monkeypatch.setattr(deliver.httpx, "post", lambda url, **kw: seen.update(kw) or R())
+    assert deliver._discord_webhook({"url": "https://discord.com/api/webhooks/1/x"}, "hi @everyone", None, False) is None
+    assert seen["json"]["allowed_mentions"] == {"parse": []}
+
+
+# ---------------------------------------------------------------- archive sanitizer
+
+
+@pytest.mark.parametrize("secret", [
+    "sk-or-v1-" + "a" * 40, "hf_" + "b" * 34, "1234567890:" + "c" * 35, "120363000000000000@g.us", "someone@example.org",
+])
+def test_scrub_covers_more_credentials_and_contacts(secret):
+    assert secret not in archive.scrub_text(f"x {secret} y")
+
+
+# ---------------------------------------------------------------- config precedence
+
+
+def test_instance_source_overrides_default_with_same_id(tmp_path, monkeypatch):
+    from factpack import config
+    inst = tmp_path / "inst"
+    inst.mkdir()
+    default_id = config.load().sources[0].id
+    (inst / "sources.mine.yaml").write_text(json.dumps([{"id": default_id, "name": "mine", "url": "https://mine.example/f",
+                                                         "section": "ai", "enabled": False}]))
+    monkeypatch.setenv("FACTPACK_INSTANCE", str(inst))
+    src = next(x for x in config.load().sources if x.id == default_id)
+    assert src.name == "mine" and src.enabled is False
+
+
+def test_missing_instance_dir_is_an_error(tmp_path, monkeypatch):
+    from factpack import config
+    monkeypatch.setenv("FACTPACK_INSTANCE", str(tmp_path / "typo"))
+    with pytest.raises(config.ConfigError):
+        config.load()
+    assert not (tmp_path / "typo").exists()
+
+
+# ---------------------------------------------------------------- round-2 regressions
+
+@pytest.mark.parametrize("raw, expect", [
+    ("@\u200beveryone 你好", "你好"),                 # zero-width can't smuggle a mass mention
+    ("＠everyone 你好", "你好"),                       # fullwidth @ is normalized first
+    ("HTTPS://EVIL.example/x 正文", "正文"),           # case-insensitive URL removal
+    ("<b>粗</b>体", "粗 体"),                          # tag-shaped markup
+    ("估值 <10亿，增速 a<3b", "估值 <10亿，增速 a<3b"),   # comparisons are not tags
+])
+def test_clean_llm_text_round2(raw, expect):
+    assert clean_llm_text(raw) == expect
+
+
+@pytest.mark.parametrize("addr, public", [("8.8.8.8", True), ("100.64.0.1", False), ("10.0.0.5", False),
+                                          ("fd00::1", False), ("::ffff:127.0.0.1", False)])
+def test_only_globally_routable_addresses_are_public(monkeypatch, addr, public):
+    monkeypatch.setattr(net.socket, "getaddrinfo", lambda h, p: [(0, 0, 0, "", (addr, 0))])
+    assert net.is_public_host("x.example") is public
+
+
+def test_robots_unreachable_means_disallow(monkeypatch):
+    import httpx
+    resp = net.Response(503, "https://a.example/robots.txt", httpx.Headers(), b"")
+    monkeypatch.setattr(net, "safe_get", lambda *a, **k: resp)
+    assert net.Robots().allowed("https://a.example/story") is False
+    monkeypatch.setattr(net, "safe_get", lambda *a, **k: (_ for _ in ()).throw(httpx.ConnectTimeout("t")))
+    assert net.Robots().allowed("https://b.example/story") is False
+    monkeypatch.setattr(net, "safe_get", lambda *a, **k: net.Response(404, "", httpx.Headers(), b""))
+    assert net.Robots().allowed("https://c.example/story") is True  # missing robots.txt allows everything
+
+
+def _card(**kw):
+    return {"title_zh": "", "lede": "", "body": "", "why": "", "context": "", "next": "", **kw}
+
+
+@pytest.mark.parametrize("sentence, material, kept", [
+    ("裁员2000人。", "The company cut 2,000 jobs.", True),
+    ("增长7%。", "Sales rose 7% last quarter.", True),
+    ("增长8%。", "Sales rose 7% last quarter.", False),
+    ("投资5千亿美元。", "a $500 billion plan", True),
+    ("融资15亿美元。", "raised $1.5B in new funding", True),
+    ("发布3.0版本。", "version 3 is out", True),
+    ("11月26日发布。", "Released this week.", True),       # date parts are not checked
+    ("排名第1。", "ranked first", True),                     # a lone digit with no unit is not checked
+    ("占比9成。", "nearly all users", False),                # …but 9成 is a quantity
+])
+def test_number_grounding_v3(sentence, material, kept):
+    out = grounded(_card(body=sentence), material)
+    assert (out["body"] == sentence) is kept
+
+
+def test_grounding_covers_lede_perspectives_breaking_upgrade():
+    out = grounded(_card(lede="收入99亿。", perspectives=["路透：增长12%", "彭博：增长显著"], breaking="涨3倍", upgrade="估值翻至80亿"),
+                   "Revenue was 12 billion; sales grew 12%.")
+    assert out["lede"] == "" and out["perspectives"] == ["路透：增长12%", "彭博：增长显著"]
+    assert out["breaking"] == "" and out["upgrade"] == ""
+    assert {"收入99亿。", "涨3倍", "估值翻至80亿"} <= set(out["_dropped_facts"])
+
+
+def test_dict_perspectives_become_readable_sentences():
+    card = sanitize_card({"perspectives": [{"source": "Reuters", "view": "deal is likely"}]})
+    assert card["perspectives"] == ["Reuters：deal is likely"]
+
+
+def test_fallback_title_is_grounded_and_sanitized():
+    from types import SimpleNamespace as NS
+
+    from factpack.render import _title
+    lead = NS(title="Revenue hits 12 billion <@123>", summary="")
+    assert _title({}, NS(title_zh="营收120亿", lead=lead)) == "营收120亿"
+    assert _title({}, NS(title_zh="营收99亿 @everyone", lead=lead)) == "Revenue hits 12 billion"
+    assert _title({"title_zh": "标题 https://x.example"}, NS(title_zh="", lead=lead)) == "标题"
+
+
+def test_home_path_scrub_leaves_url_paths_alone():
+    assert archive.scrub_text("see https://www.gov.cn/home/2026/x.html") == "see https://www.gov.cn/home/2026/x.html"
+    assert archive.scrub_text("log at /Users/alice/x.log") == "log at ~/x.log"
+    assert archive.scrub_text("C:\\Users\\bob\\x") == "~\\x"
+
+
+@pytest.mark.parametrize("base, ok", [("HTTPS://api.example.com/v1", True), ("http://127.0.0.1:8000/v1", True),
+                                      ("http://localhost.evil.example/v1", False), ("https://", False),
+                                      ("ftp://api.example.com", False)])
+def test_llm_endpoint_must_be_https_unless_local(monkeypatch, base, ok):
+    from factpack import config
+    monkeypatch.setenv("FACTPACK_DEEPSEEK_API_KEY", "sk-test")
+    monkeypatch.setenv("FACTPACK_DEEPSEEK_BASE_URL", base)
+    if ok:
+        assert config.llm_provider("deepseek")[1] == "sk-test"
+    else:
+        with pytest.raises(config.ConfigError):
+            config.llm_provider("deepseek")
+
+
+def test_factpack_home_wins_over_checkout(monkeypatch, tmp_path):
+    from factpack import config
+    monkeypatch.setenv("FACTPACK_HOME", str(tmp_path))
+    assert config.data_home() == tmp_path
+    assert config.load().data_dir == tmp_path / "data"
+
+
+def _write_day(s, day, delivered):
+    d = s.data_dir / "out" / day
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "digest.json").write_text(json.dumps({"cards": [{"title_zh": "旧闻", "sources": [{"url": f"https://a.example/{day}"}]}]}))
+    if delivered:
+        (d / "delivered.ok").write_text("{}")
+
+
+def test_recent_digests_counts_only_delivered_days_when_delivery_is_on(monkeypatch, tmp_path):
+    from factpack import config
+    from factpack.process import recent_digests
+    s = config.load()  # no delivery target: local use, every built day counts
+    _write_day(s, "2026-11-28", delivered=False)
+    assert recent_digests(s, "2026-11-29")[0] == {"https://a.example/2026-11-28"}
+    inst = tmp_path / "inst"
+    inst.mkdir()
+    (inst / "settings.yaml").write_text("delivery:\n  discord_webhook: {enabled: true}\n")
+    monkeypatch.setenv("FACTPACK_INSTANCE", str(inst))
+    monkeypatch.setenv("FACTPACK_DISCORD_WEBHOOK_URL", "https://discord.example/api/webhooks/1/x")
+    s = config.load()
+    _write_day(s, "2026-11-27", delivered=False)
+    _write_day(s, "2026-11-28", delivered=True)
+    assert recent_digests(s, "2026-11-29")[0] == {"https://a.example/2026-11-28"}
+
+
+def test_rebuild_of_delivered_day_needs_force(monkeypatch):
+    from factpack import cli, config
+    s = config.load()
+    _write_day(s, "2026-11-01", delivered=True)
+    monkeypatch.setattr(cli, "build", lambda *a, **k: pytest.fail("must not rebuild a delivered day"))
+    assert cli.main(["daily", "--date", "2026-11-01", "--rebuild"]) == cli.EXIT_USAGE
+
+
+def test_render_without_digest_is_a_clear_error():
+    from factpack import cli
+    assert cli.main(["render", "--date", "2001-01-01"]) == cli.EXIT_USAGE
+
+
+def test_article_text_charset_sniffed_from_page(monkeypatch):
+    import httpx
+    para = "人工智能公司今天发布了新的开源模型，研究人员表示这项工作在多个基准测试中取得了显著进展。" * 6
+    html = (f"<html><head><meta charset='gbk'><title>新模型发布</title></head><body><article>"
+            f"<h1>新模型发布</h1><p>{para}</p><p>{para}</p></article></body></html>").encode("gbk")
+    resp = net.Response(200, "https://news.example/a", httpx.Headers({"content-type": "text/html"}), html)
+    monkeypatch.setattr(editorial, "safe_get", lambda *a, **k: resp)
+    text, _ = editorial.extract_text("https://news.example/a", respect_robots=False)
+    assert "人工智能公司" in text
+
+
+def test_scale_word_after_hyphen():
+    out = grounded(_card(body="Orca-3 有 700 亿参数。"), "a 70-billion-parameter model")
+    assert out["body"] == "Orca-3 有 700 亿参数。"
+
+
+def test_demo_runs_offline_and_every_guard_holds(tmp_path, monkeypatch, capsys):
+    """`factpack demo` is also the end-to-end test: real pipeline, fictional input, scripted model."""
+    import socket
+
+    from factpack.demo import run
+
+    def no_network(*a, **k):
+        raise AssertionError("the demo must not touch the network")
+    monkeypatch.setattr(socket, "getaddrinfo", no_network)
+    assert run(tmp_path, color=False) == 0
+    out = capsys.readouterr().out
+    assert "6/6 guards held" in out
+    md = next(tmp_path.glob("*/*.md")).read_text()
+    assert "净利润增长 48%" not in md and "@everyone" not in md and "win-prizes.example" not in md
+    assert "瓦尔多利亚央行维持利率 3.25% 不变" in md and "12 亿美元" in md

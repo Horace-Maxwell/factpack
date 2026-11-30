@@ -1,0 +1,38 @@
+# FactPack + a private RSSHub.
+#
+# Setup:
+#   cp .env.example .env                   # add your LLM key (and delivery settings if you send)
+#   cp -r instance.example instance        # then edit instance/settings.yaml; it MUST set:
+#                                          #   rsshub:
+#                                          #     base_url: http://rsshub:1200
+#                                          #   paths:
+#                                          #     data_dir: /data
+#   mkdir -p data                          # on Linux, ./data (and ./instance, if you run evolve) must be writable by uid 1000
+#   docker compose build
+#
+# Run once (builds today's brief into ./data/out/<date>/, nothing is sent):
+#   docker compose run --rm factpack daily
+# Build and deliver:
+#   docker compose run --rm factpack daily --send
+#
+# Daily via cron on the host (times use the host's timezone; FactPack's own dates follow `timezone` in settings):
+#   30 8 * * *  cd /path/to/factpack && docker compose run --rm factpack daily --send >> data/cron.log 2>&1
+#
+# `docker compose up` also works: it starts RSSHub and runs `factpack daily` once (no sending).
+
+services:
+  rsshub:
+    image: diygod/rsshub:latest
+    restart: unless-stopped
+    expose:
+      - "1200"            # reachable only from the factpack container, not published on the host
+
+  factpack:
+    build: .
+    env_file: .env
+    volumes:
+      - ./instance:/instance
+      - ./data:/data
+    depends_on:
+      - rsshub
+    command: ["daily"]

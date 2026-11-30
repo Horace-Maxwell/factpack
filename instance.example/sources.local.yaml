@@ -1,0 +1,3 @@
+# Your own extra sources (same format as src/factpack/defaults/sources.yaml).
+# An entry with the id of a default source replaces it (e.g. to disable it: enabled: false).
+[]

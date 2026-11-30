@@ -1,0 +1,133 @@
+# tracked AI people (public figures in their professional role) — hand-made seed; `factpack evolve` extends
+# your instance's copy. To ask for a removal, open an issue.
+- name: Sam Altman
+  aliases: []
+- name: Dario Amodei
+  aliases: []
+- name: Demis Hassabis
+  aliases: []
+- name: Jensen Huang
+  aliases:
+  - 黄仁勋
+- name: Elon Musk
+  aliases: []
+- name: Mark Zuckerberg
+  aliases: []
+- name: Satya Nadella
+  aliases: []
+- name: Sundar Pichai
+  aliases: []
+- name: Andrej Karpathy
+  aliases: []
+- name: Yann LeCun
+  aliases: []
+- name: Ilya Sutskever
+  aliases: []
+- name: Mustafa Suleyman
+  aliases: []
+- name: Greg Brockman
+  aliases: []
+- name: Mira Murati
+  aliases: []
+- name: Jakub Pachocki
+  aliases: []
+- name: Mark Chen
+  aliases: []
+- name: Jack Clark
+  aliases: []
+- name: Chris Olah
+  aliases: []
+- name: Jan Leike
+  aliases: []
+- name: Fei-Fei Li
+  aliases: []
+- name: Andrew Ng
+  aliases: []
+- name: Geoffrey Hinton
+  aliases: []
+- name: Yoshua Bengio
+  aliases: []
+- name: Arthur Mensch
+  aliases: []
+- name: Aidan Gomez
+  aliases: []
+- name: Alexandr Wang
+  aliases: []
+- name: Lisa Su
+  aliases: []
+- name: Masayoshi Son
+  aliases: []
+- name: Noam Brown
+  aliases: []
+- name: Jason Wei
+  aliases: []
+- name: Oriol Vinyals
+  aliases: []
+- name: Jeff Dean
+  aliases: []
+- name: Koray Kavukcuoglu
+  aliases: []
+- name: Kevin Scott
+  aliases: []
+- name: Aravind Srinivas
+  aliases: []
+- name: Michael Truell
+  aliases: []
+- name: Boris Cherny
+  aliases: []
+- name: Simon Willison
+  aliases: []
+- name: Ethan Mollick
+  aliases: []
+- name: Dwarkesh Patel
+  aliases: []
+- name: Nat Friedman
+  aliases: []
+- name: Daniel Gross
+  aliases: []
+- name: Brett Adcock
+  aliases: []
+- name: Bernt Børnich
+  aliases: []
+- name: Karol Hausman
+  aliases: []
+- name: Sergey Levine
+  aliases: []
+- name: Peter Steinberger
+  aliases: []
+- name: 梁文锋
+  aliases: []
+- name: 杨植麟
+  aliases: []
+- name: 王小川
+  aliases: []
+- name: 李彦宏
+  aliases: []
+- name: 张一鸣
+  aliases: []
+- name: 雷军
+  aliases: []
+- name: 马化腾
+  aliases: []
+- name: 吴泳铭
+  aliases: []
+- name: 周靖人
+  aliases: []
+- name: 林俊旸
+  aliases: []
+- name: 闫俊杰
+  aliases: []
+- name: 张鹏
+  aliases: []
+- name: 王兴兴
+  aliases: []
+- name: 彭志辉
+  aliases: []
+- name: 姚顺雨
+  aliases: []
+- name: 何恺明
+  aliases: []
+- name: 李开复
+  aliases: []
+- name: 朱啸虎
+  aliases: []

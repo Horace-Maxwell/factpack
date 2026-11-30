@@ -1,0 +1,9 @@
+# Instance settings for docker-compose.yml: copy to ./instance/settings.yaml.
+timezone: America/New_York
+paths:
+  data_dir: /data
+rsshub:
+  base_url: http://rsshub:1200
+delivery:
+  discord_webhook:
+    enabled: true                    # FACTPACK_DISCORD_WEBHOOK_URL in .env

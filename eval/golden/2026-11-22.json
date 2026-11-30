@@ -1,0 +1,238 @@
+{
+  "day": "2026-11-22",
+  "window_utc": ["2026-11-21T13:30:00Z", "2026-11-22T13:30:00Z"],
+  "labeler": "claude-subagent",
+  "reviewed": false,
+  "references": [
+    "https://www.techmeme.com/261121/h0830",
+    "https://www.techmeme.com/261121/h1300",
+    "https://www.techmeme.com/261121/h2000",
+    "https://www.techmeme.com/261122/h0300",
+    "https://www.techmeme.com/261122/h0830",
+    "https://www.techmeme.com/261122/h1300",
+    "https://www.techmeme.com/261122/p10",
+    "https://en.wikipedia.org/wiki/Portal:Current_events/2026_November_21",
+    "https://en.wikipedia.org/wiki/Portal:Current_events/2026_November_22",
+    "https://en.wikipedia.org/wiki/2026_United_Nations_Climate_Change_Conference",
+    "https://news.ycombinator.com/front?day=2026-11-21",
+    "https://news.ycombinator.com/front?day=2026-11-22",
+    "https://latent.space/news/",
+    "https://latent.space/p/ainews-riemann-hypothesis-proved-twice-independently/",
+    "https://latent.space/p/ainews-jensen-is-back-and-openai-shows-its-pretraining-curve-joined-by-microsoft/",
+    "https://www.ithome.com/list/2026-11-21.html",
+    "https://www.ithome.com/list/2026-11-22.html",
+    "https://www.ithome.com/1/030/711.htm",
+    "https://www.ithome.com/1/030/698.htm",
+    "https://www.ithome.com/1/030/713.htm",
+    "https://www.ithome.com/1/030/322.htm",
+    "https://www.ithome.com/1/030/517.htm",
+    "https://www.ithome.com/1/030/628.htm",
+    "https://www.ithome.com/1/030/594.htm",
+    "https://www.ithome.com/1/030/653.htm",
+    "https://www.qbitai.com/2026/11/512195.html",
+    "https://leanprover-community.github.io/blog/",
+    "https://leanprover-community.github.io/blog/posts/riemann-hypothesis/",
+    "https://www.scientificamerican.com/article/the-ai-riemann-hypothesis-proof-is-almost-certainly-true-independent-mathematicians-attest/",
+    "https://openrouter.ai/blog/announcements/data-processing-incidents-on-inference-providers/",
+    "https://www.together.ai/blog/security-event-prompt-leakage-for-requests-in-june-and-july-of-2026",
+    "https://electrek.co/2026/11/21/tesla-fsd-v15-rollout-25x-safety-reality-view/",
+    "https://en.sedaily.com/world/2026/11/22/chinas-spy-agency-runs-secret-push-to-obtain-ai-chips",
+    "https://www.businesstoday.in/technology/news/story/alice-huang-was-just-the-public-face-who-allegedly-ran-the-nvidia-chip-smuggling-network-to-china-568939-2026-11-22",
+    "https://news.un.org/en/story/2026/11/1168855",
+    "https://www.abc.net.au/news/2026-11-23/cop31-talks-break-down-in-longest-ever-un-climate-debate/107414772",
+    "https://www.euronews.com/2026/11/21/european-union-and-indonesia-sign-free-trade-deal-after-decade-of-talks",
+    "https://www.aljazeera.com/news/2026/11/21/saudi-led-coalition-intercepts-three-houthi-missiles-headed-for-riyadh",
+    "https://herbsutter.com/2026/11/21/c26-is-done-again-trip-report-november-2026-iso-c-standards-meeting-buzios-brazil/",
+    "https://pwn.ai/upload2shell",
+    "https://gnupg.org/",
+    "https://www.koreaherald.com/article/10942917"
+  ],
+  "events": [
+    {
+      "id": "e01",
+      "section": "ai",
+      "subsection_hint": "science",
+      "tier": "must",
+      "summary_en": "The Lean FRO and Mathlib Initiative issued a joint statement saying they have full confidence that Anthropic mathematician Levent Alpöge's Claude-assisted Lean proof of the Riemann Hypothesis is correct, after independent compilation and multiple proof checkers accepted it.",
+      "summary_zh": "Lean FRO与Mathlib Initiative发表联合声明，称经独立编译和多个证明检查器核验，对Anthropic数学家借助Claude完成的黎曼猜想Lean证明“完全有信心”是正确的。",
+      "time_utc": "2026-11-21T13:55:00Z",
+      "match": [["Riemann", "黎曼"], ["Lean", "Mathlib", "验证", "核验", "认证", "确认", "verif", "certif"]],
+      "evidence": [
+        "https://leanprover-community.github.io/blog/posts/riemann-hypothesis/",
+        "https://www.scientificamerican.com/article/the-ai-riemann-hypothesis-proof-is-almost-certainly-true-independent-mathematicians-attest/",
+        "https://www.techmeme.com/261122/h0830",
+        "https://www.ithome.com/list/2026-11-22.html"
+      ]
+    },
+    {
+      "id": "e02",
+      "section": "ai",
+      "subsection_hint": "policy",
+      "tier": "must",
+      "summary_en": "The New York Times reported that China's Ministry of State Security has run a covert, years-long campaign led from the minister's office to help Chinese companies obtain advanced AI chips despite US export controls.",
+      "summary_zh": "《纽约时报》报道，中国国家安全部多年来秘密开展行动，帮助中国企业规避美国出口管制获取先进AI芯片。",
+      "time_utc": "2026-11-21T23:00:00Z",
+      "match": [["MSS", "State Security", "国家安全部", "国安部", "安全部", "情报机构", "间谍机构", "spy agency", "intelligence agency"], ["chip", "芯片"]],
+      "evidence": [
+        "https://en.sedaily.com/world/2026/11/22/chinas-spy-agency-runs-secret-push-to-obtain-ai-chips",
+        "https://www.techmeme.com/261122/h0300",
+        "https://www.techmeme.com/261122/h0830"
+      ]
+    },
+    {
+      "id": "e03",
+      "section": "ai",
+      "subsection_hint": "compute",
+      "tier": "must",
+      "summary_en": "FT and WSJ investigations into the Nvidia chip-diversion network tied to Alice Huang and Megaspeed: the FT linked it to gaming firms, alleged Prince Group figures and hundreds of shell companies, and the WSJ said associate Li Ming was central to smuggling restricted Nvidia chips from Southeast Asia to China.",
+      "summary_zh": "FT与WSJ调查揭示与Alice Huang及Megaspeed相关的英伟达芯片走私网络：FT称其涉及游戏公司、太子集团相关人士和数百家空壳公司，WSJ称其合作者Li Ming是将受限芯片从东南亚走私至中国的核心人物。",
+      "time_utc": "2026-11-21T20:00:00Z",
+      "match": [["Nvidia", "英伟达", "chip", "芯片"], ["smuggl", "走私", "shell compan", "空壳", "壳公司", "转运"], ["Alice", "爱丽丝", "Megaspeed", "Li Ming", "李明", "Prince Group", "太子集团", "黄"]],
+      "evidence": [
+        "https://www.businesstoday.in/technology/news/story/alice-huang-was-just-the-public-face-who-allegedly-ran-the-nvidia-chip-smuggling-network-to-china-568939-2026-11-22",
+        "https://www.techmeme.com/261121/h2000",
+        "https://www.techmeme.com/261122/h0830"
+      ]
+    },
+    {
+      "id": "e04",
+      "section": "global",
+      "subsection_hint": null,
+      "tier": "must",
+      "summary_en": "COP31 in Antalya collapsed without an overall climate deal after a record ~44 hours of overtime, as countries split over whether to name fossil fuels; the EU objected to the weakened text and the UN chief called the outcome deeply disappointing.",
+      "summary_zh": "安塔利亚COP31气候大会在创纪录地超时约44小时后未能达成总体协议，各方在是否写入化石燃料问题上分歧难弥，欧盟反对弱化文本，古特雷斯称结果令人深感失望。",
+      "time_utc": "2026-11-22T11:00:00Z",
+      "match": [["COP31", "COP 31", "气候大会", "气候峰会", "联合国气候"], ["collapse", "no agreement", "without", "fail", "破裂", "未能", "未达成", "无果", "失败", "化石燃料", "fossil"]],
+      "evidence": [
+        "https://news.un.org/en/story/2026/11/1168855",
+        "https://www.abc.net.au/news/2026-11-23/cop31-talks-break-down-in-longest-ever-un-climate-debate/107414772",
+        "https://en.wikipedia.org/wiki/Portal:Current_events/2026_November_22"
+      ]
+    },
+    {
+      "id": "e05",
+      "section": "ai",
+      "subsection_hint": "infra",
+      "tier": "should",
+      "summary_en": "Following Dragos's canary-credential study of AI request leakage, OpenRouter off-boarded three inference providers and pulled 125 endpoints from zero-data-retention eligibility, while Together AI disclosed a prompt-leakage incident caused by a credential an AI coding agent committed to a public repo.",
+      "summary_zh": "Dragos用“金丝雀”凭证测试发现AI请求泄露后，OpenRouter下架三家推理服务商并将125个端点移出零数据保留（ZDR）资格；Together AI披露因AI编码代理误提交凭证导致的提示词泄露事件。",
+      "time_utc": "2026-11-22T02:00:00Z",
+      "match": [["OpenRouter", "Together AI", "Together", "Dragos"], ["leak", "泄露", "ZDR", "零数据保留", "canary", "金丝雀", "credential", "凭证", "密钥", "下架", "offboard", "移除"]],
+      "evidence": [
+        "https://openrouter.ai/blog/announcements/data-processing-incidents-on-inference-providers/",
+        "https://www.together.ai/blog/security-event-prompt-leakage-for-requests-in-june-and-july-of-2026",
+        "https://www.techmeme.com/261122/h0830"
+      ]
+    },
+    {
+      "id": "e06",
+      "section": "ai",
+      "subsection_hint": "autonomous",
+      "tier": "should",
+      "summary_en": "Tesla began rolling out FSD v15, claiming 25x better handling of safety-critical cases and adding a photorealistic 'Reality View' visualization that Musk says is real-time AI-generated video.",
+      "summary_zh": "特斯拉开始推送FSD v15，宣称安全关键场景处理能力提升25倍，并加入马斯克称由实时AI视频生成的逼真“Reality View”环境可视化。",
+      "time_utc": "2026-11-21T19:56:00Z",
+      "match": [["Tesla", "特斯拉"], ["FSD", "完全自动驾驶", "Full Self-Driving"], ["v15", "V15", "15", "Reality", "增强现实", "可视化", "新版", "推送"]],
+      "evidence": [
+        "https://electrek.co/2026/11/21/tesla-fsd-v15-rollout-25x-safety-reality-view/",
+        "https://www.ithome.com/list/2026-11-22.html",
+        "https://www.techmeme.com/261122/h0300"
+      ]
+    },
+    {
+      "id": "e07",
+      "section": "ai",
+      "subsection_hint": "business",
+      "tier": "should",
+      "summary_en": "The FT reported Amazon is nearing a roughly $7.5B deal to acquire AI startup Decart, whose software lets developers switch between AI chips, with signing possible as soon as next week.",
+      "summary_zh": "据FT报道，亚马逊即将以约75亿美元收购AI初创公司Decart（其软件可在不同AI芯片间切换），最快下周敲定。",
+      "time_utc": "2026-11-21T15:00:00Z",
+      "match": [["Amazon", "亚马逊", "AWS"], ["Decart"]],
+      "evidence": [
+        "https://www.techmeme.com/261121/h1300",
+        "https://www.techmeme.com/261122/h0300"
+      ]
+    },
+    {
+      "id": "e08",
+      "section": "ai",
+      "subsection_hint": "compute",
+      "tier": "should",
+      "summary_en": "The FT reported that Dell, HPE, Lenovo and Supermicro are demanding 25-45% higher prices on already-signed AI server contracts as memory costs surge, with XTX suing Dell over a fixed-price deal.",
+      "summary_zh": "据FT报道，受内存成本飙升影响，戴尔、HPE、联想和超微等在已签约的AI服务器订单交付前要求加价25%-45%，XTX已就固定价格合同起诉戴尔。",
+      "time_utc": "2026-11-22T03:00:00Z",
+      "match": [["Dell", "戴尔", "HPE", "Supermicro", "超微", "Lenovo", "联想"], ["server", "服务器"], ["price", "涨价", "提价", "加价", "价格"]],
+      "evidence": [
+        "https://www.ithome.com/1/030/713.htm",
+        "https://www.techmeme.com/261122/h0300",
+        "https://www.techmeme.com/261122/h0830"
+      ]
+    },
+    {
+      "id": "e09",
+      "section": "ai",
+      "subsection_hint": "research",
+      "tier": "should",
+      "summary_en": "MiniMax said its latest internal model performed automated cryptanalysis that practically broke several past NIST candidate schemes and recent academic ciphers, set a block-cipher round record and solved dozens of open public-key challenge instances, publishing a technical report and code.",
+      "summary_zh": "MiniMax宣布其最新内部模型完成自动化密码分析，实际攻破多个NIST历史候选方案和学术密码方案，刷新分组密码攻破轮数纪录并解决数十个公开挑战实例，已发布技术报告与代码。",
+      "time_utc": "2026-11-22T12:00:00Z",
+      "match": [["MiniMax"], ["crypt", "密码", "加密", "破解", "NIST"]],
+      "evidence": [
+        "https://www.ithome.com/1/030/711.htm"
+      ]
+    },
+    {
+      "id": "e10",
+      "section": "ai",
+      "subsection_hint": "compute",
+      "tier": "should",
+      "summary_en": "Analyst Ming-Chi Kuo said Google cut about 1 million units (~20%) of its 2027 Broadcom-designed TPU 8i orders, mainly the high-end 8i Max, citing supply-chain and data-center power limits, while possibly raising MediaTek-designed TPU 8t volumes.",
+      "summary_zh": "郭明錤称谷歌将2027年博通设计的TPU 8i订单削减约100万颗（约20%），主要为高端8i Max，原因是供应链与数据中心电力受限，同时可能增加联发科设计的TPU 8t出货。",
+      "time_utc": "2026-11-22T10:00:00Z",
+      "match": [["TPU"], ["Google", "谷歌", "Broadcom", "博通"], ["cut", "削减", "砍单", "下调", "减少"]],
+      "evidence": [
+        "https://www.ithome.com/1/030/698.htm"
+      ]
+    },
+    {
+      "id": "e11",
+      "section": "ai",
+      "subsection_hint": "society",
+      "tier": "should",
+      "summary_en": "South Korea's education minister resigned over the government's handling of AI-assisted cheating concerns around the national college entrance exam (CSAT), and President Lee Jae Myung accepted the resignation.",
+      "summary_zh": "韩国教育部长因政府应对高考（修能考试）AI作弊问题不力而辞职，总统李在明接受其辞呈。",
+      "time_utc": "2026-11-22T03:00:00Z",
+      "match": [["Korea", "韩国"], ["minister", "部长", "长官"], ["resign", "辞职", "请辞", "下台", "辞呈"]],
+      "evidence": [
+        "https://en.wikipedia.org/wiki/Portal:Current_events/2026_November_22"
+      ]
+    },
+    {
+      "id": "e12",
+      "section": "global",
+      "subsection_hint": null,
+      "tier": "should",
+      "summary_en": "Ukrainian naval drones struck the Russian corvette Merkury docked at Benghazi, Libya, injuring ten crew before the ship capsized and sank, and also hit the Russian cargo ship Angara nearby.",
+      "summary_zh": "乌克兰海上无人机袭击停靠利比亚班加西的俄罗斯护卫舰“水星号”，致十人受伤后该舰倾覆沉没，附近俄货船“安加拉号”亦遭袭。",
+      "time_utc": "2026-11-22T06:00:00Z",
+      "match": [["Ukrain", "乌克兰"], ["Russia", "俄罗斯", "俄"], ["Libya", "利比亚", "Benghazi", "班加西", "corvette", "护卫舰", "warship", "军舰"]],
+      "evidence": [
+        "https://en.wikipedia.org/wiki/Portal:Current_events/2026_November_22"
+      ]
+    },
+    {
+      "id": "e13",
+      "section": "tech",
+      "subsection_hint": null,
+      "tier": "should",
+      "summary_en": "The ISO C++ committee, meeting in Búzios, Brazil, re-completed C++26 after the first DIS ballot failed, adding an always-enforced contracts label and keeping contracts in the standard ahead of a second ballot.",
+      "summary_zh": "ISO C++委员会在巴西布济奥斯会议上于首轮DIS投票未通过后重新完成C++26，新增强制执行的契约标签并保留contracts特性，将进入第二轮投票。",
+      "time_utc": "2026-11-21T20:00:00Z",
+      "match": [["C++26", "C++ 26", "C++"], ["ISO", "标准", "standard", "委员会", "committee", "contracts", "契约"]],
+      "evidence": [
+        "https://herbsutter.com/2026/11/21/c26-is-done-again-trip-report-november-2026-iso-c-standards-meeting-buzios-brazil/",
+        "https://news.ycombinator.com/front?day=2026-11-22"
+      ]
+    }
+  ]
+}

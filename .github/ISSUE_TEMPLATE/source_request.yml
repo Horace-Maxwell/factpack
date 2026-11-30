@@ -1,0 +1,20 @@
+name: Source request
+description: Suggest a feed or API to add to the catalog
+labels: [sources]
+body:
+  - type: input
+    id: url
+    attributes:
+      label: Feed or API URL
+    validations:
+      required: true
+  - type: dropdown
+    id: section
+    attributes:
+      label: Section
+      options: [ai, global, finance, tech]
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it matters
+      description: What does this source cover that the catalog misses? Is it official / allowed to fetch programmatically?

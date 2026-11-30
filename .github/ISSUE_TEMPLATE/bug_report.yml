@@ -1,0 +1,21 @@
+name: Bug report
+description: Something broke or produced a wrong brief
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Command you ran, what you expected, what you got. Paste the relevant log lines.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version / commit
+      placeholder: "0.1.0 or git describe output"
+  - type: textarea
+    id: env
+    attributes:
+      label: Environment
+      description: OS, Python version, LLM provider, whether you use an instance directory
