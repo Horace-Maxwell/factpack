@@ -1,3 +1,5 @@
+<a name="readme-top"></a>
+
 <div align="center">
 
 <picture>
@@ -5,43 +7,106 @@
   <img alt="FactPack：公开自己错误率的 AI 新闻简报" src="docs/assets/banner-light.png" width="100%">
 </picture>
 
-<br>
+### 模型负责起草，能不能发由代码决定。
 
-[![CI](https://github.com/Horace-Maxwell/factpack/actions/workflows/ci.yml/badge.svg)](https://github.com/Horace-Maxwell/factpack/actions/workflows/ci.yml)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-[![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](pyproject.toml)
-[![演示：离线、免 key](https://img.shields.io/badge/demo-offline%2C%20no%20API%20key-2a78d6.svg)](#亲眼看核验怎么拦错)
-[![无依据事实句: 4.9%](https://img.shields.io/badge/unsupported%20facts-4.9%25-orange.svg)](eval/BASELINE.md)
-[![必收召回: 65%](https://img.shields.io/badge/must--cover%20recall-65%25-yellow.svg)](eval/BASELINE.md)
+[![CI](https://img.shields.io/github/actions/workflow/status/Horace-Maxwell/factpack/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/Horace-Maxwell/factpack/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/license-Apache--2.0-2a78d6?style=for-the-badge&logo=apache&logoColor=white)](LICENSE)
+[![Python](https://img.shields.io/badge/python-3.12%2B-3776ab?style=for-the-badge&logo=python&logoColor=white)](pyproject.toml)
+[![uv](https://img.shields.io/badge/built%20with-uv-de5fe9?style=for-the-badge&logo=uv&logoColor=white)](https://github.com/astral-sh/uv)
+[![Demo](https://img.shields.io/badge/demo-offline%20%C2%B7%20no%20key-0b0b0b?style=for-the-badge)](#-亲眼看核验怎么拦错)
+[![Sources](https://img.shields.io/badge/sources-627-eb6834?style=for-the-badge&logo=rss&logoColor=white)](src/factpack/defaults)
+[![PRs](https://img.shields.io/badge/PRs-welcome-1baf7a?style=for-the-badge)](CONTRIBUTING.md)
 
-**[跑一下演示](#亲眼看核验怎么拦错)** · [准确度](#准确度如何) · [工作原理](#工作原理) · [快速开始](#快速开始) · [评测基线](eval/BASELINE.md) · [English](README.md)
+[![无依据事实句](https://img.shields.io/badge/unsupported%20facts-4.9%25-e34948?style=flat-square)](eval/BASELINE.md)
+[![必收召回](https://img.shields.io/badge/must--cover%20recall-64.7%25-eda100?style=flat-square)](eval/BASELINE.md)
+[![核验](https://img.shields.io/badge/guards-numbers%20%C2%B7%20quotes%20%C2%B7%20injection-2a78d6?style=flat-square)](#-亲眼看核验怎么拦错)
+[![回放评测](https://img.shields.io/badge/evals-frozen--input%20replay-6250d6?style=flat-square)](#-每次改动都要量化)
+
+[![DeepSeek](https://img.shields.io/badge/DeepSeek-default-4d6bfe?style=flat-square&logo=deepseek&logoColor=white)](docs/configuration.md#secrets)
+[![OpenRouter](https://img.shields.io/badge/OpenRouter-built--in-94a3b8?style=flat-square&logo=openrouter&logoColor=white)](docs/configuration.md#using-another-llm-provider)
+[![OpenAI-compatible](https://img.shields.io/badge/any-OpenAI--compatible%20API-555?style=flat-square)](docs/configuration.md#using-another-llm-provider)
+[![Discord](https://img.shields.io/badge/Discord-5865f2?style=flat-square&logo=discord&logoColor=white)](docs/configuration.md#delivery)
+[![Telegram](https://img.shields.io/badge/Telegram-26a5e4?style=flat-square&logo=telegram&logoColor=white)](docs/configuration.md#delivery)
+[![WhatsApp](https://img.shields.io/badge/WhatsApp-25d366?style=flat-square&logo=whatsapp&logoColor=white)](docs/configuration.md#delivery)
+[![Markdown](https://img.shields.io/badge/Markdown-000?style=flat-square&logo=markdown&logoColor=white)](#-快速开始)
+[![RSS](https://img.shields.io/badge/RSS%20feed-f99b39?style=flat-square&logo=rss&logoColor=white)](#-每天自动运行)
+[![Obsidian](https://img.shields.io/badge/Obsidian-7c3aed?style=flat-square&logo=obsidian&logoColor=white)](#-每天自动运行)
+
+**[🚀 快速开始](#-快速开始)** · **[🔍 跑一下演示](#-亲眼看核验怎么拦错)** · [📊 准确度](#-准确度如何) · [🧭 工作原理](#-工作原理) · [📍 路线图](#-路线图) · [📄 评测基线](eval/BASELINE.md)
+
+[English](README.md) · **简体中文**
 
 </div>
 
-**模型负责起草，能不能发由代码决定。**
+<details>
+<summary><kbd>目录</kbd></summary>
+
+- [📸 截图](#-截图)
+- [⚡ 为什么做](#-为什么做)
+- [✨ 功能](#-功能)
+- [🔍 亲眼看核验怎么拦错](#-亲眼看核验怎么拦错)
+- [📊 准确度如何](#-准确度如何)
+- [🚀 快速开始](#-快速开始)
+- [🧭 工作原理](#-工作原理)
+- [📬 每天自动运行](#-每天自动运行)
+- [🔬 每次改动都要量化](#-每次改动都要量化)
+- [📍 路线图](#-路线图)
+- [❓ 常见问题](#-常见问题)
+- [🤝 参与贡献](#-参与贡献)
+
+</details>
 
 FactPack 是一条可以自己部署的 Python 流水线：默认读约 408 个信源（目录里有 627 个），每天写一份简短的简报，成本不到 1 美元。模型负责挑选和写作；配额、去重由代码执行，每个数字和每句引语都要对照所引文章核验，模型输出里的链接和标记一律去掉。每天的输入都冻结保存，任何改动都能在同一批新闻上回放、打分，错误率也一起公开。
 
-<p align="center">
-  <img src="docs/assets/demo.svg" width="760" alt="终端运行 factpack demo：12 篇虚构文章聚成 9 条新闻；编造的数字、错误的标题、篡改的引语和提示注入都被拦下；跨语言的数字换算被保留；6 道核验全部通过。">
-</p>
+## 📸 截图
 
-> **输出语言：** 目前简报用**简体中文**写，信源约八成是英文。任意输出语言是路线图第一项。代码、文档和演示是英文的。
+<table>
+  <tr>
+    <td width="50%" align="center"><img src="docs/assets/shot-chat.png" alt="发到聊天频道里的早报：今日一句话、一分钟版四条新闻，然后是 AI 版块，每条都附来源链接。"><br><sub><b>每天早上发到你的聊天软件</b></sub></td>
+    <td width="50%" align="center"><img src="docs/assets/shot-edition.png" alt="完整 Markdown 版：一分钟版，然后是一张张卡片，含原话引语、正文、为什么重要、接下来，以及互相印证的来源。"><br><sub><b>完整版</b>，每张卡片都附来源</sub></td>
+  </tr>
+</table>
 
-## 为什么做
+<p align="center"><sub>聊天短版和完整 Markdown 版，都由演示用虚构新闻生成。</sub></p>
 
-AI 新闻摘要做起来容易，信起来难：没法核对，昨天的事今天再报一遍，时不时还编出一个数字。FactPack 的默认做法正好反过来。
+<details>
+<summary><b>更多截图</b></summary>
+<br>
+<p align="center"><img src="docs/assets/shot-edition-finance.png" width="70%" alt="完整版的金融版块：一条被核验换掉的标题（'瓦尔多利亚央行维持利率 3.25% 不变'），以及一张 Arden Motors 卡片，页脚注明有一句因数字在来源中找不到而被删去。"></p>
+<p align="center"><sub>核验删掉句子时，卡片页脚会注明：这里删的是一个在所有来源里都找不到的利润数字。</sub></p>
+</details>
+
+## ⚡ 为什么做
+
+多数 AI 新闻简报把错误藏在流畅的文字后面。FactPack 让确定性代码决定能发什么，公开 47 天的错误率，并冻结每天的输入，让每次改动都能量化。
 
 | | 常见的 AI 新闻摘要 | FactPack |
 |---|---|---|
-| **信源** | 寥寥几个订阅源 | 目录里 627 个：开箱即用约 408 个，自建 RSSHub 后约 485 个；失效的源自动停用，新媒体自动提名 |
+| **信源** | 寥寥几个订阅源 | 目录里 627 个；失效的源自动停用，新媒体自动提名 |
 | **选稿** | 一个 prompt | 模型初筛 → 模型总编 → 配额、多样性、去重由代码强制执行 |
 | **编造数字** | 看不出来 | 句中数字在所引文章里找不到，这句就删掉，简报里注明删了几句 |
-| **提示注入** | 网页说什么就听什么 | 原文只作为数据传给模型；模型写出的所有内容都会去掉 @提及、链接和标记 |
+| **提示注入** | 网页说什么就听什么 | 原文只作为数据传给模型；模型输出会去掉 @提及、链接和标记 |
 | **重复** | 常见 | 跨天去重，后续报道单独标注 |
-| **质量** | "相信我们" | [公开评测](eval/BASELINE.md)，漏报照登；每天的输入都冻结保存，任何改动都能回放 |
+| **质量** | "相信我们" | [公开评测](eval/BASELINE.md)，漏报照登；每天的输入都冻结保存 |
 
-## 亲眼看核验怎么拦错
+## ✨ 功能
+
+<table>
+  <tr>
+    <td width="33%" valign="top"><h3>🛡️ 确定性核验</h3>数字按数值比对，引语必须能在来源里找到，再去掉标记防提示注入。</td>
+    <td width="33%" valign="top"><h3>✂️ 代码把关编辑</h3>模型负责挑选和写作；配额、去重和多样性由确定性代码在发布前执行。</td>
+    <td width="33%" valign="top"><h3>📡 627 个信源</h3>开箱即用约 408 个，自建 RSSHub 后约 485 个，而且会自我维护。</td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top"><h3>⏪ 冻结输入回放</h3>每天的输入都冻结，改动可以回放，并用召回、逐句核查和盲评 A/B 打分。</td>
+    <td width="33%" valign="top"><h3>📬 多渠道投递</h3>Discord、Telegram、WhatsApp、Markdown、RSS 和 git 存档；可重复执行，不会重复发送。</td>
+    <td width="33%" valign="top"><h3>▶️ 2 秒离线演示</h3>不用 API key：<code>uv run factpack demo</code> 用 12 篇虚构文章验证 6 道核验。</td>
+  </tr>
+</table>
+
+<div align="right"><a href="#readme-top"><sub>⬆ 回到顶部</sub></a></div>
+
+## 🔍 亲眼看核验怎么拦错
 
 演示用十二篇虚构文章跑真实的流水线，离线，不用 API key。模型换成了一个"剧本模型"，它会犯真实模型常犯的错；它后面的每一步都是生产代码，演示最后还会检查写出来的简报，确认每个错误都被拦下了。
 
@@ -50,14 +115,19 @@ git clone https://github.com/Horace-Maxwell/factpack && cd factpack
 uv run factpack demo        # 约 2 秒，完整简报写到 data/demo/
 ```
 
+<p align="center">
+  <img src="docs/assets/demo.svg" width="760" alt="终端运行 factpack demo：12 篇虚构文章聚成 9 条新闻；编造的数字、错误的标题、篡改的引语和提示注入都被拦下；跨语言的数字换算被保留；6 道核验全部通过。">
+</p>
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/guards-dark.png">
   <img alt="核验前后对比：无依据的'净利润增长 48%'被删；声称降息 50 个基点的标题换成有依据的'维持利率 3.25% 不变'；编造的引语被删；新闻稿里埋的 @everyone 和链接被清掉；'12 亿美元'与原文的 $1.2 billion 相等，保留。" src="docs/assets/guards-light.png" width="100%">
 </picture>
 
-**核验目前管什么。** 所有字段里的数字，包括标题、导语、正文、TL;DR 和收尾点评，都必须出现在所引材料里，按数值比较，所以 `12 亿` 能对上 `1.2 billion`。引语必须能在原文里找到。模型的输出一律是纯文本：没有 @提及、链接、标记或代码。其他说法还没有逐句核对：因果说反了、把话安到了别的公司头上，这类错误目前拦不住。所以公开的错误率是 4.9%，不是 0。
+> [!NOTE]
+> **核验目前管什么。** 所有字段里的数字，包括标题、导语、正文、TL;DR 和收尾点评，都必须出现在所引材料里，按数值比较，所以 `12 亿` 能对上 `1.2 billion`。引语必须能在原文里找到。模型的输出一律是纯文本：没有 @提及、链接、标记或代码。其他说法还没有逐句核对：因果说反了、把话安到了别的公司头上，这类错误目前拦不住。所以公开的错误率是 4.9%，不是 0。
 
-## 准确度如何
+## 📊 准确度如何
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/scoreboard-dark.png">
@@ -75,7 +145,7 @@ uv run factpack demo        # 约 2 秒，完整简报写到 data/demo/
 基线来自 47 天生产数据、8 个盲标黄金日和 64 张抽样卡片的逐句核查，测的是本次发布之前的生产引擎；这里更严格的数字核验还没有重新测。完整报告（含置信区间和错误类型）见 [eval/BASELINE.md](eval/BASELINE.md)。
 
 <details>
-<summary>注意事项</summary>
+<summary><b>注意事项</b></summary>
 
 - 黄金日由 Claude 子代理盲标：只看公开资料（Techmeme、Wikipedia Current Events、smol AINews、市场收盘综述），看不到被测简报。逐句判定也由 Claude 子代理完成。两者都还没有经过人工复核，应视为"银标"。
 - 核查用的是事后重新抓取的原文，不是写稿时看到的那份。
@@ -83,7 +153,9 @@ uv run factpack demo        # 约 2 秒，完整简报写到 data/demo/
 
 </details>
 
-## 快速开始
+<div align="right"><a href="#readme-top"><sub>⬆ 回到顶部</sub></a></div>
+
+## 🚀 快速开始
 
 ```bash
 git clone https://github.com/Horace-Maxwell/factpack && cd factpack
@@ -102,9 +174,21 @@ uv run factpack daily                     # 生成当天简报到 data/out/<日�
 | `discord.txt` | 聊天软件用的短版 |
 | `pool.json.gz` | 冻结的当日输入，用于回放 |
 
-约 100 个信源需要自建 [RSSHub](https://github.com/DIYgod/RSSHub)，设置 `rsshub.base_url` 之前保持关闭；`docker compose` 会顺带启动一个（[docs/deployment.md](docs/deployment.md)）。
+<details>
+<summary><b>用 Docker Compose（自带 RSSHub）</b></summary>
 
-## 工作原理
+```bash
+cp .env.example .env               # API key、投递凭据
+cp -r instance.example instance    # 设置 rsshub.base_url: http://rsshub:1200 和 paths.data_dir: /data
+docker compose run --rm factpack daily            # 只生成
+docker compose run --rm factpack daily --send     # 生成并投递
+```
+
+约 100 个信源需要自建 [RSSHub](https://github.com/DIYgod/RSSHub)，设置 `rsshub.base_url` 之前保持关闭。见 [docs/deployment.md](docs/deployment.md)。
+
+</details>
+
+## 🧭 工作原理
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/pipeline-dark.png">
@@ -113,7 +197,7 @@ uv run factpack daily                     # 生成当天简报到 data/out/<日�
 
 模型负责挑选和写作，能不能发由代码决定：总编模型给出版面之后，配额、多样性和去重再由代码执行一遍；模型写出的每个字都要过核验。细节见 [docs/architecture.md](docs/architecture.md)。
 
-## 每天自动运行
+## 📬 每天自动运行
 
 - **投递**到 Discord（webhook）、Telegram，或经 OpenClaw 发到 Discord/WhatsApp：`factpack daily --send`。可以重复执行，不会重复发送。
 - **存档**到一个 git 仓库，附 RSS、实体和信源索引、周报和月报；Obsidian 库可选。
@@ -126,7 +210,7 @@ uv run factpack daily                     # 生成当天简报到 data/out/<日�
 cp -r instance.example ~/my-factpack && export FACTPACK_INSTANCE=~/my-factpack
 ```
 
-## 每次改动都要量化
+## 🔬 每次改动都要量化
 
 ```bash
 uv run factpack replay --date <你跑过的某天> --out eval/runs/my-idea --label "my idea"   # 同一批新闻、新流水线
@@ -137,21 +221,9 @@ uv run factpack eval pairwise-prepare --a eval/runs/main --b eval/runs/my-idea -
 
 `factpack daily` 每跑一天就存一份冻结的输入，所以你可以回放自己的任何一天。仓库里公开的黄金日来自维护者的私有实例，对应的输入没有公开；想测召回，可以用同样的方法标注自己的日子（[eval/README.md](eval/README.md)）。
 
-## 常见问题
+<div align="right"><a href="#readme-top"><sub>⬆ 回到顶部</sub></a></div>
 
-**用哪些模型？** 默认 DeepSeek：flash 模型负责初筛和写卡片，pro 模型当总编。任何支持 JSON 模式的 OpenAI 兼容模型都能换上，内置 OpenRouter 和 OpenAI 的接口地址。
-
-**能用通义千问、Kimi、GLM 这类国内模型吗？** 能，只要接口兼容 OpenAI 并支持 JSON 模式。在实例设置里写 `llm.provider: qwen`（名字随意）和各个模型名，再设置 `FACTPACK_QWEN_API_KEY` 与 `FACTPACK_QWEN_BASE_URL`，见 [docs/configuration.md](docs/configuration.md)。
-
-**会不会编造？** 会。基线里 4.9% 的事实句无依据或与自身来源矛盾。数字和引语有确定性核验，其他说法还没有。错误类型都写在评测报告里。
-
-**演示为什么用剧本模型？** 这样不用 key、两秒跑完、每次结果一样，而且犯的是已知的错，你能亲眼看到每个错误怎么被拦下。里面的媒体、公司、人物和地名全是虚构的。
-
-**对媒体友好吗？** 只用一个如实写明项目的 User-Agent，抓正文时遵守 robots.txt，限制每个站点的并发，遵守 `Retry-After`。Google News 链接解码和 SEC 信源默认关闭。
-
-**算投资建议吗？** 不算。它只是摘要报道并链接原文。
-
-## 路线图
+## 📍 路线图
 
 - [ ] **任意输出语言。** 事实只核一次，再按每种语言用母语成稿（英语、欧盟各语言、日语、韩语……）。
 - [ ] **必收清单。** 财报、宏观和监管日历喂给总编，针对评测里漏得最多的几类。
@@ -160,14 +232,80 @@ uv run factpack eval pairwise-prepare --a eval/runs/main --b eval/runs/my-idea -
 - [ ] **"大家怎么看"。** 针对任一新闻或问题，统计公开评论里有哪些观点、各有多少人持有，只走官方平台 API。
 - [ ] **GitHub Actions 定时部署，以及可搜索的网页存档。**
 
-## 参与贡献
+## ❓ 常见问题
+
+<details>
+<summary><b>能输出英文或其他语言吗？</b></summary>
+
+暂时不能。目前简报用简体中文写，信源约八成是英文。任意输出语言是路线图第一项：事实只核一次，再按每种语言用母语成稿。代码、文档和演示是英文的。
+
+</details>
+
+<details>
+<summary><b>支持哪些模型？每天要花多少钱？</b></summary>
+
+默认 DeepSeek：flash 模型负责初筛和写卡片，pro 模型当总编。任何支持 JSON 模式的 OpenAI 兼容模型都能换上，内置 OpenRouter 和 OpenAI 的接口地址。通义千问、Kimi、GLM 这类国内模型也可以：在实例设置里写 `llm.provider: qwen`（名字随意）和各个模型名，再设置 `FACTPACK_QWEN_API_KEY` 与 `FACTPACK_QWEN_BASE_URL`。跑一次约 22 万输入 token、6 万输出 token，按 DeepSeek 的价格每天不到 1 美元。
+
+</details>
+
+<details>
+<summary><b>哪些错误还能漏过核验？</b></summary>
+
+数字和引语有确定性核验，其他说法还没有：因果说反了、把话安到了别的公司头上，目前都可能漏过。基线里 4.9% 的事实句无依据或与自身来源矛盾，错误类型都写在评测报告里。
+
+</details>
+
+<details>
+<summary><b>47 天的基线是怎么标注的？</b></summary>
+
+黄金日由 Claude 子代理对照 Techmeme、Wikipedia Current Events、smol AINews 和市场收盘综述盲标，看不到被测简报；逐句判定也由 Claude 子代理完成。都还没有经过人工复核，应视为银标。样本小，报告里给出了置信区间。
+
+</details>
+
+<details>
+<summary><b>一定要自建 RSSHub 吗？</b></summary>
+
+不用。约 408 个信源开箱即用。另有约 100 个需要 RSSHub，设置 `rsshub.base_url` 之前保持关闭；`docker compose` 会顺带启动一个。
+
+</details>
+
+<details>
+<summary><b>演示为什么用剧本模型？</b></summary>
+
+这样不用 key、两秒跑完、每次结果一样，而且犯的是已知的错，你能亲眼看到每个错误怎么被拦下。里面的媒体、公司、人物和地名全是虚构的。
+
+</details>
+
+<details>
+<summary><b>对媒体友好吗？算投资建议吗？</b></summary>
+
+只用一个如实写明项目的 User-Agent，抓正文时遵守 robots.txt，限制每个站点的并发，遵守 `Retry-After`；Google News 链接解码和 SEC 信源默认关闭。也不算投资建议：它只是摘要报道并链接原文。
+
+</details>
+
+## 🤝 参与贡献
 
 欢迎 issue 和 PR，见 [CONTRIBUTING.md](CONTRIBUTING.md)。改动选稿、prompt、聚类或核验时请附一次评测结果，并保证 `factpack demo` 仍然是 6/6。
 
-## 致谢
+<a href="https://github.com/Horace-Maxwell/factpack/graphs/contributors"><img src="https://contrib.rocks/image?repo=Horace-Maxwell/factpack" alt="贡献者"></a>
+
+## ⭐ Star 趋势
+
+Star 这个仓库，关注多语言支持和之后的错误率报告。
+
+<a href="https://star-history.com/#Horace-Maxwell/factpack&Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Horace-Maxwell/factpack&type=Date&theme=dark">
+    <img alt="Star 趋势图" src="https://api.star-history.com/svg?repos=Horace-Maxwell/factpack&type=Date" width="600">
+  </picture>
+</a>
+
+## 🙏 致谢
 
 FactPack 建立在 [RSSHub](https://github.com/DIYgod/RSSHub)、[trafilatura](https://github.com/adbar/trafilatura)、[feedparser](https://github.com/kurtmckee/feedparser)、[httpx](https://github.com/encode/httpx) 之上，也感谢仍在提供 RSS 的媒体。
 
-## 许可证
+## 📄 许可证
 
 代码：[Apache-2.0](LICENSE)。黄金日标注：[CC BY 4.0](eval/golden/LICENSE.md)。
+
+<div align="right"><a href="#readme-top"><sub>⬆ 回到顶部</sub></a></div>
