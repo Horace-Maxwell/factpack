@@ -19,3 +19,6 @@ deploy/macos/env
 src/factpack/defaults/sources.auto.yaml
 src/factpack/defaults/sources.pending.yaml
 src/factpack/defaults/CHANGELOG-evolve.md
+
+# macOS
+.DS_Store
