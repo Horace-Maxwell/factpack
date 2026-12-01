@@ -11,7 +11,7 @@
     {
       "name": "factpack",
       "description": "Fact-check any AI-written text's numbers and quotes against its sources, and build a self-checking daily AI news brief.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "author": {
         "name": "Horace Maxwell",
         "url": "https://github.com/Horace-Maxwell"

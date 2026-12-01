@@ -71,3 +71,9 @@ GitHub 的定时任务经常晚 5 到 30 分钟，整点更堵，所以分钟别
 - **更多信源**：大约 100 个信源需要自建 [RSSHub](https://github.com/DIYgod/RSSHub)。如果你有一个 GitHub 能访问到的 RSSHub，把地址填进变量 `FACTPACK_RSSHUB_URL`。
 - **国内网络**：Actions 跑在 GitHub 的海外机器上，不需要代理。
 - **其他设置**（版块、配额、存档）：见 [configuration.md](configuration.md)。Actions 上用上面几个变量就够了；要改更多，就在自己的电脑或服务器上运行（[deployment.md](deployment.md)）。
+
+## 某天早上没收到
+
+GitHub 的定时任务可能晚开始，偶尔会丢；运行本身也可能失败。所以工作流在第一次之后还有三次补跑（UTC `53 12`、`23 15`、`23 19`）。当天已经送达的话，补跑什么都不做；没送达就生成并发送，简报开头会写明晚了多久。改了第一次的时间，记得把这三行一起改。
+
+想在"整天都没发出来"时收到提醒，可以加一个外部检查：在 [Healthchecks.io](https://healthchecks.io) 建一个检查（周期 1 天，宽限时间设成发送时间之后几个小时），把它的 ping 地址存成 Secret `FACTPACK_HEARTBEAT_URL`。没有简报发出时，它会发邮件或消息提醒你。

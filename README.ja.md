@@ -286,7 +286,7 @@ docker compose run --rm factpack daily --send     # 生成して配信
 - **アーカイブ**：毎日の号を git リポジトリに保存し、RSS フィード、エンティティとソースの索引、週次・月次レポートも作成します。Obsidian の Vault は任意です。
 - **自己メンテナンス**：`factpack evolve` は停止したフィードを無効化し、新たに見つかった発行元をレビュー待ちのキューに入れます。
 - **サーバー不要**：リポジトリを fork してキーを登録すれば、GitHub Actions が毎朝ブリーフを作って送ります（[docs/github-actions.md](docs/github-actions.md)）。
-- **デプロイ**：Docker Compose か、本番インスタンスで使っている堅牢化した macOS/launchd 構成でデプロイできます（[docs/deployment.md](docs/deployment.md)）。
+- **デプロイ**：`factpack schedule install`（launchd または systemd）、Docker Compose、GitHub Actions に対応。再起動・スリープ・ネットワーク断で逃した実行は自動で取り戻し、`factpack doctor` がマシンの設定を確認します（[docs/deployment.md](docs/deployment.md)）。
 
 設定、配信先、evolve の状態は、このリポジトリの外にある非公開のインスタンスディレクトリに置きます。
 

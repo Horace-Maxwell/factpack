@@ -286,7 +286,7 @@ Los modelos eligen y redactan; el código decide qué se puede publicar. Las cuo
 - **Archiva** cada día en un repositorio git, con un feed RSS, índices de entidades y de fuentes, e informes semanales y mensuales. La bóveda de Obsidian es opcional.
 - **Automantenimiento:** `factpack evolve` desactiva los feeds muertos y pone en cola los medios recién descubiertos para que los revises.
 - **Sin servidor:** haz un fork, añade tus claves y GitHub Actions genera y envía el boletín cada mañana ([docs/github-actions.md](docs/github-actions.md)).
-- **Despliégalo** con Docker Compose o con la configuración reforzada de macOS/launchd que usa la instancia de producción ([docs/deployment.md](docs/deployment.md)).
+- **Despliégalo** con `factpack schedule install` (launchd o systemd), Docker Compose o GitHub Actions. Una ejecución perdida por un reinicio, la suspensión o un corte de red se recupera sola, y `factpack doctor` revisa la máquina ([docs/deployment.md](docs/deployment.md)).
 
 Tus ajustes, tus destinos de entrega y el estado de evolve se guardan en un directorio de instancia privado, fuera de este repositorio:
 

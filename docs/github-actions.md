@@ -65,3 +65,13 @@ GitHub may start scheduled runs 5 to 30 minutes late, more around the top of the
 
 - **More sources**: about 100 sources need a self-hosted [RSSHub](https://github.com/DIYgod/RSSHub). If you run one that GitHub can reach, put its URL in the variable `FACTPACK_RSSHUB_URL`.
 - **Other settings** (sections, quotas, archive): see [configuration.md](configuration.md). On Actions, the variables above cover the common ones; for more, run FactPack on your own machine or server ([deployment.md](deployment.md)).
+
+## If a morning is missed
+
+GitHub may start a scheduled run late or drop it, and a run can fail. The workflow has three catch-up runs after the
+first one (`53 12`, `23 15` and `23 19` UTC). Each does nothing if the day was already delivered; otherwise it builds
+and sends, and the brief says at the top how late it is. If you move the first time, move these with it.
+
+To hear about a day with no brief at all, add an outside check: create one on [Healthchecks.io](https://healthchecks.io)
+(period 1 day, grace time a few hours past your send time) and save its ping URL as the secret
+`FACTPACK_HEARTBEAT_URL`. It emails or messages you when no brief went out.

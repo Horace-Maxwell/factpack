@@ -1,6 +1,6 @@
 ---
 name: factpack
-version: "0.1.0"
+version: "0.2.0"
 description: "Fact-check any AI-written text's numbers and quotes against its sources, or build FactPack's self-checking daily AI news brief. Use when the user asks to verify a summary, newsletter, report or answer against the articles it cites, or to run the FactPack demo or brief."
 argument-hint: 'factpack check my summary against these links | factpack demo | factpack daily brief'
 allowed-tools: Bash, Read, Write
@@ -65,6 +65,9 @@ Needs an LLM key in the environment (for example `FACTPACK_DEEPSEEK_API_KEY`; an
 - `factpack send-test` sends one short test message to every configured target (also a message for the user: ask first).
 - The brief is written in Simplified Chinese by default; set `output.language: en` in the instance settings (or
   `FACTPACK_LANGUAGE=en`) for the English preview.
+- To run it every day on the user's machine: `factpack schedule install` (launchd on macOS, systemd on Linux) calls
+  `factpack run` every 5 minutes, which builds and sends when due and catches up after reboots, sleep and network
+  outages. It changes the user's scheduled jobs, so ask first. `factpack doctor` explains what could still stop it.
 - To run it every day without a server, point the user to `docs/github-actions.md`: a fork plus repo secrets.
 
 ## Measure a change

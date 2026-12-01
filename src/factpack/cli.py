@@ -13,6 +13,7 @@ import asyncio
 import fcntl
 import json
 import logging
+import os
 import sys
 import time
 from contextlib import contextmanager
@@ -30,6 +31,7 @@ from .pipeline import edit
 from .pool import POOL_FILE, TEXTS_FILE, build_pool, save_texts
 from .process import Seen
 from .render import discord_messages, edition_filename, markdown
+from . import run as run_mod
 from .util import atomic_write
 
 log = logging.getLogger("factpack")
@@ -45,8 +47,10 @@ def today(s: config.Settings) -> str:
 
 @contextmanager
 def run_lock(s: config.Settings) -> Iterator[bool]:
-    """One `daily` at a time per data dir (cron slots, watchdog and a manual run must not race)."""
+    """One run at a time per data dir (scheduler ticks and a manual run must not race). The holder's pid and start
+    time go to daily.lock.json, so a later call can stop a run that is stuck (see run.stop_if_stuck)."""
     path = s.data_dir / "daily.lock"
+    holder = s.data_dir / "daily.lock.json"
     with path.open("w") as f:
         try:
             fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -54,8 +58,10 @@ def run_lock(s: config.Settings) -> Iterator[bool]:
             yield False
             return
         try:
+            atomic_write(holder, json.dumps({"pid": os.getpid(), "pgid": os.getpgrp(), "started": time.time()}))
             yield True
         finally:
+            holder.unlink(missing_ok=True)
             fcntl.flock(f, fcntl.LOCK_UN)
 
 
@@ -82,7 +88,8 @@ def _write_edition(s: config.Settings, day: str, out_dir: Path, digest: dict) ->
     return md_path, msgs
 
 
-def build(s: config.Settings, day: str, out_dir: Path, args: argparse.Namespace) -> tuple[dict | None, int]:
+def build(s: config.Settings, day: str, out_dir: Path, args: argparse.Namespace,
+          alert=send_alert) -> tuple[dict | None, int]:
     """Fetch → pool → editorial → digest. Returns (digest, exit code)."""
     tz = ZoneInfo(s["timezone"])
     t0 = time.time()
@@ -118,13 +125,13 @@ def build(s: config.Settings, day: str, out_dir: Path, args: argparse.Namespace)
     # 3. LLM editorial
     balance = llm.balance()
     if balance is not None and balance < LOW_BALANCE_CNY:
-        send_alert(s, f"DeepSeek 余额只剩 ¥{balance:.2f}，快用完了，请尽快充值，否则早报会发不出去。")
+        alert(s, f"DeepSeek 余额只剩 ¥{balance:.2f}，快用完了，请尽快充值，否则早报会发不出去。")
     text_cache: dict = {}
     try:
         digest = edit(s, pool, llm, out_dir, lap, timings, text_cache)
     except LLMFatal as e:
         log.error("llm account failure: %s", e)
-        send_alert(s, f"早报 {day} 暂时发不出去：{e}。修好之后重新运行即可（已生成的部分不会重复）。")
+        alert(s, f"早报 {day} 暂时发不出去：{e}。修好之后会自动重试（已生成的部分不会重复）。")
         return None, EXIT_LLM_ACCOUNT
     if digest is None:
         log.error("triage produced no stories")
@@ -139,6 +146,42 @@ def build(s: config.Settings, day: str, out_dir: Path, args: argparse.Namespace)
     lap("render")
     _ = tz
     return digest, EXIT_OK
+
+
+def build_edition(s: config.Settings, day: str, out_dir: Path, *, replay: bool = False,
+                  alert=send_alert) -> tuple[dict | None, Path | None, int]:
+    """Build the day's edition and write digest.json, the Markdown edition and the chat text."""
+    digest, rc = build(s, day, out_dir, argparse.Namespace(replay=replay), alert=alert)
+    if digest is None:
+        return None, None, rc
+    md_path, msgs = _write_edition(s, day, out_dir, digest)
+    m = digest["meta"]
+    print(json.dumps({"day": day, "messages": [len(x) for x in msgs], "stories": len(digest["cards"]),
+                      **{k: m.get(k) for k in ("sources_ok", "items_fresh", "timings_s")}, "llm": m.get("llm")},
+                     ensure_ascii=False))
+    return digest, md_path, EXIT_OK
+
+
+def deliver_edition(s: config.Settings, day: str, out_dir: Path, digest: dict, md_path: Path | None, *,
+                    label: str | None = None, tag: str = "daily", dry_run: bool = False) -> tuple[int, dict]:
+    """Send the edition to every target that hasn't had it; on a full daily send, mark the day delivered."""
+    if md_path is None:
+        md_path = out_dir / edition_filename(s, day)
+        if not md_path.exists():
+            md_path, _ = _write_edition(s, day, out_dir, digest)
+    res = send_all(s, day, digest, md_path, tag=tag, dry_run=dry_run, label=label)
+    atomic_write(out_dir / f"delivery-{tag}-result.json", json.dumps(res, ensure_ascii=False, indent=1))
+    if not res["targets"]:
+        log.error("no delivery target is configured (see docs/configuration.md#delivery)")
+        return EXIT_DELIVERY, res
+    if not res["ok"]:
+        log.error("delivery failed: %s", res)
+        return EXIT_DELIVERY, res
+    if not dry_run and tag == "daily":
+        tz = ZoneInfo(s["timezone"])
+        Seen(s.data_dir / "seen.sqlite").delivered([x["url"] for c in digest["cards"] for x in c["sources"]], day)
+        atomic_write(out_dir / "delivered.ok", json.dumps({"day": day, "at": datetime.now(tz).isoformat(timespec="seconds")}))
+    return EXIT_OK, res
 
 
 def daily(args: argparse.Namespace) -> int:
@@ -165,29 +208,18 @@ def daily(args: argparse.Namespace) -> int:
             if not md_path.exists():
                 md_path, _ = _write_edition(s, day, out_dir, digest)
         else:
-            digest, rc = build(s, day, out_dir, args)
+            digest, md_path, rc = build_edition(s, day, out_dir, replay=args.replay)
             if digest is None:
                 return rc
-            md_path, msgs = _write_edition(s, day, out_dir, digest)
-            m = digest["meta"]
-            print(json.dumps({"day": day, "messages": [len(x) for x in msgs], "stories": len(digest["cards"]),
-                              **{k: m.get(k) for k in ("sources_ok", "items_fresh", "timings_s")}, "llm": m.get("llm")},
-                             ensure_ascii=False))
         if args.send or args.dry_run:
             if args.send and args.hold:
                 hold_until_send_time(s)
-            res = send_all(s, day, digest, md_path, tag=args.tag, dry_run=args.dry_run, label=args.label)
-            atomic_write(out_dir / f"delivery-{args.tag}-result.json", json.dumps(res, ensure_ascii=False, indent=1))
-            if not res["targets"]:
-                log.error("no delivery target is configured (see docs/configuration.md#delivery)")
-                return EXIT_DELIVERY
-            if not res["ok"]:
-                log.error("delivery failed: %s", res)
-                return EXIT_DELIVERY
-            if args.send and args.tag == "daily":
-                Seen(s.data_dir / "seen.sqlite").delivered([x["url"] for c in digest["cards"] for x in c["sources"]], day)
-                atomic_write(out_dir / "delivered.ok", json.dumps({"day": day, "at": datetime.now(tz).isoformat(timespec="seconds")}))
+            rc, _ = deliver_edition(s, day, out_dir, digest, md_path, label=args.label, tag=args.tag,
+                                    dry_run=args.dry_run)
+            if rc != EXIT_OK:
+                return rc
         prune_cache(s)
+    _ = tz
     return EXIT_OK
 
 
@@ -251,7 +283,42 @@ def status(args: argparse.Namespace) -> int:
                       "llm_provider": s["llm"].get("provider"), "llm_key": _has_key(s),
                       "sources_enabled": sum(x.enabled for x in s.sources),
                       "rsshub": bool((s.raw.get("rsshub") or {}).get("base_url")),
-                      "targets": sorted(_targets(s)), "version": __version__}, ensure_ascii=False))
+                      "targets": sorted(_targets(s)), "version": __version__,
+                      **run_mod.status_fields(s, day)}, ensure_ascii=False))
+    return EXIT_OK
+
+
+def run_cmd(args: argparse.Namespace) -> int:
+    """One step of the self-recovering daily run (see run.py). Meant to be called every few minutes."""
+    s = config.load()
+    now = datetime.fromisoformat(args.at).astimezone(ZoneInfo(s["timezone"])) if args.at else None
+    rc, report = run_mod.reconcile(s, day=args.date, now=now, ignore_schedule=args.now)
+    print(json.dumps(report, ensure_ascii=False))
+    if report.get("action") == "sent":
+        prune_cache(s)
+    return rc
+
+
+def doctor_cmd(args: argparse.Namespace) -> int:
+    """Check this machine and configuration for what would stop the daily run; print fixes."""
+    from . import ops
+    checks = ops.doctor(config.load())
+    print(json.dumps(checks, ensure_ascii=False, indent=1) if args.json else ops.render_doctor(checks))
+    return EXIT_OK if all(c["level"] != "fail" for c in checks) else 1
+
+
+def schedule_cmd(args: argparse.Namespace) -> int:
+    """Install, show or remove the scheduler that calls `factpack run` (launchd on macOS, systemd on Linux)."""
+    from . import ops
+    s = config.load()
+    if args.action == "show":
+        for path, text in ops.schedule_files(s).items():
+            print(f"# {path}\n{text}")
+        return EXIT_OK
+    if args.action == "install":
+        print(ops.install_schedule(s))
+        return EXIT_OK
+    print(ops.uninstall_schedule())
     return EXIT_OK
 
 
@@ -452,6 +519,20 @@ def _parser() -> argparse.ArgumentParser:
     d.add_argument("--tag", default="daily", help="delivery ledger tag (use 'sample' for previews)")
     d.add_argument("--hold", action="store_true", help="wait until delivery.send_at before sending")
     d.set_defaults(func=daily)
+
+    rn = sub.add_parser("run", help="take the next step for today's brief (build, wait, or send); call it every few "
+                        "minutes from a scheduler, and it recovers after reboots, sleep and network outages")
+    rn.add_argument("--date", help="YYYY-MM-DD (default: today in settings.timezone)")
+    rn.add_argument("--now", action="store_true", help="treat the schedule as reached: build and send now if not "
+                    "delivered (for CI runners and manual catch-up)")
+    rn.add_argument("--at", help=argparse.SUPPRESS)  # simulate the clock (ISO-8601), for tests and dry reasoning
+    rn.set_defaults(func=run_cmd)
+    dr = sub.add_parser("doctor", help="check this machine and config for what would stop the daily run")
+    dr.add_argument("--json", action="store_true")
+    dr.set_defaults(func=doctor_cmd)
+    sc = sub.add_parser("schedule", help="install/show/remove the scheduler that calls `factpack run` every 5 minutes")
+    sc.add_argument("action", choices=["install", "show", "uninstall"])
+    sc.set_defaults(func=schedule_cmd)
 
     st = sub.add_parser("status", help="print what exists for a day (JSON)")
     st.add_argument("--date")

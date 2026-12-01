@@ -21,6 +21,7 @@ from __future__ import annotations
 import copy
 import json
 import os
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -203,9 +204,39 @@ def _env_overrides(raw: dict[str, Any]) -> None:
     rsshub = os.environ.get("FACTPACK_RSSHUB_URL", "").strip()
     if rsshub:
         raw.setdefault("rsshub", {})["base_url"] = rsshub
+    for key, (block, name) in {"FACTPACK_SEND_AT": ("delivery", "send_at"),
+                               "FACTPACK_PREPARE_AT": ("schedule", "prepare_at")}.items():
+        v = os.environ.get(key, "").strip()
+        if v:
+            if not re.fullmatch(r"\d{1,2}:\d{2}", v):
+                raise ConfigError(f"{key}={v!r}: use HH:MM, e.g. 07:30")
+            raw.setdefault(block, {})[name] = v
+
+
+def load_env_file() -> Path | None:
+    """Read KEY=VALUE lines from `<instance>/.env` (or `$FACTPACK_HOME/.env`) into the environment, without
+    overriding variables that are already set. Lets a scheduler (launchd, systemd) find the API keys without
+    putting secrets in the job definition. Keep the file private: chmod 600."""
+    base = instance_dir() or (expand(os.environ["FACTPACK_HOME"]) if os.environ.get("FACTPACK_HOME") else None)
+    path = base / ".env" if base else None
+    if not path or not path.is_file():
+        return None
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, val = line.split("=", 1)
+        key = key.strip().removeprefix("export ").strip()
+        val = val.strip()
+        if len(val) >= 2 and val[0] == val[-1] and val[0] in "'\"":
+            val = val[1:-1]
+        if key and key not in os.environ:
+            os.environ[key] = val
+    return path
 
 
 def load(config_dir: Path | None = None) -> Settings:
+    load_env_file()
     cdir = config_dir or Path(os.environ.get("FACTPACK_CONFIG_DIR", DEFAULTS_DIR))
     raw = yaml.safe_load((cdir / "settings.yaml").read_text())
     inst = instance_dir()

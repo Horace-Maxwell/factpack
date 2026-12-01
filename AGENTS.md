@@ -18,7 +18,9 @@ All three must pass before you call a change done.
 
 - `src/factpack/`: the package. `pipeline.py` drives one edition; `editorial.py` holds triage, editor, card writing
   and the grounding guards; `render.py` the chat and Markdown editions; `i18n.py` the output-language labels;
-  `check.py` the standalone `factpack check`; `demo/` the offline demo and its fictional fixture.
+  `check.py` the standalone `factpack check`; `demo/` the offline demo and its fictional fixture; `run.py` the
+  self-recovering daily run (`factpack run`, called every few minutes); `ops.py` `factpack doctor` and
+  `factpack schedule`.
 - `src/factpack/defaults/`: shipped settings, the source catalog and prompts. A user's own settings live in their
   instance directory (`$FACTPACK_INSTANCE`), never here.
 - `eval/`: golden days, the baseline report and the eval harness docs. `eval/runs/` is git-ignored.

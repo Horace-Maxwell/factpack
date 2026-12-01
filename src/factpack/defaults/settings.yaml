@@ -121,6 +121,17 @@ delivery:
     max_chars: 1900
     attach_full_markdown: true
 
+schedule:                    # `factpack run`, called every few minutes, recovers after reboots, sleep and outages
+  prepare_at: "08:30"        # start building (settings.timezone); the brief is held until delivery.send_at
+  give_up_at: "23:00"        # stop retrying for the day; tomorrow starts fresh
+  late_note_after_min: 30    # an edition sent this much after send_at says how late it is, and why
+  alert_after_min: 20        # tell the chat once if the brief is still not out this long after send_at
+  max_run_min: 180           # a run holding the lock longer than this is treated as stuck and stopped
+  after_delivery: []         # run once after delivery, in order: evolve, archive, reports
+
+monitoring:
+  heartbeat_url: ""          # optional dead man's switch, Healthchecks.io-compatible (or FACTPACK_HEARTBEAT_URL)
+
 quality_gate:
   min_total_items: 12
   max_source_failure_ratio: 0.6

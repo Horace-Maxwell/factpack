@@ -286,7 +286,7 @@ Modelle wählen aus und schreiben; Code entscheidet, was veröffentlicht werden 
 - **Archivieren:** jeden Tag in ein Git-Repo, mit RSS-Feed, Entitäts- und Quellenindex sowie Wochen- und Monatsberichten. Ein Obsidian-Vault ist optional.
 - **Selbstpflege:** `factpack evolve` deaktiviert tote Feeds und legt neu entdeckte Verlage zur Durchsicht für dich bereit.
 - **Ohne Server:** Repo forken, Schlüssel eintragen, und GitHub Actions erstellt und verschickt das Briefing jeden Morgen ([docs/github-actions.md](docs/github-actions.md)).
-- **Deployen** mit Docker Compose oder mit dem gehärteten macOS/launchd-Setup, auf dem die Produktivinstanz läuft ([docs/deployment.md](docs/deployment.md)).
+- **Deployen** mit `factpack schedule install` (launchd oder systemd), Docker Compose oder GitHub Actions. Ein Lauf, der durch Neustart, Ruhezustand oder Netzausfall verpasst wurde, wird automatisch nachgeholt, und `factpack doctor` prüft die Maschine ([docs/deployment.md](docs/deployment.md)).
 
 Deine Einstellungen, Zustellziele und der evolve-Status liegen in einem privaten Instanzverzeichnis außerhalb dieses Repos:
 

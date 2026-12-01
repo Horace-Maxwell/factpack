@@ -11,6 +11,12 @@ on:
     # For a Beijing morning use "23 22 * * *" (06:23) and set the variable FACTPACK_TIMEZONE to Asia/Shanghai.
     # Avoid minute 0: GitHub delays jobs queued on the hour.
     - cron: "23 11 * * *"
+    # Catch-ups. GitHub may start a scheduled run late or drop it, and a run can fail (a news site, the model, a
+    # channel). Each catch-up does nothing if the day was already delivered; otherwise it builds and sends, and the
+    # brief says how late it is. Move these with the first line if you change it.
+    - cron: "53 12 * * *"
+    - cron: "23 15 * * *"
+    - cron: "23 19 * * *"
   workflow_dispatch:
     inputs:
       mode:
@@ -50,6 +56,8 @@ jobs:
       FACTPACK_WECOM_WEBHOOK_URL: ${{ secrets.FACTPACK_WECOM_WEBHOOK_URL }}
       FACTPACK_DINGTALK_WEBHOOK_URL: ${{ secrets.FACTPACK_DINGTALK_WEBHOOK_URL }}
       FACTPACK_DINGTALK_SECRET: ${{ secrets.FACTPACK_DINGTALK_SECRET }}
+      # Optional outside check (Healthchecks.io-compatible URL): tells you if no brief went out at all
+      FACTPACK_HEARTBEAT_URL: ${{ secrets.FACTPACK_HEARTBEAT_URL }}
     steps:
       - name: Is this copy set up?
         id: setup
@@ -87,11 +95,13 @@ jobs:
         if: steps.setup.outputs.ready == 'true' && inputs.mode == 'test'
         run: uv run --frozen factpack send-test
 
-      - name: Build today's brief and deliver it
-        if: steps.setup.outputs.ready == 'true' && inputs.mode != 'test'
-        env:
-          SEND: ${{ (github.event_name == 'schedule' || inputs.mode == 'send') && '--send' || '' }}
-        run: uv run --frozen factpack daily $SEND
+      - name: Build today's brief and deliver it (does nothing if it was already delivered)
+        if: steps.setup.outputs.ready == 'true' && (github.event_name == 'schedule' || inputs.mode == 'send')
+        run: uv run --frozen factpack run --now
+
+      - name: Build today's brief without sending
+        if: steps.setup.outputs.ready == 'true' && inputs.mode == 'build'
+        run: uv run --frozen factpack daily
 
       - name: Copy today's brief for download
         if: always() && steps.setup.outputs.ready == 'true' && inputs.mode != 'test'

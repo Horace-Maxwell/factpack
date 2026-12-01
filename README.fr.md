@@ -286,7 +286,7 @@ Les modèles sélectionnent et rédigent ; le code décide de ce qui peut être 
 - **Archiver** chaque journée dans un dépôt git, avec un flux RSS, des index par entité et par source, et des rapports hebdomadaires et mensuels. Un coffre Obsidian est disponible en option.
 - **Auto-maintenance :** `factpack evolve` désactive les flux morts et place en file d'attente les nouveaux éditeurs découverts, en attendant votre validation.
 - **Sans serveur :** forkez le dépôt, ajoutez vos clés, et GitHub Actions prépare et envoie le bulletin chaque matin ([docs/github-actions.md](docs/github-actions.md)).
-- **Déployer** avec Docker Compose, ou avec la configuration macOS/launchd renforcée qu'utilise l'instance de production ([docs/deployment.md](docs/deployment.md)).
+- **Déployer** avec `factpack schedule install` (launchd ou systemd), Docker Compose ou GitHub Actions. Une exécution manquée à cause d’un redémarrage, d’une mise en veille ou d’une coupure réseau est rattrapée automatiquement, et `factpack doctor` vérifie la machine ([docs/deployment.md](docs/deployment.md)).
 
 Vos paramètres, vos cibles de diffusion et l'état d'evolve résident dans un répertoire d'instance privé, en dehors de ce dépôt :
 

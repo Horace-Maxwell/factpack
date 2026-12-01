@@ -1,7 +1,23 @@
 # Changelog
 
-## 0.2.0 — unreleased
+## 0.2.0 — 2026-12-01
 
+- **The daily run recovers by itself.** New `factpack run`, meant to be called every 5 minutes: each call checks whether
+  today's brief is delivered and takes the next step (build, hold until `delivery.send_at`, send). A reboot, a long
+  sleep or a network outage needs no special case: the first call once the machine and the network are back finishes
+  the day. Before, a run missed after the last fixed time slot (for example a network that came back at noon) was not
+  retried.
+  - Backoff by kind of failure (network, sources, model account, configuration, delivery); one alert when the brief
+    is overdue and one when the day is given up (`schedule.give_up_at`), never one per retry.
+  - A brief sent more than 30 minutes late says so at the top, with the reason.
+  - A run stuck past `schedule.max_run_min` is stopped by the next call.
+  - Optional outside check (`monitoring.heartbeat_url`, Healthchecks.io-compatible) for a machine that is off.
+  - `factpack schedule install|show|uninstall`: a launchd agent on macOS, a systemd user timer (`Persistent=true`) on
+    Linux. `factpack doctor`: checks the scheduler, sleep, restart after power loss, automatic login vs FileVault,
+    disk, network, key and channels, and prints fixes. `factpack status` now includes the next step and when.
+  - FactPack reads `<instance>/.env` (or `$FACTPACK_HOME/.env`), so scheduled jobs need no secrets in their definition.
+  - The reference macOS deployment (`deploy/macos/`) is one 5-minute job; the separate watchdog is gone.
+  - The GitHub Actions workflow runs `factpack run --now` and adds three catch-up runs.
 - Run without a server: `.github/workflows/daily-brief.yml` builds and sends the brief every morning in a fork or a
   private copy. State (what was sent, the last 14 days, feed health) lives in the Actions cache, so a re-run never sends
   twice; the schedule keeps itself switched on. Setup guide: `docs/github-actions.md` (and `.zh-CN.md`).

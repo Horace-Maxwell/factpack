@@ -286,7 +286,7 @@ docker compose run --rm factpack daily --send     # 生成并投递
 - **存档**到一个 git 仓库，附 RSS、实体和信源索引、周报和月报；Obsidian 库可选。
 - **自我维护**：`factpack evolve` 停用失效的源，把新发现的媒体排进待审队列。
 - **不用服务器**：fork 仓库、填好 key，GitHub Actions 每天早上替你生成并发送简报（[docs/github-actions.zh-CN.md](docs/github-actions.zh-CN.md)）。
-- **部署**用 Docker Compose，或者用生产实例在跑的 macOS/launchd 加固方案（[docs/deployment.md](docs/deployment.md)）。
+- **部署**：`factpack schedule install`（launchd 或 systemd）、Docker Compose 或 GitHub Actions。重启、休眠或断网错过的运行会自动补上，`factpack doctor` 会检查机器设置（[docs/deployment.md](docs/deployment.md)）。
 
 你的设置、投递目标和 evolve 状态放在私有的实例目录里，不在这个仓库：
 

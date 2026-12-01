@@ -140,6 +140,25 @@ has not been measured on production days. Sources can be in any language; number
 | `quality_gate.*` | — | Minimum written stories and maximum source-failure ratio; gated days are not delivered. |
 | `archive.*` | off until `archive.repo` is set | Commits daily Markdown/JSON, an RSS feed, indexes and weekly/monthly reports into a git repo; an Obsidian vault is optional. `commit_trailer`, `add_paths` and `run_verify` (run the repo's own verifier, off by default) are configurable. |
 
+## Schedule and monitoring
+
+`factpack run`, called every few minutes by a scheduler, decides what to do from these (all times in `timezone`).
+See [deployment](deployment.md#how-the-daily-run-keeps-going).
+
+| Key | Default | Notes |
+|---|---|---|
+| `schedule.prepare_at` | `08:30` | Start building the day's edition (at the latest 30 minutes before `send_at`). |
+| `delivery.send_at` | `09:00` | Send time; an edition built earlier is held until then. Empty: send as soon as it is built. |
+| `schedule.give_up_at` | `23:00` | Stop retrying for the day and say so once; tomorrow starts fresh. |
+| `schedule.late_note_after_min` | 30 | An edition sent this much after `send_at` starts with how late it is, and why. |
+| `schedule.alert_after_min` | 20 | Tell the chat once if the brief is still not out this long after `send_at`. |
+| `schedule.max_run_min` | 180 | A run holding the lock longer than this is treated as stuck and stopped by the next call. |
+| `schedule.after_delivery` | `[]` | Tasks to run once after delivery, in order: `evolve`, `archive`, `reports`. |
+| `monitoring.heartbeat_url` | empty | A Healthchecks.io-compatible URL: pinged at `/start`, on delivery, and at `/fail` when the day is given up. The outside service tells you when no brief went out, even if the machine is off. |
+
+`factpack doctor` checks the machine (scheduler, sleep, restart after power loss, automatic login, disk, network)
+and this configuration, and prints the fix for anything that would stop the daily run.
+
 ## Environment variables
 
 | Variable | Meaning |
@@ -152,3 +171,9 @@ has not been measured on production days. Sources can be in any language; number
 | `FACTPACK_LANGUAGE` | Override `output.language` (`zh` or `en`) |
 | `FACTPACK_TIMEZONE` | Override `timezone`, e.g. `Asia/Shanghai` |
 | `FACTPACK_RSSHUB_URL` | Override `rsshub.base_url` |
+| `FACTPACK_SEND_AT`, `FACTPACK_PREPARE_AT` | Override `delivery.send_at` and `schedule.prepare_at` (`HH:MM`) |
+| `FACTPACK_HEARTBEAT_URL` | Override `monitoring.heartbeat_url` |
+
+Any of these, and the API keys, can also go in `<instance>/.env` (or `$FACTPACK_HOME/.env`) as `KEY=value` lines.
+FactPack reads that file at start-up without overriding variables that are already set, so a scheduled job needs no
+secrets in its definition. Keep it private: `chmod 600`.
