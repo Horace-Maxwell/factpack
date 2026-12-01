@@ -25,6 +25,8 @@ All three must pass before you call a change done.
 - `skills/factpack/SKILL.md`: the agent skill (source of truth for agent-facing usage); `.claude-plugin/` and
   `.codex-plugin/` package it.
 - `docs/assets/src/`: sources of the README images; `sh docs/assets/src/render.sh` re-renders them.
+- `site/`: the live demo site. `uv run --with markdown python site/build.py _site` runs the real demo (en + zh) and
+  renders static HTML; `.github/workflows/pages.yml` deploys it to GitHub Pages on every push to main.
 
 ## Rules
 

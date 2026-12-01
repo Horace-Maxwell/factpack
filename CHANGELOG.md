@@ -11,6 +11,7 @@ First public release. The engine has produced a daily brief in production since 
 - `factpack check`: the guards as a standalone tool for any AI-written text, with `--json` output and exit codes
   (0 pass, 3 flagged, 1 bad input); also `factpack.check.check_text` from Python.
 - Agent skill (`skills/factpack/SKILL.md`) with Claude Code and Codex plugin manifests.
+- Live demo site (GitHub Pages), rebuilt from `factpack demo` on every push, in English and Chinese.
 - English output (preview): `output.language: en` switches labels, section names, length caps and the model
   instruction; English sentences are checked one at a time. `factpack demo` defaults to English (`--lang zh` for Chinese).
 - Evaluation harness: deterministic metrics, recall against blind golden days, claim audit, blinded A/B.
