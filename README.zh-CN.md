@@ -23,7 +23,7 @@
 [![WhatsApp](https://img.shields.io/badge/WhatsApp-25d366?style=flat-square&logo=whatsapp&logoColor=white)](docs/configuration.md#delivery)
 [![RSS](https://img.shields.io/badge/RSS%20feed-f99b39?style=flat-square&logo=rss&logoColor=white)](#-每天自动运行)
 
-**[🚀 快速开始](#-快速开始)** · **[🔍 跑一下演示](#-亲眼看核验怎么拦错)** · [🧪 核验任意文本](#-核验任意文本) · [🤖 Agent Skill](#-在-ai-agent-里使用) · [📊 准确度](#-准确度如何) · [🧭 工作原理](#-工作原理)
+**[🚀 快速开始](#-快速开始)** · **[🌐 在线演示](https://horace-maxwell.github.io/factpack/zh/)** · **[🔍 跑一下演示](#-亲眼看核验怎么拦错)** · [🧪 核验任意文本](#-核验任意文本) · [🤖 Agent Skill](#-在-ai-agent-里使用) · [📊 准确度](#-准确度如何) · [🧭 工作原理](#-工作原理)
 
 </div>
 

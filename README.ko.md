@@ -23,7 +23,7 @@
 [![WhatsApp](https://img.shields.io/badge/WhatsApp-25d366?style=flat-square&logo=whatsapp&logoColor=white)](docs/configuration.md#delivery)
 [![RSS](https://img.shields.io/badge/RSS%20feed-f99b39?style=flat-square&logo=rss&logoColor=white)](#-매일-실행하기)
 
-**[🚀 빠른 시작](#-빠른-시작)** · **[🔍 데모 해 보기](#-가드-동작-직접-보기)** · [🧪 텍스트 검사](#-어떤-텍스트든-검사하기) · [🤖 에이전트 스킬](#-ai-에이전트에서-쓰기) · [📊 정확도](#-얼마나-정확한가) · [🧭 작동 방식](#-작동-방식)
+**[🚀 빠른 시작](#-빠른-시작)** · **[🌐 라이브 데모](https://horace-maxwell.github.io/factpack/)** · **[🔍 데모 해 보기](#-가드-동작-직접-보기)** · [🧪 텍스트 검사](#-어떤-텍스트든-검사하기) · [🤖 에이전트 스킬](#-ai-에이전트에서-쓰기) · [📊 정확도](#-얼마나-정확한가) · [🧭 작동 방식](#-작동-방식)
 
 </div>
 

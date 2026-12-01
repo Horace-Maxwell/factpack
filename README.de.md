@@ -23,7 +23,7 @@
 [![WhatsApp](https://img.shields.io/badge/WhatsApp-25d366?style=flat-square&logo=whatsapp&logoColor=white)](docs/configuration.md#delivery)
 [![RSS](https://img.shields.io/badge/RSS%20feed-f99b39?style=flat-square&logo=rss&logoColor=white)](#-täglich-ausführen)
 
-**[🚀 Schnellstart](#-schnellstart)** · **[🔍 Demo ausprobieren](#-die-kontrollen-in-aktion)** · [🧪 Texte prüfen](#-beliebige-texte-prüfen) · [🤖 Agent-Skill](#-in-deinem-ki-agenten-nutzen) · [📊 Genauigkeit](#-wie-genau-ist-es) · [🧭 So funktioniert es](#-so-funktioniert-es)
+**[🚀 Schnellstart](#-schnellstart)** · **[🌐 Live-Demo](https://horace-maxwell.github.io/factpack/)** · **[🔍 Demo ausprobieren](#-die-kontrollen-in-aktion)** · [🧪 Texte prüfen](#-beliebige-texte-prüfen) · [🤖 Agent-Skill](#-in-deinem-ki-agenten-nutzen) · [📊 Genauigkeit](#-wie-genau-ist-es) · [🧭 So funktioniert es](#-so-funktioniert-es)
 
 </div>
 
