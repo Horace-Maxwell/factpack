@@ -18,7 +18,9 @@
 
 </div>
 
-FactPack reads 400–480 sources every morning and writes one short brief. Every story links to the articles it was written from. Every number is checked against those articles, and a sentence whose numbers aren't there is cut before anyone reads it. The pipeline also grades itself in public: recall, error rate, repeats, misses included.
+**Models draft the brief. Deterministic code decides what ships.**
+
+FactPack is a self-hosted Python pipeline that reads ~408 sources by default (627 cataloged) and writes one short daily brief for under US$1 a day. Models choose and write; code enforces quotas and dedup, checks every number and quote against the cited articles, and strips links and markup from model output. Every day's input is frozen, so any change can be replayed on the same news and scored, and the error rate is published.
 
 <p align="center">
   <img src="docs/assets/demo.svg" width="760" alt="A terminal running factpack demo: 12 fictional articles become 9 stories; an invented number, a wrong headline, a misquote and a prompt injection are caught; a cross-language number match is kept; 6 of 6 guards held.">
