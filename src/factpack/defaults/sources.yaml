@@ -556,6 +556,7 @@
   tier: official
   lang: en
   priority: 10
+  fetcher: curl
 - id: cisa-news
   name: CISA News
   url: https://www.cisa.gov/news.xml
@@ -564,6 +565,7 @@
   tier: official
   lang: en
   priority: 9
+  fetcher: curl
 - id: wsj-world
   name: WSJ World
   url: https://feeds.content.dowjones.io/public/rss/RSSWorldNews

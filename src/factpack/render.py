@@ -8,7 +8,7 @@ from .config import Settings
 from .editorial import Plan, _numbers, _numbers_ok
 from .i18n import lang_of, month_day, name, t, weekday
 from .process import Cluster
-from .text import canonical_url, clean_llm_text
+from .text import canonical_url, clean_llm_text, strip_tracking
 
 
 
@@ -75,10 +75,12 @@ def build_digest(settings: Settings, day: str, plan: Plan, by_id: dict[str, Clus
 # ------------------------------------------------------------------ Discord
 
 def safe_url(url: str) -> str:
-    """The original http(s) URL, escaped so it can't break out of Markdown link syntax; "" for anything else."""
+    """The original http(s) URL without tracking parameters, escaped so it can't break out of Markdown link syntax;
+    "" for anything else."""
     url = str(url or "").strip()
     if not url.lower().startswith(("http://", "https://")):
         return ""
+    url = strip_tracking(url)
     return url.replace("<", "%3C").replace(">", "%3E").replace("(", "%28").replace(")", "%29").replace(" ", "%20")
 
 

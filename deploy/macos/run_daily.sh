@@ -7,9 +7,10 @@
 # What this script adds around `factpack run`:
 # - self-heal a local RSSHub and the OpenClaw gateway, only right before real work;
 # - shadow mode (FACTPACK_SEND=0): build the day's edition, never send;
-# - after delivery, once a day: evolve, commit evolve's state in your instance repo, archive, reports.
+# - after delivery, once a day: evolve, commit evolve's state in your instance repo, archive, reports;
+# - optional (FACTPACK_UPDATE=release): then move this checkout to the newest release tag, for the next day.
 #
-# Configuration (deploy/macos/env, see env.example): FACTPACK_INSTANCE, FACTPACK_SEND,
+# Configuration (deploy/macos/env, see env.example): FACTPACK_INSTANCE, FACTPACK_SEND, FACTPACK_UPDATE,
 # RSSHUB_LAUNCHD_LABEL, OPENCLAW_GATEWAY_LABEL, OPENCLAW_CHANNELS. Keys go in <instance>/.env (chmod 600).
 set -u
 HERE="${0:A:h}"
@@ -32,9 +33,10 @@ OUT="$DATA/out/$DAY"
 LOG="$DATA/logs/$DAY.log"; mkdir -p "${LOG:h}"
 log() { echo "$(date '+%F %T') [run_daily] $*" >>"$LOG"; }
 
-publish_git() {  # commit + push evolve's state in the private instance repo; never blocks the run
+publish_git() {  # commit + push evolve's state in the git repo holding the instance (may be a subdir); never blocks
   local INST="${FACTPACK_INSTANCE:-}"
-  [[ -n "$INST" && -d "$INST/.git" ]] || { log "no git instance; evolve state left uncommitted"; return 0; }
+  [[ -n "$INST" ]] && git -C "$INST" rev-parse --is-inside-work-tree >/dev/null 2>&1 \
+    || { log "instance is not in a git repo; evolve state left uncommitted"; return 0; }
   if [[ -n "$(git -C "$INST" status --porcelain state/)" ]]; then
     git -C "$INST" add state/ && git -C "$INST" commit -qm "chore(evolve): $DAY auto source/people updates" -- state/ >>"$LOG" 2>&1
   fi
@@ -42,18 +44,44 @@ publish_git() {  # commit + push evolve's state in the private instance repo; ne
   "$T" 120 git -C "$INST" push -q >>"$LOG" 2>&1 || log "git push failed/timed out (will retry tomorrow)"
 }
 
-after_delivery() {  # once per day; later calls see post.ok and skip
+once() {  # once <name> <timeout> <factpack args...>: a step that succeeded today is not run again
+  local name=$1 tmo=$2; shift 2
+  [[ -f "$OUT/after-$name.ok" ]] && return 0
+  if "$T" "$tmo" "${FP[@]}" "$@" >>"$LOG" 2>&1; then date '+%F %T' >"$OUT/after-$name.ok"; else log "$name failed"; return 1; fi
+}
+
+after_delivery() {  # once per day; a failed step is retried on the next two calls, then left for the log
   [[ "$SEND" == "1" && ! -f "$OUT/post.ok" ]] || return 0
-  log "after delivery: evolve, git, archive, reports"
-  "$T" 900 "${FP[@]}" evolve >>"$LOG" 2>&1 || log "evolve failed"
-  publish_git
-  "$T" 900 "${FP[@]}" archive >>"$LOG" 2>&1 || log "archive failed"
-  "$T" 600 "${FP[@]}" reports >>"$LOG" 2>&1 || log "reports delivery failed"   # weekly (Mon) / monthly (1st), once each
-  date '+%F %T' >"$OUT/post.ok"
+  local n=$(( $(cat "$OUT/post.tries" 2>/dev/null || echo 0) + 1 )); echo $n >"$OUT/post.tries"
+  log "after delivery (try $n): evolve, git, archive, reports"
+  local ok=1
+  once evolve 900 evolve && publish_git || ok=0
+  once archive 900 archive || ok=0
+  once reports 600 reports || ok=0   # weekly (Mon) / monthly (1st); the engine sends each once
+  (( ok || n >= 3 )) && date '+%F %T' >"$OUT/post.ok"
+}
+
+self_update() {  # FACTPACK_UPDATE=release: once a day, after delivery, move this checkout to the newest release tag
+  [[ "${FACTPACK_UPDATE:-}" == release && -d "$ROOT/.git" && -f "$OUT/post.ok" && ! -f "$OUT/update.checked" ]] || return 0
+  date '+%F %T' >"$OUT/update.checked"
+  local G=(git -C "$ROOT")
+  [[ -z "$("${G[@]}" status --porcelain --untracked-files=no)" ]] || { log "update skipped: local changes in $ROOT"; return 0; }
+  "$T" 120 "${G[@]}" fetch --quiet --tags --force origin >>"$LOG" 2>&1 || { log "update: fetch failed"; return 0; }
+  local cur tag
+  cur=$("${G[@]}" rev-parse HEAD)
+  tag=$("${G[@]}" tag -l 'v[0-9]*' --sort=-v:refname | grep -vE -- '-|rc|a[0-9]|b[0-9]|dev' | head -1)
+  [[ -n "$tag" && "$("${G[@]}" rev-parse "$tag^{commit}")" != "$cur" ]] || return 0
+  "${G[@]}" merge-base --is-ancestor "$cur" "$tag" || { log "update: $tag is not ahead of this checkout; staying"; return 0; }
+  log "update: $("${G[@]}" describe --tags --always) → $tag"
+  if ! { "${G[@]}" checkout --quiet "$tag" && "$T" 600 uv sync --frozen --quiet >>"$LOG" 2>&1 \
+         && "$T" 60 "${FP[@]}" status >/dev/null 2>&1; }; then
+    log "update to $tag failed; back to $cur"
+    "${G[@]}" checkout --quiet "$cur"; "$T" 600 uv sync --frozen --quiet >>"$LOG" 2>&1
+  fi
 }
 
 case "$NEXT" in
-  done) after_delivery; exit 0 ;;
+  done) after_delivery; self_update; exit 0 ;;
   wait|hold|backoff|gave_up) exit 0 ;;   # nothing to do on this call
 esac
 [[ "$SEND" != "1" && "$NEXT" != build ]] && exit 0   # shadow mode only ever builds
@@ -96,5 +124,5 @@ else
   [[ "$NEXT" == build ]] && { "$T" 3600 "${FP[@]}" daily >>"$LOG" 2>&1; rc=$?; }   # shadow mode: build only
 fi
 log "rc=$rc"
-[[ $rc -eq 0 && -f "$OUT/delivered.ok" ]] && after_delivery
+[[ $rc -eq 0 && -f "$OUT/delivered.ok" ]] && { after_delivery; self_update; }
 exit $rc

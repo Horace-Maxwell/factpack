@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.1 — 2026-12-01
+
+- **Per-source fetch options.** A source can set its own `user_agent`, and `fetcher: curl` to be fetched with the curl
+  binary. The two CISA feeds use it again: they reject Python's TLS handshake, so 0.2.0 got HTTP 403 for them.
+- **A local RSSHub is no longer held to `fetch.per_host` (2).** That limit is for other people's servers; RSSHub
+  routes are capped by the local concurrency (6) instead.
+- **Links in chat messages drop tracking parameters** (`utm_*`, `fbclid`, ...); scheme, host and path stay as
+  published.
+- **Google News decoding uses `fetch.user_agent`** like the rest of the fetches.
+- **`deploy/macos`:** after delivery, a failed step (evolve, archive, reports) is retried on the next two calls, without
+  repeating the steps that worked. Evolve's state is committed when the instance is a subdirectory of a git repo, not
+  only its root. New opt-in `FACTPACK_UPDATE=release` moves the checkout to the newest release tag once a day, after
+  delivery, and goes back if the new version fails to start.
+
 ## 0.2.0 — 2026-12-01
 
 - **The daily run recovers by itself.** New `factpack run`, meant to be called every 5 minutes: each call checks whether

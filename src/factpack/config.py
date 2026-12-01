@@ -105,6 +105,8 @@ class Source:
     attempts: int | None = None
     format: str | None = None
     undated_items: str | None = None
+    user_agent: str | None = None   # this source only (some sites refuse the default User-Agent)
+    fetcher: str | None = None      # "curl": fetch with the curl binary (hosts that refuse Python's TLS fingerprint)
     also: list[str] = field(default_factory=list)
     notes: str | None = None
     params: dict[str, Any] = field(default_factory=dict)

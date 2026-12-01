@@ -362,7 +362,8 @@ def enrich(settings: Settings, clusters: list[Cluster], cache: dict[str, Any] | 
     gn = [i for c in clusters for i in c.items if is_gnews(i.url)] if decode_gnews else []
     todo = sorted({i.url for i in gn} - set(resolved))
     with ThreadPoolExecutor(8) as ex:
-        resolved.update(zip(todo, ex.map(resolve, todo)))
+        ua = settings["fetch"].get("user_agent") or None
+        resolved.update(zip(todo, ex.map(lambda u: resolve(u, ua=ua), todo)))
     for it in gn:
         url = resolved.get(it.url, it.url)
         if url != it.url:

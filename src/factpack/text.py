@@ -27,6 +27,17 @@ def canonical_url(url: str) -> str:
     return urlunsplit(("https", host, path, urlencode(sorted(q)), ""))
 
 
+def strip_tracking(url: str) -> str:
+    """The same URL without tracking parameters (utm_*, fbclid, ...). Scheme, host and path are left as they are."""
+    try:
+        p = urlsplit(url)
+        q = parse_qsl(p.query, keep_blank_values=True)
+    except ValueError:
+        return url
+    kept = [(k, v) for k, v in q if not TRACKING.match(k.lower())]
+    return url if len(kept) == len(q) else urlunsplit((p.scheme, p.netloc, p.path, urlencode(kept), p.fragment))
+
+
 def domain(url: str) -> str:
     host = (urlsplit(url).hostname or "").lower().removeprefix("www.")
     parts = host.split(".")

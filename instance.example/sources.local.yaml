@@ -1,3 +1,6 @@
 # Your own extra sources (same format as src/factpack/defaults/sources.yaml).
 # An entry with the id of a default source replaces it (e.g. to disable it: enabled: false).
+# Per-source fetch options, when a site refuses the defaults:
+#   user_agent: "..."   this source only, instead of fetch.user_agent
+#   fetcher: curl       fetch with the curl binary (for hosts that reject Python's TLS handshake)
 []

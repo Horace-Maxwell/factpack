@@ -104,7 +104,7 @@ Note on WhatsApp: OpenClaw delivers to WhatsApp through a linked WhatsApp Web se
 
 | Key | Default | Effect |
 |---|---|---|
-| `fetch.user_agent` | `FactPack/0.1 (+repo URL)` | One honest User-Agent for every request. |
+| `fetch.user_agent` | `FactPack/0.1 (+repo URL)` | One honest User-Agent for every request. A source can set its own `user_agent`, and `fetcher: curl` to be fetched with the curl binary (some hosts reject Python's TLS handshake). |
 | `fetch.per_host` | 2 | At most this many concurrent requests per host. `Retry-After` is honoured on HTTP 429. |
 | `fetch.respect_robots` | true | Article pages and feed discovery obey robots.txt. Catalog feeds and APIs are machine endpoints. |
 | `fetch.sec_user_agent` | none | SEC EDGAR sources are skipped until this contains a contact email. |

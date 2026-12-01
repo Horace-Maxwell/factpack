@@ -3,12 +3,14 @@ from __future__ import annotations
 
 import asyncio
 import calendar
+import contextlib
 import gzip
 import hashlib
 import json
 import logging
 import os
 import re
+import shutil
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -362,11 +364,14 @@ class Fetcher:
     async def _get(self, client: httpx.AsyncClient, src: Source, tmo: float) -> tuple[bytes, int, float]:
         """GET one source. Returns (body, status, retry_after_seconds)."""
         url = self._url(src)
-        headers = {"User-Agent": self.cfg.get("user_agent") or DEFAULT_UA}
+        ua = src.user_agent or self.cfg.get("user_agent") or DEFAULT_UA
+        if host_is(url, "sec.gov"):
+            ua = self.cfg.get("sec_user_agent") or ua
+        if src.fetcher == "curl" and shutil.which("curl"):
+            return await _curl(url, ua, tmo)
+        headers = {"User-Agent": ua}
         if host_is(url, "api.github.com") and (tok := github_token()):  # exact host only: never leak the token
             headers["Authorization"] = f"Bearer {tok}"
-        if host_is(url, "sec.gov"):
-            headers["User-Agent"] = self.cfg.get("sec_user_agent") or headers["User-Agent"]
         r = await client.get(url, headers=headers, timeout=tmo, follow_redirects=True)
         retry = 0.0
         if r.status_code == 429:
@@ -400,7 +405,8 @@ class Fetcher:
         local = host_of(src.url) in ("127.0.0.1", "localhost", "::1") or bool(self.rsshub_host and host_of(src.url) == self.rsshub_host)
         attempts = src.attempts or (self.local_attempts if local else self.cfg["attempts"])
         err, status = None, None
-        async with (self.local_sem if local else sem), self._host_sem(src.url):
+        # per-host politeness is for other people's servers; a local RSSHub is capped by local_concurrency instead
+        async with (self.local_sem if local else sem), (contextlib.nullcontext() if local else self._host_sem(src.url)):
             for i in range(attempts):
                 try:
                     tmo = src.timeout or (self.local_timeout if local else self.cfg["timeout"])
@@ -428,6 +434,23 @@ class Fetcher:
         limits = httpx.Limits(max_connections=self.cfg["concurrency"] * 2)
         async with httpx.AsyncClient(limits=limits, http2=False) as client:
             return await asyncio.gather(*(self.fetch_one(client, sem, s) for s in sources if s.enabled))
+
+
+async def _curl(url: str, ua: str, tmo: float) -> tuple[bytes, int, float]:
+    """GET with the curl binary, for the few hosts that reject Python's TLS fingerprint (source option fetcher: curl).
+    No shell, and "--" so a URL can never be read as an option."""
+    proc = await asyncio.create_subprocess_exec(
+        "curl", "-sSL", "--compressed", "--proto", "=http,https", "-m", str(max(1, int(tmo))), "-A", ua,
+        "-w", "\n%{http_code}", "--", url, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
+    try:
+        out, err = await proc.communicate()
+    except asyncio.CancelledError:  # wait_for timed out: don't leave curl running
+        proc.kill()
+        raise
+    if proc.returncode != 0:
+        raise RuntimeError(f"curl exit {proc.returncode}: {err.decode(errors='replace')[:200]}")
+    body, _, code = out.rpartition(b"\n")
+    return body, int(code or 0), 0.0
 
 
 def github_token() -> str:

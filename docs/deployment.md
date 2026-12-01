@@ -91,7 +91,11 @@ login and at the prepare and send times. Around `factpack run` it adds:
 
 - self-healing for a local RSSHub and the OpenClaw gateway (Discord and WhatsApp), only right before real work;
 - shadow mode (`FACTPACK_SEND=0`): build the edition, never send;
-- after delivery, once a day: `evolve`, a commit of evolve's state in your instance repo, `archive` and `reports`.
+- after delivery, once a day: `evolve`, a commit of evolve's state in the repo that holds your instance, `archive` and
+  `reports`; a step that fails is retried on the next two calls, without repeating the steps that worked;
+- optional updates (`FACTPACK_UPDATE=release`): after the day's work, move the checkout to the newest release tag
+  (never backwards, never over local changes), run `uv sync`, and go back if `factpack status` then fails. The next
+  day runs the new version.
 
 ```bash
 cp deploy/macos/env.example deploy/macos/env   # FACTPACK_INSTANCE, FACTPACK_SEND, service labels

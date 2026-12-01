@@ -30,7 +30,7 @@ def _offline(article_id: str) -> str | None:
     return None
 
 
-def resolve(url: str, client: httpx.Client | None = None, timeout: float = 10) -> str:
+def resolve(url: str, client: httpx.Client | None = None, timeout: float = 10, ua: str | None = None) -> str:
     """Return the publisher URL, or the original URL if it cannot be resolved."""
     if not is_gnews(url):
         return url
@@ -38,7 +38,7 @@ def resolve(url: str, client: httpx.Client | None = None, timeout: float = 10) -
     if direct := _offline(article_id):
         return direct
     own = client is None
-    client = client or httpx.Client(headers={"User-Agent": UA}, timeout=timeout, follow_redirects=True)
+    client = client or httpx.Client(headers={"User-Agent": ua or UA}, timeout=timeout, follow_redirects=True)
     try:
         page = client.get(f"https://news.google.com/articles/{article_id}").text
         sig = re.search(r'data-n-a-sg="([^"]+)"', page)

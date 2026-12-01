@@ -436,3 +436,102 @@ def test_check_cli_exit_codes(tmp_path, capsys):
     rep = json.loads(capsys.readouterr().out)
     assert rep["flagged"] == 1 and rep["sentences"][0]["unsupported_numbers"] == ["9"]
     assert cli.main(["check", str(tmp_path / "bad.txt")]) == cli.EXIT_USAGE
+
+
+# ---------------------------------------------------------------- per-source fetch options
+
+
+def _fetcher(tmp_path, monkeypatch):
+    from factpack import config, fetch
+    monkeypatch.setenv("FACTPACK_HOME", str(tmp_path))
+    return fetch.Fetcher(config.load(), "2026-12-01")
+
+
+def test_source_user_agent_overrides_the_default(tmp_path, monkeypatch):
+    import asyncio
+
+    import httpx
+
+    from factpack.config import Source
+    seen = {}
+
+    def handler(req):
+        seen["ua"] = req.headers["user-agent"]
+        return httpx.Response(200, content=b"<rss/>")
+    f = _fetcher(tmp_path, monkeypatch)
+    src = Source(id="x", name="X", url="https://feeds.example/rss", section="ai", user_agent="Mozilla/5.0 test")
+
+    async def go():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as c:
+            return await f._get(c, src, 5)
+    body, status, _ = asyncio.run(go())
+    assert (body, status, seen["ua"]) == (b"<rss/>", 200, "Mozilla/5.0 test")
+
+
+def test_curl_fetcher_runs_curl_without_a_shell(tmp_path, monkeypatch):
+    import asyncio
+    import stat
+
+    from factpack.config import Source
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    fake = bindir / "curl"  # prints its arguments as the body, then the status line curl's -w adds
+    fake.write_text('#!/bin/sh\nfor a in "$@"; do echo "$a"; done\nprintf "\\n200"\n')
+    fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
+    monkeypatch.setenv("PATH", f"{bindir}:{__import__('os').environ['PATH']}")
+    f = _fetcher(tmp_path, monkeypatch)
+    src = Source(id="x", name="X", url="https://www.cisa.gov/news.xml", section="ai", fetcher="curl")
+    body, status, _ = asyncio.run(f._get(None, src, 5))
+    args = body.decode().split("\n")
+    assert status == 200
+    assert args[args.index("--") + 1] == "https://www.cisa.gov/news.xml"  # the URL can't be read as an option
+    assert "=http,https" in args
+
+
+def test_local_rsshub_is_not_held_to_the_per_host_limit(tmp_path, monkeypatch):
+    import asyncio
+
+    from factpack.config import Source
+    f = _fetcher(tmp_path, monkeypatch)
+    f.cfg["per_host"] = 1
+    live = {"now": 0, "max": {}}
+
+    async def fake_get(client, src, tmo):
+        host = src.url.split("/")[2]
+        live["now"] += 1
+        live["max"][host] = max(live["max"].get(host, 0), live["now"])
+        await asyncio.sleep(0.05)
+        live["now"] -= 1
+        return b"<rss/>", 200, 0.0
+    monkeypatch.setattr(f, "_get", fake_get)
+    local = [Source(id=f"l{i}", name="L", url=f"http://127.0.0.1:1200/r{i}", section="ai") for i in range(4)]
+    asyncio.run(f.fetch_all(local))
+    assert live["max"]["127.0.0.1:1200"] == 4          # local RSSHub: local_concurrency, not per_host
+    live["max"].clear()
+    remote = [Source(id=f"r{i}", name="R", url=f"https://feeds.example/r{i}", section="ai") for i in range(4)]
+    asyncio.run(f.fetch_all(remote))
+    assert live["max"]["feeds.example"] == 1           # other people's servers: per_host
+
+
+def test_links_lose_tracking_parameters_but_keep_their_host():
+    from factpack.render import safe_url
+    from factpack.text import strip_tracking
+    assert strip_tracking("http://www.example.com/a/?id=7&utm_source=rss&fbclid=x#top") == "http://www.example.com/a/?id=7#top"
+    assert strip_tracking("https://example.com/a?id=7") == "https://example.com/a?id=7"
+    assert safe_url("https://m.example.com/p?utm_medium=feed") == "https://m.example.com/p"
+
+
+def test_google_news_decoding_uses_the_configured_user_agent(monkeypatch):
+    import httpx
+
+    from factpack import gnews
+    seen = []
+
+    class FakeClient(httpx.Client):
+        def __init__(self, *a, headers=None, **k):
+            seen.append((headers or {}).get("User-Agent"))
+            super().__init__(*a, headers=headers, transport=httpx.MockTransport(lambda r: httpx.Response(200, text="")), **k)
+    monkeypatch.setattr(gnews.httpx, "Client", FakeClient)
+    monkeypatch.setattr(gnews, "_offline", lambda a: None)
+    gnews.resolve("https://news.google.com/rss/articles/CBMiXYZ", ua="Mozilla/5.0 test")
+    assert seen == ["Mozilla/5.0 test"]
