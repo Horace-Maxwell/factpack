@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.2 — 2026-12-01
+
+- **Google News links resolve again when Google rate-limits.** Decoding a Google News link first reads the
+  `news.google.com/rss/articles/…` page (the form the feeds link to), then `news.google.com/articles/…`. Google often
+  answers the second with HTTP 429, which left those sources as Google News redirects in the brief.
+
 ## 0.2.1 — 2026-12-01
 
 - **Per-source fetch options.** A source can set its own `user_agent`, and `fetcher: curl` to be fetched with the curl

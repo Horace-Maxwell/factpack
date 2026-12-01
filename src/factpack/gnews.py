@@ -40,9 +40,15 @@ def resolve(url: str, client: httpx.Client | None = None, timeout: float = 10, u
     own = client is None
     client = client or httpx.Client(headers={"User-Agent": ua or UA}, timeout=timeout, follow_redirects=True)
     try:
-        page = client.get(f"https://news.google.com/articles/{article_id}").text
-        sig = re.search(r'data-n-a-sg="([^"]+)"', page)
-        ts = re.search(r'data-n-a-ts="([^"]+)"', page)
+        sig = ts = None
+        # the /rss/articles/ page (the form the feeds link to) carries the same tokens and is rate-limited less often
+        # than /articles/; try it first
+        for page_url in (f"https://news.google.com/rss/articles/{article_id}", f"https://news.google.com/articles/{article_id}"):
+            r = client.get(page_url)
+            sig = re.search(r'data-n-a-sg="([^"]+)"', r.text) if r.status_code == 200 else None
+            ts = re.search(r'data-n-a-ts="([^"]+)"', r.text) if r.status_code == 200 else None
+            if sig and ts:
+                break
         if not (sig and ts):
             return url
         req = ["Fbv4je", f'["garturlreq",[["X","X",["X","X"],null,null,1,1,"US:en",null,1,null,null,null,null,null,0,1],'

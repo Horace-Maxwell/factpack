@@ -535,3 +535,31 @@ def test_google_news_decoding_uses_the_configured_user_agent(monkeypatch):
     monkeypatch.setattr(gnews, "_offline", lambda a: None)
     gnews.resolve("https://news.google.com/rss/articles/CBMiXYZ", ua="Mozilla/5.0 test")
     assert seen == ["Mozilla/5.0 test"]
+
+
+def test_google_news_decoding_falls_back_between_article_pages(monkeypatch):
+    import json
+
+    import httpx
+
+    from factpack import gnews
+    monkeypatch.setattr(gnews, "_offline", lambda a: None)
+    tokens = '<c-wiz data-n-a-sg="SIG" data-n-a-ts="123">'
+    answer = ")]}'\n\n" + json.dumps([["wrb.fr", "Fbv4je", json.dumps(["garturlres", "https://publisher.example/story"])]])
+    seen = []
+
+    def handler(limited):
+        def h(req):
+            seen.append(req.url.path)
+            if req.method == "POST":
+                return httpx.Response(200, text=answer)
+            if req.url.path.startswith(limited):
+                return httpx.Response(429, text="sorry")
+            return httpx.Response(200, text=tokens)
+        return h
+    for limited, first_ok in (("/articles/", True), ("/rss/articles/", False)):
+        seen.clear()
+        with httpx.Client(transport=httpx.MockTransport(handler(limited))) as c:
+            assert gnews.resolve("https://news.google.com/rss/articles/CBMiXYZ?oc=5", client=c) == "https://publisher.example/story"
+        assert seen[0] == "/rss/articles/CBMiXYZ"
+        assert (seen[1] == "/articles/CBMiXYZ") is (not first_ok)
