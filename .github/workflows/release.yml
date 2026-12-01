@@ -1,0 +1,28 @@
+name: Release
+
+# Publishing a GitHub release builds the package and uploads it to PyPI with trusted publishing (OIDC): no API token
+# is stored anywhere. One-time setup on pypi.org: add a pending publisher for project "factpack", owner
+# "Horace-Maxwell", repository "factpack", workflow "release.yml", environment "pypi".
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  pypi:
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - run: uv sync --frozen && uv run pytest -q
+      - run: uv build
+      - name: Smoke-test the wheel
+        run: |
+          uv venv /tmp/rel && uv pip install --python /tmp/rel dist/*.whl
+          /tmp/rel/bin/factpack demo --out /tmp/rel-demo
+      - run: uv publish --trusted-publishing always
