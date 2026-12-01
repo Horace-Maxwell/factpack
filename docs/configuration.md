@@ -56,6 +56,7 @@ No secret lives in either layer. All of these come from the environment:
 | `FACTPACK_USE_OPENCLAW=1` | Opt-in fallback: read keys from an [OpenClaw](https://github.com/openclaw/openclaw) config (`$OPENCLAW_HOME/openclaw.json`). |
 | `FACTPACK_GITHUB_TOKEN` | Optional, for the GitHub search sources (higher rate limits). Sent only to `api.github.com`. Use a read-only token. |
 | `FACTPACK_DISCORD_WEBHOOK_URL`, `FACTPACK_TELEGRAM_BOT_TOKEN`, `FACTPACK_TELEGRAM_CHAT_ID` | Delivery credentials (see below). |
+| `FACTPACK_FEISHU_WEBHOOK_URL`, `FACTPACK_FEISHU_SECRET`, `FACTPACK_WECOM_WEBHOOK_URL`, `FACTPACK_DINGTALK_WEBHOOK_URL`, `FACTPACK_DINGTALK_SECRET` | Feishu/Lark, WeCom (企业微信) and DingTalk group bots (see below). The secrets are optional signing keys. |
 
 ### Using another LLM provider
 
@@ -73,7 +74,9 @@ The model must support JSON mode (`response_format: json_object`). The `thinking
 
 ## Delivery
 
-Enable any number of targets in your instance settings. `factpack daily --send` delivers to all of them. A ledger per target makes retries safe: nothing is sent twice. A credential in the environment is not enough on its own; the target must also be `enabled: true`.
+Enable any number of targets. `factpack daily --send` delivers to all of them. A ledger per target makes retries safe: nothing is sent twice. A credential in the environment is not enough on its own: the target must also be `enabled: true` in settings, or listed in `FACTPACK_DELIVERY` (comma-separated, e.g. `telegram,feishu`), which is how the [GitHub Actions workflow](github-actions.md) switches channels on. An explicit `enabled: false` in settings always wins.
+
+To check a new setup without building a brief, run `factpack send-test`: it sends one short message to every enabled target and prints what happened.
 
 Once a day is delivered, its edition is frozen: `factpack daily --rebuild` refuses to replace it unless you add `--force`, and `factpack render` writes `.preview` files instead. Cross-day dedup counts only delivered days (or every built day when no target is configured).
 
@@ -84,7 +87,16 @@ delivery:
   telegram: {enabled: true}         # FACTPACK_TELEGRAM_BOT_TOKEN + chat_id here or FACTPACK_TELEGRAM_CHAT_ID
   discord: {enabled: true, channel: discord, account: default, target: "channel:…"}   # via the OpenClaw CLI
   whatsapp: {enabled: true, target: "…@g.us"}                                        # via OpenClaw, see note
+  feishu: {enabled: true}           # FACTPACK_FEISHU_WEBHOOK_URL (+ FACTPACK_FEISHU_SECRET if signing is on)
+  wecom: {enabled: true}            # FACTPACK_WECOM_WEBHOOK_URL
+  dingtalk: {enabled: true}         # FACTPACK_DINGTALK_WEBHOOK_URL (+ FACTPACK_DINGTALK_SECRET if signing is on)
 ```
+
+Feishu, WeCom and DingTalk get the chat version as markdown, split to each bot's size limit (WeCom: 4,000 bytes per message), one message a second. Their webhooks cannot carry files, so the full Markdown edition is not attached. Each needs a group bot ("custom bot" / "群机器人"):
+
+- **Feishu/Lark**: group settings → Bots → Add bot → Custom bot. If you turn on signature verification (签名校验), put the secret in `FACTPACK_FEISHU_SECRET`.
+- **WeCom (企业微信)**: group → Add group bot → copy the webhook URL.
+- **DingTalk**: group settings → Bots → Add robot → Custom. DingTalk requires a security setting: choose signing (加签) and put the secret in `FACTPACK_DINGTALK_SECRET`. A keyword rule only works if every message contains the keyword, which a brief does not guarantee.
 
 Note on WhatsApp: OpenClaw delivers to WhatsApp through a linked WhatsApp Web session. That is not an official API and can be logged out or blocked; use it at your own risk.
 
@@ -136,3 +148,7 @@ has not been measured on production days. Sources can be in any language; number
 | `FACTPACK_HOME` | Data home when no instance is set; wins over the checkout's `./data` (default `~/.factpack`) |
 | `FACTPACK_CONFIG_DIR` | Use another defaults directory |
 | `FACTPACK_ARCHIVE_REPO`, `FACTPACK_VAULT` | Override `archive.repo` and `archive.vault` |
+| `FACTPACK_DELIVERY` | Comma-separated delivery targets to switch on, e.g. `telegram,feishu` (see Delivery) |
+| `FACTPACK_LANGUAGE` | Override `output.language` (`zh` or `en`) |
+| `FACTPACK_TIMEZONE` | Override `timezone`, e.g. `Asia/Shanghai` |
+| `FACTPACK_RSSHUB_URL` | Override `rsshub.base_url` |

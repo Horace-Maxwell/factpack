@@ -184,12 +184,34 @@ def source_files(cdir: Path) -> list[Path]:
     return files + defaults
 
 
+def _env_overrides(raw: dict[str, Any]) -> None:
+    """A few settings can come from the environment (they win over settings files), so a deployment without a
+    settings file, such as the GitHub Actions workflow, can still pick its language and timezone."""
+    lang = os.environ.get("FACTPACK_LANGUAGE", "").strip().lower()
+    if lang:
+        if lang not in ("zh", "en"):
+            raise ConfigError(f"FACTPACK_LANGUAGE={lang!r}: use zh or en")
+        raw.setdefault("output", {})["language"] = lang
+    tz = os.environ.get("FACTPACK_TIMEZONE", "").strip()
+    if tz:
+        from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+        try:
+            ZoneInfo(tz)
+        except (ZoneInfoNotFoundError, ValueError):
+            raise ConfigError(f"FACTPACK_TIMEZONE={tz!r} is not a timezone name (e.g. Asia/Shanghai)") from None
+        raw["timezone"] = tz
+    rsshub = os.environ.get("FACTPACK_RSSHUB_URL", "").strip()
+    if rsshub:
+        raw.setdefault("rsshub", {})["base_url"] = rsshub
+
+
 def load(config_dir: Path | None = None) -> Settings:
     cdir = config_dir or Path(os.environ.get("FACTPACK_CONFIG_DIR", DEFAULTS_DIR))
     raw = yaml.safe_load((cdir / "settings.yaml").read_text())
     inst = instance_dir()
     if inst is not None and (inst / "settings.yaml").exists():
         raw = deep_merge(raw, yaml.safe_load((inst / "settings.yaml").read_text()) or {})
+    _env_overrides(raw)
     sources = _load_sources(source_files(cdir))
     disabled: dict[str, Any] = {}
     ovs = [cdir / "overrides.yaml", state_dir() / "overrides.yaml"] + ([inst / "overrides.yaml"] if inst else [])

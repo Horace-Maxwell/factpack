@@ -282,9 +282,10 @@ Modelle wählen aus und schreiben; Code entscheidet, was veröffentlicht werden 
 
 ## 📬 Täglich ausführen
 
-- **Zustellen** an Discord (Webhook), Telegram oder über OpenClaw an Discord und WhatsApp: `factpack daily --send`. Das ist idempotent und verschickt nie doppelt.
+- **Zustellen** an Discord (Webhook), Telegram, Feishu, WeCom oder DingTalk oder über OpenClaw an Discord und WhatsApp: `factpack daily --send`. Das ist idempotent und verschickt nie doppelt.
 - **Archivieren:** jeden Tag in ein Git-Repo, mit RSS-Feed, Entitäts- und Quellenindex sowie Wochen- und Monatsberichten. Ein Obsidian-Vault ist optional.
 - **Selbstpflege:** `factpack evolve` deaktiviert tote Feeds und legt neu entdeckte Verlage zur Durchsicht für dich bereit.
+- **Ohne Server:** Repo forken, Schlüssel eintragen, und GitHub Actions erstellt und verschickt das Briefing jeden Morgen ([docs/github-actions.md](docs/github-actions.md)).
 - **Deployen** mit Docker Compose oder mit dem gehärteten macOS/launchd-Setup, auf dem die Produktivinstanz läuft ([docs/deployment.md](docs/deployment.md)).
 
 Deine Einstellungen, Zustellziele und der evolve-Status liegen in einem privaten Instanzverzeichnis außerhalb dieses Repos:

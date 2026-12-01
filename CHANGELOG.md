@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.0 — unreleased
+
+- Run without a server: `.github/workflows/daily-brief.yml` builds and sends the brief every morning in a fork or a
+  private copy. State (what was sent, the last 14 days, feed health) lives in the Actions cache, so a re-run never sends
+  twice; the schedule keeps itself switched on. Setup guide: `docs/github-actions.md` (and `.zh-CN.md`).
+- Delivery to Feishu/Lark, WeCom (企业微信) and DingTalk group bots, with optional signing; messages are split to each
+  bot's size limit.
+- `FACTPACK_DELIVERY` switches channels on from the environment; `FACTPACK_LANGUAGE`, `FACTPACK_TIMEZONE` and
+  `FACTPACK_RSSHUB_URL` override settings. An explicit `enabled: false` in settings still wins.
+- `factpack send-test` sends one short test message to every enabled channel.
+- Chat footers and the alert/attachment lines follow the output language.
+- The Pages and PyPI release workflows no longer run in forks.
+
 ## 0.1.0 — 2026-12-01
 
 First public release. The engine has produced a daily brief in production since 2026-10-15.

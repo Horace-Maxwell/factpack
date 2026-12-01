@@ -1,0 +1,135 @@
+name: Daily brief
+
+# Your own daily brief on GitHub Actions, no server needed. Fork this repo (or "Use this template" for a private
+# copy), add your secrets, and it runs every morning. Step-by-step: docs/github-actions.md
+#
+# It never runs in the upstream repo, and does nothing until an LLM key is in your repo's secrets.
+
+on:
+  schedule:
+    # GitHub cron is in UTC. 11:23 UTC is 06:23 in New York (07:23 in summer).
+    # For a Beijing morning use "23 22 * * *" (06:23) and set the variable FACTPACK_TIMEZONE to Asia/Shanghai.
+    # Avoid minute 0: GitHub delays jobs queued on the hour.
+    - cron: "23 11 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "send = build and deliver today's brief; build = build only; test = one test message per channel"
+        type: choice
+        options: [send, build, test]
+        default: test
+
+permissions:
+  contents: read
+  actions: write # only to keep this schedule switched on (GitHub pauses schedules after 60 quiet days)
+
+concurrency:
+  group: daily-brief
+  cancel-in-progress: false
+
+jobs:
+  brief:
+    if: github.repository != 'Horace-Maxwell/factpack'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      FACTPACK_HOME: ${{ github.workspace }}/.factpack
+      FACTPACK_DEEPSEEK_API_KEY: ${{ secrets.FACTPACK_DEEPSEEK_API_KEY }}
+      FACTPACK_GITHUB_TOKEN: ${{ github.token }} # this run's token; only ever sent to api.github.com (GitHub search sources)
+      # Settings (repo Variables, not secrets): which channels, output language, timezone, optional RSSHub
+      FACTPACK_DELIVERY: ${{ vars.FACTPACK_DELIVERY }}
+      FACTPACK_LANGUAGE: ${{ vars.FACTPACK_LANGUAGE }}
+      FACTPACK_TIMEZONE: ${{ vars.FACTPACK_TIMEZONE }}
+      FACTPACK_RSSHUB_URL: ${{ vars.FACTPACK_RSSHUB_URL }}
+      # Channel credentials (repo Secrets); set only the ones you use
+      FACTPACK_TELEGRAM_BOT_TOKEN: ${{ secrets.FACTPACK_TELEGRAM_BOT_TOKEN }}
+      FACTPACK_TELEGRAM_CHAT_ID: ${{ secrets.FACTPACK_TELEGRAM_CHAT_ID }}
+      FACTPACK_DISCORD_WEBHOOK_URL: ${{ secrets.FACTPACK_DISCORD_WEBHOOK_URL }}
+      FACTPACK_FEISHU_WEBHOOK_URL: ${{ secrets.FACTPACK_FEISHU_WEBHOOK_URL }}
+      FACTPACK_FEISHU_SECRET: ${{ secrets.FACTPACK_FEISHU_SECRET }}
+      FACTPACK_WECOM_WEBHOOK_URL: ${{ secrets.FACTPACK_WECOM_WEBHOOK_URL }}
+      FACTPACK_DINGTALK_WEBHOOK_URL: ${{ secrets.FACTPACK_DINGTALK_WEBHOOK_URL }}
+      FACTPACK_DINGTALK_SECRET: ${{ secrets.FACTPACK_DINGTALK_SECRET }}
+    steps:
+      - name: Is this copy set up?
+        id: setup
+        run: |
+          if [ -z "$FACTPACK_DEEPSEEK_API_KEY" ]; then
+            echo "::notice::No FACTPACK_DEEPSEEK_API_KEY in this repo's secrets yet, so nothing runs. Setup: docs/github-actions.md"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.setup.outputs.ready == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - if: steps.setup.outputs.ready == 'true'
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: "3.12"
+
+      - name: Restore state (what was already sent, recent editions, feed health)
+        if: steps.setup.outputs.ready == 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .factpack
+          key: factpack-state-${{ github.run_id }}
+          restore-keys: factpack-state-
+
+      - name: Show the setup (no secrets are printed)
+        if: steps.setup.outputs.ready == 'true'
+        run: uv run --frozen factpack status
+
+      - name: Send a test message to every channel
+        if: steps.setup.outputs.ready == 'true' && inputs.mode == 'test'
+        run: uv run --frozen factpack send-test
+
+      - name: Build today's brief and deliver it
+        if: steps.setup.outputs.ready == 'true' && inputs.mode != 'test'
+        env:
+          SEND: ${{ (github.event_name == 'schedule' || inputs.mode == 'send') && '--send' || '' }}
+        run: uv run --frozen factpack daily $SEND
+
+      - name: Copy today's brief for download
+        if: always() && steps.setup.outputs.ready == 'true' && inputs.mode != 'test'
+        run: |
+          latest=$(ls -d .factpack/data/out/*/ 2>/dev/null | sort | tail -n 1)
+          mkdir -p brief
+          if [ -n "$latest" ]; then cp "$latest"*.md "$latest"discord.txt brief/ 2>/dev/null || true; fi
+
+      - name: Keep today's brief as a download (7 days)
+        if: always() && steps.setup.outputs.ready == 'true' && inputs.mode != 'test'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: brief-${{ github.run_id }}
+          path: brief/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Trim state to the last 14 days
+        if: always() && steps.setup.outputs.ready == 'true'
+        run: |
+          rm -rf .factpack/data/cache
+          find .factpack/data/out -name 'pool.json.gz' -delete 2>/dev/null || true
+          cutoff=$(date -u -d '14 days ago' +%F)
+          for d in .factpack/data/out/*/; do
+            [ -d "$d" ] || continue
+            n=$(basename "$d")
+            if [[ "$n" < "$cutoff" ]]; then rm -rf "$d"; fi
+          done
+
+      - name: Save state (also after a failed send, so a re-run never sends twice)
+        if: always() && steps.setup.outputs.ready == 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .factpack
+          key: factpack-state-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Keep the schedule switched on
+        if: always() && github.event_name == 'schedule' && steps.setup.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/daily-brief.yml/enable" || true

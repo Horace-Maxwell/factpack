@@ -12,6 +12,7 @@ permissions:
 
 jobs:
   pypi:
+    if: github.repository == 'Horace-Maxwell/factpack' # not in forks
     runs-on: ubuntu-latest
     environment: pypi
     permissions:

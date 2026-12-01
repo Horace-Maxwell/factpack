@@ -282,9 +282,10 @@ Models choose and write; code decides what may be published. Quotas, diversity a
 
 ## 📬 Run it every day
 
-- **Deliver** to Discord (webhook), Telegram, or Discord and WhatsApp through OpenClaw: `factpack daily --send`. It is idempotent and never sends twice.
+- **Deliver** to Discord (webhook), Telegram, Feishu, WeCom or DingTalk, or Discord and WhatsApp through OpenClaw: `factpack daily --send`. It is idempotent and never sends twice.
 - **Archive** each day into a git repo, with an RSS feed, entity and source indexes, and weekly and monthly reports. An Obsidian vault is optional.
 - **Self-maintenance:** `factpack evolve` disables dead feeds and queues newly discovered publishers for your review.
+- **No server needed:** fork the repo, add your keys, and GitHub Actions builds and sends the brief every morning ([docs/github-actions.md](docs/github-actions.md)).
 - **Deploy** with Docker Compose, or with the hardened macOS/launchd setup the production instance runs ([docs/deployment.md](docs/deployment.md)).
 
 Your settings, delivery targets and evolve state live in a private instance directory, outside this repo:

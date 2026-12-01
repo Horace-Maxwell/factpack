@@ -191,6 +191,16 @@ def daily(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def send_test_cmd(args: argparse.Namespace) -> int:
+    """Check a delivery setup without building a brief: one short message per enabled target."""
+    from .deliver import send_test
+    res = send_test(config.load())
+    print(json.dumps(res, ensure_ascii=False, indent=1))
+    if not res["targets"]:
+        log.error("no delivery target is configured (see docs/configuration.md#delivery)")
+    return EXIT_OK if res["ok"] else EXIT_DELIVERY
+
+
 def check_cmd(args: argparse.Namespace) -> int:
     """Run the guards on any text against its sources; exit 0 if every sentence is supported, 3 if any is flagged."""
     from .check import check_text, load_source, render
@@ -513,6 +523,8 @@ def _parser() -> argparse.ArgumentParser:
     al = sub.add_parser("alert", help="post a short operational alert to the first delivery target")
     al.add_argument("text")
     al.set_defaults(func=lambda a: EXIT_OK if send_alert(config.load(), a.text) else EXIT_DELIVERY)
+    tst = sub.add_parser("send-test", help="send a one-line test message to every enabled delivery target")
+    tst.set_defaults(func=send_test_cmd)
     return ap
 
 

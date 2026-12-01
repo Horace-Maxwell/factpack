@@ -282,9 +282,10 @@ docker compose run --rm factpack daily --send     # 생성 + 전송
 
 ## 📬 매일 실행하기
 
-- **전송:** `factpack daily --send`로 Discord(webhook), Telegram에 보내거나, OpenClaw를 거쳐 Discord와 WhatsApp에 보냅니다. 멱등성이 있어 두 번 보내는 일이 없습니다.
+- **전송:** `factpack daily --send`로 Discord(webhook), Telegram, Feishu, WeCom, DingTalk에 보내거나, OpenClaw를 거쳐 Discord와 WhatsApp에 보냅니다. 멱등성이 있어 두 번 보내는 일이 없습니다.
 - **아카이브:** 매일의 결과를 git 저장소에 보관하고 RSS 피드, 엔티티·출처 인덱스, 주간·월간 리포트를 함께 만듭니다. Obsidian vault는 선택 사항입니다.
 - **자체 유지 관리:** `factpack evolve`는 죽은 피드를 끄고, 새로 발견한 매체를 검토 대기열에 올립니다.
+- **서버 불필요:** 저장소를 fork하고 키를 등록하면 GitHub Actions가 매일 아침 브리핑을 만들어 보냅니다([docs/github-actions.md](docs/github-actions.md)).
 - **배포:** Docker Compose를 쓰거나, 프로덕션 인스턴스가 쓰는 보안 강화 macOS/launchd 구성을 쓸 수 있습니다([docs/deployment.md](docs/deployment.md)).
 
 설정, 전송 대상, evolve 상태는 이 저장소 바깥의 비공개 인스턴스 디렉터리에 둡니다.

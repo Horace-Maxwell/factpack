@@ -60,10 +60,12 @@ Needs an LLM key in the environment (for example `FACTPACK_DEEPSEEK_API_KEY`; an
 
 - `factpack status` shows what is configured.
 - `factpack daily` builds today's brief into `data/out/<date>/` and sends nothing.
-- `factpack daily --send` delivers to the configured Discord, Telegram or WhatsApp targets. It posts messages for the
-  user, so ask before running it.
-- The brief is written in Simplified Chinese by default; set `output.language: en` in the instance settings for the
-  English preview.
+- `factpack daily --send` delivers to the configured Discord, Telegram, Feishu, WeCom, DingTalk or WhatsApp targets.
+  It posts messages for the user, so ask before running it.
+- `factpack send-test` sends one short test message to every configured target (also a message for the user: ask first).
+- The brief is written in Simplified Chinese by default; set `output.language: en` in the instance settings (or
+  `FACTPACK_LANGUAGE=en`) for the English preview.
+- To run it every day without a server, point the user to `docs/github-actions.md`: a fork plus repo secrets.
 
 ## Measure a change
 

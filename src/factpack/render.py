@@ -114,14 +114,15 @@ def _tag(settings: Settings, c: dict[str, Any]) -> str:
     return {s["key"]: name(lang, s) for s in settings.sections}.get(c["section"], c["section"])
 
 
-def discord_messages(settings: Settings, d: dict[str, Any]) -> list[str]:
+def discord_messages(settings: Settings, d: dict[str, Any], attached: bool = True) -> list[str]:
     """Cover (一分钟版) → AI → 全球/金融/技术 → 收尾. The full .md is sent last by deliver."""
     cfg = settings["delivery"]["discord"]
     limit = cfg.get("max_messages", 10)
     k = 1 if lang_of(settings) == "zh" else 2.2  # ledes are cut by characters; English needs ~2.2x as many
     for lede_chars in (int(60 * k), int(44 * k), int(32 * k), 0):
         blocks = (_cover_blocks(settings, d) + _ai_blocks(settings, d, lede_chars)
-                  + _section_blocks(settings, d, lede_chars) + _closing_blocks(d, settings.raw.get("brand", "FactPack"), lang_of(settings)))
+                  + _section_blocks(settings, d, lede_chars)
+                  + _closing_blocks(d, settings.raw.get("brand", "FactPack"), lang_of(settings), attached))
         msgs = _pack(blocks, cfg["max_chars"], lang_of(settings))
         if len(msgs) <= limit:
             break
@@ -195,7 +196,7 @@ def _section_blocks(settings: Settings, d: dict[str, Any], lede_chars: int) -> l
     return blocks
 
 
-def _closing_blocks(d: dict[str, Any], brand: str = "FactPack", lang: str = "zh") -> list[str]:
+def _closing_blocks(d: dict[str, Any], brand: str = "FactPack", lang: str = "zh", attached: bool = True) -> list[str]:
     w = d.get("wrap") or {}
     sep = t(lang, "label_sep")
     lines = [f"## {t(lang, 'closing')}"]
@@ -209,7 +210,8 @@ def _closing_blocks(d: dict[str, Any], brand: str = "FactPack", lang: str = "zh"
     evo = m.get("evolve") or {}
     evo_txt = t(lang, "evolve", s=evo.get("sources_added", 0), p=evo.get("people_added", 0)) if evo else ""
     lines.append(t(lang, "chat_foot", brand=brand, ok=m.get("sources_ok"), total=m.get("sources_total"),
-                   fresh=m.get("items_fresh"), n=len(d["cards"]), evo=evo_txt))
+                   fresh=m.get("items_fresh"), n=len(d["cards"]), evo=evo_txt,
+                   attached=t(lang, "attached") if attached else ""))
     return ["\n".join(lines)]
 
 
