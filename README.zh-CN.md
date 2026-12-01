@@ -49,7 +49,7 @@
 
 ---
 
-FactPack 是一条可以自己部署的 Python 流水线：默认读约 408 个信源（目录里有 627 个），每天写一份简短的简报，成本不到 1 美元。模型负责挑选和写作；配额和去重由代码执行，每个数字和每句引语都要对照所引文章核验，模型输出里的链接和标记一律去掉。每天的输入都冻结保存，任何改动都能在同一批新闻上回放、打分，错误率也公开。这套核验还能单独用：`factpack check` 可以拿任何 AI 写的文本去对照它的来源。
+FactPack 是一个自己部署的简报助手：每晚读约 400 个信源，覆盖新闻、AI 实验室、Hacker News、GitHub、arXiv 和市场，挑出重要的事，每天早上把一份简短的简报发到 Discord、Telegram 或 WhatsApp。每条新闻都链接到来源，数字都对照来源核过，每天成本不到 1 美元。
 
 <details>
 <summary><kbd>目录</kbd></summary>
@@ -107,7 +107,7 @@ FactPack 是一条可以自己部署的 Python 流水线：默认读约 408 个�
 
 ## ⚡ 为什么用 FactPack
 
-多数 AI 新闻简报把错误藏在流畅的文字后面。FactPack 让确定性代码决定能发什么，公开 47 天的错误率，并冻结每天的输入，让每次改动都能量化。
+想跟上新闻，通常意味着上班前先打开几十个标签页和订阅源。FactPack 在夜里替你读完，早上把一份附来源链接的简短简报发到你的聊天里。
 
 | | 常见的 AI 新闻摘要 | FactPack |
 |---|---|---|
@@ -122,19 +122,19 @@ FactPack 是一条可以自己部署的 Python 流水线：默认读约 408 个�
 
 <table>
   <tr>
-    <td width="33%" valign="top"><h3>🛡️ 确定性核验</h3>数字按数值比对，引语必须能在来源里找到，再去掉标记防提示注入。</td>
-    <td width="33%" valign="top"><h3>✂️ 代码把关编辑</h3>模型负责挑选和写作；配额、去重和多样性由确定性代码在发布前执行。</td>
-    <td width="33%" valign="top"><h3>🧪 核验任意文本</h3>同一套核验，做成了命令行工具和 Python 函数，支持 JSON 输出和退出码，方便 Agent 和 CI 调用。</td>
-  </tr>
-  <tr>
-    <td width="33%" valign="top"><h3>🤖 Agent Skill</h3>一个 Skill 文件，Claude Code、Codex 和 50 多个支持 Agent Skills 的工具都能用：核验、演示、出简报。</td>
-    <td width="33%" valign="top"><h3>⏪ 冻结输入回放</h3>每天的输入都冻结，改动可以回放，并用召回、逐句核查和盲评 A/B 打分。</td>
-    <td width="33%" valign="top"><h3>📡 627 个信源</h3>开箱即用约 408 个，自建 RSSHub 后约 485 个，而且会自我维护。</td>
-  </tr>
-  <tr>
-    <td width="33%" valign="top"><h3>📬 多渠道投递</h3>Discord、Telegram、WhatsApp、Markdown、RSS 和 git 存档；可以重复执行，不会重复发送。</td>
+    <td width="33%" valign="top"><h3>📬 每天早上发到聊天</h3>每天早上一份简短的简报，发到 Discord、Telegram 或 WhatsApp，另有 Markdown、RSS 和 git 存档。不会重复发送。</td>
+    <td width="33%" valign="top"><h3>📡 每晚读 400+ 信源</h3>目录里有 627 个信源：默认启用约 408 个，自建 RSSHub 后约 485 个。失效的源自动停用，新的源自动提名。</td>
     <td width="33%" valign="top"><h3>🌐 两种输出语言</h3>生产环境用简体中文，英文是预览版；信源可以是任何语言。</td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top"><h3>✂️ 严格配额与去重</h3>模型负责挑选和写作；配额、去重和多样性由确定性代码在发布前执行。</td>
+    <td width="33%" valign="top"><h3>🤖 Agent Skill</h3>一个 Skill 文件，Claude Code、Codex 和 50 多个支持 Agent Skills 的工具都能用：核验、演示、出简报。</td>
     <td width="33%" valign="top"><h3>▶️ 2 秒离线演示</h3>不用 API key：<code>uv run factpack demo</code> 用 12 篇虚构文章验证全部 6 道核验。</td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top"><h3>🛡️ 确定性核验</h3>数字按数值比对，引语必须能在来源里找到，再去掉标记防提示注入。</td>
+    <td width="33%" valign="top"><h3>🧪 核验任意文本</h3>同一套核验，做成了命令行工具和 Python 函数，支持 JSON 输出和退出码，方便 Agent 和 CI 调用。</td>
+    <td width="33%" valign="top"><h3>⏪ 可回放的冻结输入评测</h3>每天的输入都冻结，改动可以回放，并用召回、逐句核查和盲评 A/B 打分。</td>
   </tr>
 </table>
 

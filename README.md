@@ -49,7 +49,7 @@
 
 ---
 
-FactPack is a self-hosted Python pipeline that reads ~408 sources by default (627 cataloged) and writes one short daily brief for under US$1 a day. Models choose and write; code enforces quotas and dedup, checks every number and quote against the cited articles, and strips links and markup from model output. Every day's input is frozen, so any change can be replayed on the same news and scored, and the error rate is published. The same guards are a standalone tool: `factpack check` verifies any AI-written text against its sources.
+FactPack is a self-hosted briefing agent that reads ~400 sources overnight across news, AI labs, Hacker News, GitHub, arXiv and markets. It picks what matters and sends one short brief to Discord, Telegram or WhatsApp each morning. Every story links to its sources, numbers are checked against them, and it runs for under US$1 a day.
 
 <details>
 <summary><kbd>Table of contents</kbd></summary>
@@ -107,7 +107,7 @@ FactPack is a self-hosted Python pipeline that reads ~408 sources by default (62
 
 ## ⚡ Why FactPack
 
-Most AI news briefs hide mistakes behind fluent prose. FactPack puts deterministic code in charge of what ships, publishes its 47-day error rate, and freezes daily inputs so you can measure every change.
+Keeping up with the news usually means opening dozens of tabs and feeds before work even starts. FactPack does that reading overnight and puts one short brief with source links in your chat by morning.
 
 | | Typical AI digest | FactPack |
 |---|---|---|
@@ -122,19 +122,19 @@ Most AI news briefs hide mistakes behind fluent prose. FactPack puts determinist
 
 <table>
   <tr>
-    <td width="33%" valign="top"><h3>🛡️ Deterministic fact guards</h3>Checks numbers by value, traces quotes to sources, and strips markup against prompt injection.</td>
-    <td width="33%" valign="top"><h3>✂️ Code-enforced editing</h3>Models choose and write; deterministic code enforces quotas, dedup and diversity before anything publishes.</td>
-    <td width="33%" valign="top"><h3>🧪 Check any text</h3>The same guards as a CLI and a Python function, with JSON output and exit codes for agents and CI.</td>
-  </tr>
-  <tr>
-    <td width="33%" valign="top"><h3>🤖 Agent skill</h3>One skill file for Claude Code, Codex and 50+ Agent Skills hosts: check, demo, brief.</td>
-    <td width="33%" valign="top"><h3>⏪ Frozen-input replay</h3>Freezes each day's input so you can replay a change and score recall, a sentence audit and a blind A/B.</td>
-    <td width="33%" valign="top"><h3>📡 627-source catalog</h3>~408 sources on by default, ~485 with a self-hosted RSSHub, and it maintains itself.</td>
-  </tr>
-  <tr>
-    <td width="33%" valign="top"><h3>📬 Multi-channel delivery</h3>Discord, Telegram, WhatsApp, Markdown, an RSS feed and a git archive. Idempotent: never sends twice.</td>
+    <td width="33%" valign="top"><h3>📬 Morning brief in chat</h3>One short brief every morning in Discord, Telegram or WhatsApp, plus Markdown, an RSS feed and a git archive. Never sends twice.</td>
+    <td width="33%" valign="top"><h3>📡 Reads 400+ sources overnight</h3>627 sources cataloged: ~408 on by default, ~485 with a self-hosted RSSHub. Dead feeds are dropped, new ones proposed.</td>
     <td width="33%" valign="top"><h3>🌐 Two output languages</h3>Simplified Chinese in production, English in preview; sources in any language.</td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top"><h3>✂️ Strict quotas and dedup</h3>Models choose and write; deterministic code enforces quotas, dedup and diversity before anything publishes.</td>
+    <td width="33%" valign="top"><h3>🤖 Agent skill</h3>One skill file for Claude Code, Codex and 50+ Agent Skills hosts: check, demo, brief.</td>
     <td width="33%" valign="top"><h3>▶️ 2-second offline demo</h3>No API key: <code>uv run factpack demo</code> verifies all 6 guards on 12 fictional articles.</td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top"><h3>🛡️ Deterministic fact guards</h3>Checks numbers by value, traces quotes to sources, and strips markup against prompt injection.</td>
+    <td width="33%" valign="top"><h3>🧪 Check any text</h3>The same guards as a CLI and a Python function, with JSON output and exit codes for agents and CI.</td>
+    <td width="33%" valign="top"><h3>⏪ Replayable frozen-input evals</h3>Freezes each day's input so you can replay a change and score recall, a sentence audit and a blind A/B.</td>
   </tr>
 </table>
 

@@ -49,7 +49,7 @@
 
 ---
 
-FactPack ist eine selbst gehostete Python-Pipeline, die standardmäßig ~408 Quellen liest (627 im Katalog) und daraus ein kurzes tägliches Briefing schreibt, für unter US$1 am Tag. Modelle wählen aus und schreiben; Code setzt Quoten und Deduplizierung durch, prüft jede Zahl und jedes Zitat gegen die angegebenen Artikel und entfernt Links und Markup aus der Modellausgabe. Die Eingabe jedes Tages wird eingefroren. So lässt sich jede Änderung mit denselben Nachrichten erneut durchspielen und bewerten, und die Fehlerquote wird veröffentlicht. Dieselben Kontrollen gibt es auch als eigenständiges Werkzeug: `factpack check` prüft beliebigen KI-geschriebenen Text gegen seine Quellen.
+FactPack ist ein selbst gehosteter Briefing-Agent, der über Nacht rund 400 Quellen liest: Nachrichten, KI-Labs, Hacker News, GitHub, arXiv und Märkte. Er wählt aus, was zählt, und schickt dir jeden Morgen ein kurzes Briefing auf Discord, Telegram oder WhatsApp. Jede Meldung verlinkt ihre Quellen, Zahlen werden gegen sie geprüft, und das Ganze kostet unter 1 US-Dollar am Tag.
 
 <details>
 <summary><kbd>Inhaltsverzeichnis</kbd></summary>
@@ -107,7 +107,7 @@ FactPack ist eine selbst gehostete Python-Pipeline, die standardmäßig ~408 Que
 
 ## ⚡ Warum FactPack
 
-Die meisten KI-Nachrichtenbriefings verstecken Fehler hinter flüssiger Prosa. Bei FactPack entscheidet deterministischer Code, was erscheint. FactPack veröffentlicht seine Fehlerquote über 47 Tage und friert die tägliche Eingabe ein, damit du jede Änderung messen kannst.
+Wer bei den Nachrichten mitkommen will, öffnet meist Dutzende Tabs und Feeds, bevor die Arbeit überhaupt anfängt. FactPack erledigt das Lesen über Nacht und legt dir morgens ein kurzes Briefing mit Quellenlinks in den Chat.
 
 | | Typischer KI-Digest | FactPack |
 |---|---|---|
@@ -122,19 +122,19 @@ Die meisten KI-Nachrichtenbriefings verstecken Fehler hinter flüssiger Prosa. B
 
 <table>
   <tr>
-    <td width="33%" valign="top"><h3>🛡️ Deterministische Faktenkontrollen</h3>Prüft Zahlen nach ihrem Wert, führt Zitate auf ihre Quellen zurück und entfernt Markup als Schutz gegen Prompt-Injection.</td>
-    <td width="33%" valign="top"><h3>✂️ Redaktion per Code</h3>Modelle wählen aus und schreiben; deterministischer Code setzt Quoten, Deduplizierung und Vielfalt durch, bevor etwas veröffentlicht wird.</td>
-    <td width="33%" valign="top"><h3>🧪 Beliebige Texte prüfen</h3>Dieselben Kontrollen als CLI und als Python-Funktion, mit JSON-Ausgabe und Exit-Codes für Agenten und CI.</td>
-  </tr>
-  <tr>
-    <td width="33%" valign="top"><h3>🤖 Agent-Skill</h3>Eine Skill-Datei für Claude Code, Codex und 50+ Hosts für Agent Skills: Prüfung, Demo, Briefing.</td>
-    <td width="33%" valign="top"><h3>⏪ Replay mit eingefrorener Eingabe</h3>Friert die Eingabe jedes Tages ein, damit du eine Änderung erneut durchspielen und Recall, ein Satz-Audit und einen blinden A/B-Vergleich bewerten kannst.</td>
-    <td width="33%" valign="top"><h3>📡 Katalog mit 627 Quellen</h3>~408 Quellen sind standardmäßig aktiv, ~485 mit selbst gehostetem RSSHub, und der Katalog pflegt sich selbst.</td>
-  </tr>
-  <tr>
-    <td width="33%" valign="top"><h3>📬 Zustellung über mehrere Kanäle</h3>Discord, Telegram, WhatsApp, Markdown, ein RSS-Feed und ein Git-Archiv. Idempotent: verschickt nie doppelt.</td>
+    <td width="33%" valign="top"><h3>📬 Morgenbriefing im Chat</h3>Jeden Morgen ein kurzes Briefing auf Discord, Telegram oder WhatsApp, dazu Markdown, ein RSS-Feed und ein Git-Archiv. Nichts wird doppelt verschickt.</td>
+    <td width="33%" valign="top"><h3>📡 Über Nacht 400+ Quellen</h3>627 Quellen im Katalog: rund 408 sind standardmäßig aktiv, rund 485 mit eigenem RSSHub. Tote Feeds fliegen raus, neue werden vorgeschlagen.</td>
     <td width="33%" valign="top"><h3>🌐 Zwei Ausgabesprachen</h3>Vereinfachtes Chinesisch in Produktion, Englisch als Vorschau; Quellen in jeder Sprache.</td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top"><h3>✂️ Strenge Quoten, keine Dubletten</h3>Modelle wählen aus und schreiben; deterministischer Code setzt Quoten, Deduplizierung und Vielfalt durch, bevor etwas veröffentlicht wird.</td>
+    <td width="33%" valign="top"><h3>🤖 Agent-Skill</h3>Eine Skill-Datei für Claude Code, Codex und 50+ Hosts für Agent Skills: Prüfung, Demo, Briefing.</td>
     <td width="33%" valign="top"><h3>▶️ Offline-Demo in 2 Sekunden</h3>Ohne API-Key: <code>uv run factpack demo</code> testet alle 6 Kontrollen an 12 fiktiven Artikeln.</td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top"><h3>🛡️ Deterministische Faktenkontrollen</h3>Prüft Zahlen nach ihrem Wert, führt Zitate auf ihre Quellen zurück und entfernt Markup als Schutz gegen Prompt-Injection.</td>
+    <td width="33%" valign="top"><h3>🧪 Beliebige Texte prüfen</h3>Dieselben Kontrollen als CLI und als Python-Funktion, mit JSON-Ausgabe und Exit-Codes für Agenten und CI.</td>
+    <td width="33%" valign="top"><h3>⏪ Wiederholbare Evaluation</h3>Friert die Eingabe jedes Tages ein, damit du eine Änderung erneut durchspielen und Recall, ein Satz-Audit und einen blinden A/B-Vergleich bewerten kannst.</td>
   </tr>
 </table>
 

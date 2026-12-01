@@ -49,7 +49,7 @@
 
 ---
 
-FactPack es un pipeline de Python autoalojado que lee ~408 fuentes por defecto (627 catalogadas) y escribe un breve boletín diario por menos de US$1 al día. Los modelos eligen y redactan; el código aplica las cuotas y la deduplicación, comprueba cada cifra y cada cita frente a los artículos referenciados y elimina los enlaces y el marcado de la salida del modelo. La entrada de cada día se congela, así que cualquier cambio puede volver a ejecutarse sobre las mismas noticias y puntuarse, y la tasa de error se hace pública. Las mismas salvaguardas funcionan también como herramienta independiente: `factpack check` verifica cualquier texto escrito por IA frente a sus fuentes.
+FactPack es un agente de boletines autoalojado que lee unas 400 fuentes durante la noche: noticias, laboratorios de IA, Hacker News, GitHub, arXiv y mercados. Elige lo que importa y envía cada mañana un boletín breve a Discord, Telegram o WhatsApp. Cada noticia enlaza a sus fuentes, las cifras se cotejan con ellas y cuesta menos de 1 dólar al día.
 
 <details>
 <summary><kbd>Índice</kbd></summary>
@@ -107,7 +107,7 @@ FactPack es un pipeline de Python autoalojado que lee ~408 fuentes por defecto (
 
 ## ⚡ Por qué FactPack
 
-La mayoría de los boletines de noticias con IA esconden los errores tras una prosa fluida. FactPack deja en manos de código determinista qué se publica, hace pública su tasa de error a lo largo de 47 días y congela las entradas diarias para que puedas medir cada cambio.
+Mantenerse al día con las noticias suele implicar abrir decenas de pestañas y feeds antes de empezar a trabajar. FactPack hace esa lectura durante la noche y deja en tu chat, por la mañana, un boletín breve con enlaces a las fuentes.
 
 | | Resumen típico con IA | FactPack |
 |---|---|---|
@@ -122,19 +122,19 @@ La mayoría de los boletines de noticias con IA esconden los errores tras una pr
 
 <table>
   <tr>
-    <td width="33%" valign="top"><h3>🛡️ Salvaguardas factuales deterministas</h3>Comprueba las cifras por su valor, rastrea las citas hasta las fuentes y elimina el marcado para frenar la inyección de prompts.</td>
-    <td width="33%" valign="top"><h3>✂️ Edición impuesta por código</h3>Los modelos eligen y redactan; el código determinista aplica las cuotas, la deduplicación y la diversidad antes de que se publique nada.</td>
-    <td width="33%" valign="top"><h3>🧪 Verifica cualquier texto</h3>Las mismas salvaguardas como CLI y como función de Python, con resultados en JSON y códigos de salida para agentes y CI.</td>
-  </tr>
-  <tr>
-    <td width="33%" valign="top"><h3>🤖 Skill para agentes</h3>Un único archivo de skill para Claude Code, Codex y más de 50 entornos compatibles con Agent Skills: comprobar, ejecutar la demo y generar el boletín.</td>
-    <td width="33%" valign="top"><h3>⏪ Reejecución con entradas congeladas</h3>Congela la entrada de cada día para que puedas volver a ejecutar un cambio y puntuar el recall, una auditoría de frases y una comparación A/B a ciegas.</td>
-    <td width="33%" valign="top"><h3>📡 Catálogo de 627 fuentes</h3>~408 fuentes activas por defecto, ~485 con un RSSHub autoalojado, y el catálogo se mantiene solo.</td>
-  </tr>
-  <tr>
-    <td width="33%" valign="top"><h3>📬 Entrega multicanal</h3>Discord, Telegram, WhatsApp, Markdown, un feed RSS y un archivo en git. Idempotente: nunca envía dos veces.</td>
+    <td width="33%" valign="top"><h3>📬 Boletín matinal en tu chat</h3>Un boletín breve cada mañana en Discord, Telegram o WhatsApp, además de Markdown, un feed RSS y un archivo git. Nunca envía dos veces.</td>
+    <td width="33%" valign="top"><h3>📡 Lee más de 400 fuentes de noche</h3>627 fuentes catalogadas: unas 408 activas por defecto y unas 485 con un RSSHub propio. Los feeds caídos se desactivan y se proponen nuevos.</td>
     <td width="33%" valign="top"><h3>🌐 Dos idiomas de salida</h3>Chino simplificado en producción e inglés en versión preliminar; fuentes en cualquier idioma.</td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top"><h3>✂️ Cuotas estrictas, sin duplicados</h3>Los modelos eligen y redactan; el código determinista aplica las cuotas, la deduplicación y la diversidad antes de que se publique nada.</td>
+    <td width="33%" valign="top"><h3>🤖 Skill para agentes</h3>Un único archivo de skill para Claude Code, Codex y más de 50 entornos compatibles con Agent Skills: comprobar, ejecutar la demo y generar el boletín.</td>
     <td width="33%" valign="top"><h3>▶️ Demo sin conexión en 2 segundos</h3>Sin clave de API: <code>uv run factpack demo</code> verifica las 6 salvaguardas con 12 artículos ficticios.</td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top"><h3>🛡️ Salvaguardas factuales deterministas</h3>Comprueba las cifras por su valor, rastrea las citas hasta las fuentes y elimina el marcado para frenar la inyección de prompts.</td>
+    <td width="33%" valign="top"><h3>🧪 Verifica cualquier texto</h3>Las mismas salvaguardas como CLI y como función de Python, con resultados en JSON y códigos de salida para agentes y CI.</td>
+    <td width="33%" valign="top"><h3>⏪ Evaluaciones reproducibles</h3>Congela la entrada de cada día para que puedas volver a ejecutar un cambio y puntuar el recall, una auditoría de frases y una comparación A/B a ciegas.</td>
   </tr>
 </table>
 

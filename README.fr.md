@@ -49,7 +49,7 @@
 
 ---
 
-FactPack est un pipeline Python auto-hébergé qui lit par défaut ~408 sources (627 au catalogue) et produit chaque jour un bulletin court, pour moins de US$1 par jour. Les modèles sélectionnent et rédigent ; le code applique les quotas et la déduplication, confronte chaque nombre et chaque citation aux articles cités, et retire liens et balisage de la sortie des modèles. Les entrées de chaque jour sont figées : toute modification peut être rejouée sur les mêmes actualités et évaluée, et le taux d'erreur est publié. Les mêmes garde-fous existent aussi sous forme d'outil autonome : `factpack check` vérifie n'importe quel texte écrit par une IA au regard de ses sources.
+FactPack est un agent de bulletin auto-hébergé qui lit environ 400 sources pendant la nuit : actualité, labos d'IA, Hacker News, GitHub, arXiv et marchés. Il retient ce qui compte et envoie chaque matin un bulletin court sur Discord, Telegram ou WhatsApp. Chaque article renvoie à ses sources, les chiffres y sont vérifiés, et le tout coûte moins d'un dollar par jour.
 
 <details>
 <summary><kbd>Sommaire</kbd></summary>
@@ -107,7 +107,7 @@ FactPack est un pipeline Python auto-hébergé qui lit par défaut ~408 sources 
 
 ## ⚡ Pourquoi FactPack
 
-La plupart des bulletins d'actualité générés par IA masquent leurs erreurs derrière une prose fluide. FactPack confie à du code déterministe le contrôle de ce qui est publié, rend public son taux d'erreur sur 47 jours et fige les entrées quotidiennes pour que vous puissiez mesurer chaque modification.
+Suivre l'actualité, c'est souvent ouvrir des dizaines d'onglets et de flux avant même de commencer à travailler. FactPack fait cette lecture pendant la nuit et dépose au matin dans votre messagerie un bulletin court, avec les liens vers les sources.
 
 | | Résumé IA classique | FactPack |
 |---|---|---|
@@ -122,19 +122,19 @@ La plupart des bulletins d'actualité générés par IA masquent leurs erreurs d
 
 <table>
   <tr>
-    <td width="33%" valign="top"><h3>🛡️ Garde-fous factuels déterministes</h3>Vérifie les nombres par leur valeur, rattache les citations à leurs sources et retire le balisage pour contrer l'injection de prompt.</td>
-    <td width="33%" valign="top"><h3>✂️ Édition imposée par le code</h3>Les modèles sélectionnent et rédigent ; du code déterministe applique quotas, déduplication et diversité avant toute publication.</td>
-    <td width="33%" valign="top"><h3>🧪 Vérifier n'importe quel texte</h3>Les mêmes garde-fous en CLI et en fonction Python, avec sortie JSON et codes de retour pour les agents et la CI.</td>
-  </tr>
-  <tr>
-    <td width="33%" valign="top"><h3>🤖 Skill pour agents</h3>Un seul fichier de skill pour Claude Code, Codex et plus de 50 hôtes Agent Skills : vérification, démo, bulletin.</td>
-    <td width="33%" valign="top"><h3>⏪ Rejeu sur entrées figées</h3>Fige les entrées de chaque jour pour rejouer une modification et évaluer le rappel, un audit des phrases et un A/B à l'aveugle.</td>
-    <td width="33%" valign="top"><h3>📡 Catalogue de 627 sources</h3>~408 sources actives par défaut, ~485 avec un RSSHub auto-hébergé, et il s'entretient tout seul.</td>
-  </tr>
-  <tr>
-    <td width="33%" valign="top"><h3>📬 Diffusion multicanal</h3>Discord, Telegram, WhatsApp, Markdown, un flux RSS et une archive git. Idempotent : jamais d'envoi en double.</td>
+    <td width="33%" valign="top"><h3>📬 Le bulletin du matin dans votre chat</h3>Un bulletin court chaque matin sur Discord, Telegram ou WhatsApp, plus Markdown, un flux RSS et une archive git. Jamais d'envoi en double.</td>
+    <td width="33%" valign="top"><h3>📡 400+ sources lues la nuit</h3>627 sources cataloguées : environ 408 actives par défaut, environ 485 avec un RSSHub auto-hébergé. Les flux morts sont retirés, de nouveaux sont proposés.</td>
     <td width="33%" valign="top"><h3>🌐 Deux langues de sortie</h3>Chinois simplifié en production, anglais en préversion ; sources dans n'importe quelle langue.</td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top"><h3>✂️ Quotas stricts et dédoublonnage</h3>Les modèles sélectionnent et rédigent ; du code déterministe applique quotas, déduplication et diversité avant toute publication.</td>
+    <td width="33%" valign="top"><h3>🤖 Skill pour agents</h3>Un seul fichier de skill pour Claude Code, Codex et plus de 50 hôtes Agent Skills : vérification, démo, bulletin.</td>
     <td width="33%" valign="top"><h3>▶️ Démo hors ligne en 2 secondes</h3>Sans clé API : <code>uv run factpack demo</code> vérifie les 6 garde-fous sur 12 articles fictifs.</td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top"><h3>🛡️ Garde-fous factuels déterministes</h3>Vérifie les nombres par leur valeur, rattache les citations à leurs sources et retire le balisage pour contrer l'injection de prompt.</td>
+    <td width="33%" valign="top"><h3>🧪 Vérifier n'importe quel texte</h3>Les mêmes garde-fous en CLI et en fonction Python, avec sortie JSON et codes de retour pour les agents et la CI.</td>
+    <td width="33%" valign="top"><h3>⏪ Évaluations rejouables</h3>Fige les entrées de chaque jour pour rejouer une modification et évaluer le rappel, un audit des phrases et un A/B à l'aveugle.</td>
   </tr>
 </table>
 
