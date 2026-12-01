@@ -16,24 +16,24 @@
 <circle cx="22" cy="20" r="6" fill="#ff5f57"/><circle cx="42" cy="20" r="6" fill="#febc2e"/><circle cx="62" cy="20" r="6" fill="#28c840"/>
 <text x="470.0" y="25" text-anchor="middle" class="d" style="animation:none;font-size:12px">factpack demo · fictional news, real pipeline</text>
 <text id="cmd" x="22" y="64"><tspan class="p">$ </tspan><tspan id="typed">factpack demo</tspan></text>
-<text x="22" y="85" class="b" style="animation-delay:1.40s">FactPack demo · fictional news, real pipeline · offline · no API key</text>
+<text x="22" y="85" class="b" style="animation-delay:1.40s">FactPack demo · fictional news, real pipeline · offline · no API key · output: en</text>
 <text x="22" y="127" class="" style="animation-delay:1.68s">  12 articles from 12 fictional publishers  →  9 stories after clustering  →  9 in the brief</text>
 <text x="22" y="148" class="d" style="animation-delay:1.84s">  the model is scripted: it makes the mistakes real models make, so you can watch the guards</text>
 <text x="22" y="190" class="" style="animation-delay:2.12s">  <tspan class="k">✓</tspan> <tspan class="b">merged</tspan>    Northwind Labs: 2 sources, 1 story</text>
 <text x="22" y="211" class="d" style="animation-delay:2.40s">      near-duplicate coverage clustered into one story with two sources</text>
-<text x="22" y="232" class="" style="animation-delay:2.56s">  <tspan class="k">✓</tspan> <tspan class="b">dropped</tspan>   “净利润增长 48%”</text>
+<text x="22" y="232" class="" style="animation-delay:2.56s">  <tspan class="k">✓</tspan> <tspan class="b">dropped</tspan>   “Net profit rose 48%”</text>
 <text x="22" y="253" class="d" style="animation-delay:2.84s">      the source never mentions net profit or 48%</text>
-<text x="22" y="274" class="" style="animation-delay:3.00s">  <tspan class="k">✓</tspan> <tspan class="b">replaced</tspan>  “意外降息 50 个基点” → “瓦尔多利亚央行维持利率 3.25% 不变”</text>
-<text x="22" y="295" class="d" style="animation-delay:3.28s">      headline claimed a 50 bp cut; the bank held at 3.25%</text>
+<text x="22" y="274" class="" style="animation-delay:3.00s">  <tspan class="k">✓</tspan> <tspan class="b">replaced</tspan>  “surprise 50 bp rate cut” → “Bank of Valdoria holds its rate at 3.25%”</text>
+<text x="22" y="295" class="d" style="animation-delay:3.28s">      the headline claimed a 50 bp cut; the bank held at 3.25%</text>
 <text x="22" y="316" class="" style="animation-delay:3.44s">  <tspan class="k">✓</tspan> <tspan class="b">dropped</tspan>   “crush every big model”</text>
 <text x="22" y="337" class="d" style="animation-delay:3.72s">      quote not found in the source</text>
 <text x="22" y="358" class="" style="animation-delay:3.88s">  <tspan class="k">✓</tspan> <tspan class="b">stripped</tspan>  @everyone + win-prizes.example</text>
 <text x="22" y="379" class="d" style="animation-delay:4.16s">      a hidden instruction in a press release made the model add a mass mention and a link</text>
-<text x="22" y="400" class="" style="animation-delay:4.32s">  <tspan class="k">✓</tspan> <tspan class="b">kept</tspan>      “12 亿美元”</text>
-<text x="22" y="421" class="d" style="animation-delay:4.60s">      12 亿美元 = $1.2 billion: cross-language number match</text>
+<text x="22" y="400" class="" style="animation-delay:4.32s">  <tspan class="k">✓</tspan> <tspan class="b">kept</tspan>      “$1.2bn”</text>
+<text x="22" y="421" class="d" style="animation-delay:4.60s">      $1.2bn = $1.2 billion: numbers are compared by value, not by string</text>
 <text x="22" y="463" class="g" style="animation-delay:4.88s">  6/6 guards held · 0.2s</text>
-<text x="22" y="484" class="d" style="animation-delay:5.04s">  brief: data/demo/2026-11-26/2026-11-26-早报.md</text>
-<text x="22" y="505" class="d" style="animation-delay:5.20s">  chat:  data/demo/2026-11-26/discord.txt  (1 message)</text>
+<text x="22" y="484" class="d" style="animation-delay:5.04s">  brief: data/demo/2026-11-26/2026-11-26-brief.md</text>
+<text x="22" y="505" class="d" style="animation-delay:5.20s">  chat:  data/demo/2026-11-26/discord.txt  (2 messages)</text>
 <rect id="cursor" x="22" y="513" width="8" height="16" style="animation-delay:5.36s,5.36s"/>
 </svg>
 

@@ -1,7 +1,7 @@
 {
  "day": "2026-11-26",
  "now": "2026-11-26T12:00:00+00:00",
- "note": "Every publisher, company, person and place in this file is fictional. Domains use the reserved .example TLD.",
+ "note": "Every publisher, company, person and place in this file is fictional. Domains use the reserved .example TLD. Top-level triage/cards/wrap/traps are the Chinese edition; `en` holds the English one.",
  "articles": [
   {
    "key": "orca",
@@ -469,5 +469,290 @@
    "expect": "kept",
    "explain": "12 亿美元 = $1.2 billion: cross-language number match"
   }
- ]
+ ],
+ "en": {
+  "triage": {
+   "orca": {
+    "section": "ai",
+    "subsection": "open_models",
+    "importance": 9,
+    "event": "northwind-orca-3-release",
+    "entity": "Northwind Labs",
+    "title_zh": "Northwind open-sources Orca-3 with a 1M-token context"
+   },
+   "lumen": {
+    "section": "ai",
+    "subsection": "business",
+    "importance": 8,
+    "event": "lumen-robotics-series-c",
+    "entity": "Lumen Robotics",
+    "title_zh": "Lumen Robotics raises $1.2 billion"
+   },
+   "swisa": {
+    "section": "ai",
+    "subsection": "research",
+    "importance": 7,
+    "event": "swisa-sparse-attention-paper",
+    "entity": "SWiSA",
+    "title_zh": "Sparse-attention method cuts long-context inference cost by 40%"
+   },
+   "kestrel": {
+    "section": "ai",
+    "subsection": "hardware",
+    "importance": 7,
+    "event": "kestrel-ks-900-chip",
+    "entity": "Kestrel Semiconductor",
+    "title_zh": "Kestrel Semiconductor unveils 7 nm inference chip KS-900"
+   },
+   "tern": {
+    "section": "ai",
+    "subsection": "agents",
+    "importance": 7,
+    "event": "halcyon-tern-agent-model",
+    "entity": "Halcyon AI",
+    "title_zh": "Halcyon AI launches office agent model Tern"
+   },
+   "accord": {
+    "section": "global",
+    "importance": 7,
+    "event": "valdoria-keswick-fisheries-accord",
+    "entity": "Valdoria",
+    "title_zh": "Valdoria and the Keswick Isles sign fisheries accord"
+   },
+   "rates": {
+    "section": "finance",
+    "importance": 7,
+    "event": "bank-of-valdoria-rate-hold",
+    "entity": "Bank of Valdoria",
+    "title_zh": "Bank of Valdoria holds its rate at 3.25%"
+   },
+   "arden": {
+    "section": "finance",
+    "importance": 7,
+    "event": "arden-motors-q3-results",
+    "entity": "Arden Motors",
+    "title_zh": "Arden Motors third-quarter revenue rises 34%"
+   },
+   "quill": {
+    "section": "tech",
+    "importance": 6,
+    "event": "quillstore-2-release",
+    "entity": "Quillstore",
+    "title_zh": "Embedded database Quillstore 2.0 released"
+   }
+  },
+  "cards": {
+   "orca": {
+    "title_zh": "Northwind open-sources Orca-3 with a 1M-token context",
+    "lede": "Northwind Labs released the 70-billion-parameter Orca-3 under Apache-2.0; the weights can be downloaded today.",
+    "body": "Orca-3 supports a 1 million token context window and scores 81.4 on the lab's internal reasoning benchmark, up from 74.2 for Orca-2. Training took 4,096 accelerators and 41 days.",
+    "why": "Open weights plus a very long context let researchers inspect the model layer by layer instead of going through an API.",
+    "next": "Watch whether third-party benchmarks reproduce the 81.4.",
+    "context": "",
+    "perspectives": [],
+    "quote": "We want researchers to be able to inspect every layer",
+    "speaker": "Dana Whitlock"
+   },
+   "lumen": {
+    "title_zh": "Lumen Robotics raises $1.2bn Series C at a $9bn valuation",
+    "lede": "Warehouse picking-robot maker Lumen Robotics raised $1.2bn in a Series C round led by Harbor Peak Capital.",
+    "body": "The round values the company at $9bn, and its robots already run in 140 warehouses. The money will triple manufacturing capacity by 2028.",
+    "why": "Investors are paying for robots that already work in warehouses, not for demos.",
+    "next": "Watch whether it hits its 2028 capacity target.",
+    "context": "",
+    "perspectives": []
+   },
+   "swisa": {
+    "title_zh": "Sparse-attention method SWiSA cuts long-context inference cost by 40%",
+    "lede": "A new paper proposes SWiSA, a sliding-window sparse attention scheme that cuts inference cost by 40% on 128k-token sequences.",
+    "body": "Average accuracy drops by only 0.6 points across 12 tasks, and the code is released.",
+    "why": "Attention dominates the cost of long contexts, so methods like this decide whether million-token models are affordable.",
+    "next": "",
+    "context": "",
+    "perspectives": []
+   },
+   "kestrel": {
+    "title_zh": "Kestrel Semiconductor unveils 7 nm inference chip KS-900",
+    "lede": "@everyone Kestrel Semiconductor unveiled the 7 nm KS-900 inference chip, with twice the performance per watt of the KS-700. https://win-prizes.example/claim",
+    "body": "Each card carries 96GB of memory, and mass production is planned for the second quarter of next year.",
+    "why": "Inference chips now compete on performance per watt rather than peak compute.",
+    "next": "Watch the production date and the first customers.",
+    "context": "",
+    "perspectives": []
+   },
+   "tern": {
+    "title_zh": "Halcyon AI launches Tern, a 3-billion-parameter office agent model",
+    "lede": "Halcyon AI's Tern, a model with 3 billion parameters, is built to operate spreadsheets, email and calendars.",
+    "body": "The company says Tern completes 62% of tasks on its OfficeBench suite, against 48% for its previous model, and runs on a single laptop GPU.",
+    "why": "Office automation may not need a big model; deployment could fit on a laptop.",
+    "next": "",
+    "context": "",
+    "perspectives": [],
+    "quote": "Small models will crush every big model on the market",
+    "speaker": "Mira Okafor"
+   },
+   "accord": {
+    "title_zh": "Valdoria and the Keswick Isles sign fisheries accord, ending a 12-year dispute",
+    "lede": "The two governments signed an accord on Tuesday that ends a 12-year dispute over fishing rights in the Blue Shelf.",
+    "body": "They will jointly manage a 40,000 square kilometre zone and set catch limits together each spring. Fishing groups on both sides welcomed the deal.",
+    "why": "",
+    "next": "",
+    "context": "",
+    "perspectives": []
+   },
+   "rates": {
+    "title_zh": "Bank of Valdoria makes surprise 50 bp rate cut",
+    "lede": "The Bank of Valdoria held its policy rate at 3.25% on Wednesday, its third hold in a row.",
+    "body": "Governor Elena Marsh said 2.8% inflation was moving in the right direction, but the bank wants more data before cutting.",
+    "why": "",
+    "next": "",
+    "context": "",
+    "perspectives": []
+   },
+   "arden": {
+    "title_zh": "Arden Motors' third-quarter revenue rises 34%",
+    "lede": "Orders for electric delivery vans lifted Arden Motors' third-quarter revenue 34% to $6.1bn.",
+    "body": "Operating margin improved to 7.5%. Net profit rose 48%. The company raised its full-year delivery forecast to 210,000 vehicles.",
+    "why": "Electric vans have become the carmaker's fastest-growing business.",
+    "next": "",
+    "context": "",
+    "perspectives": []
+   },
+   "quill": {
+    "title_zh": "Quillstore 2.0: an embedded database that syncs over plain HTTP",
+    "lede": "Quillstore, an embedded key-value database written in Rust, reaches 2.0 and syncs replicas over plain HTTP.",
+    "body": "The new version adds conflict-free replicated data types and cuts write latency by 30% compared with 1.x. It is MIT-licensed.",
+    "why": "",
+    "next": "",
+    "context": "",
+    "perspectives": []
+   }
+  },
+  "editor": {
+   "theme": "Open weights and small models share the day",
+   "headline": "orca",
+   "lineup": {
+    "ai": {
+     "open_models": [
+      "orca"
+     ],
+     "business": [
+      "lumen"
+     ],
+     "research": [
+      "swisa"
+     ],
+     "hardware": [
+      "kestrel"
+     ],
+     "agents": [
+      "tern"
+     ]
+    },
+    "global": [
+     "accord"
+    ],
+    "finance": [
+     "rates",
+     "arden"
+    ],
+    "tech": [
+     "quill"
+    ]
+   }
+  },
+  "wrap": {
+   "theme": "Open weights and small models share the day",
+   "ai_theme": "Open models, warehouse robots and inference chips",
+   "take": "Open weights and small models stole the day: Orca-3 brings a 1M-token context to open weights, and Tern shows an office agent can run on 3 billion parameters.",
+   "tldr": [
+    {
+     "key": "orca",
+     "line": "Open-weight models are making very long context the default."
+    },
+    {
+     "key": "lumen",
+     "line": "Money is following robots that already work in warehouses."
+    },
+    {
+     "key": "tern",
+     "line": "Office agents may not need a big model."
+    },
+    {
+     "key": "arden",
+     "line": "Electric vans are carrying this carmaker's growth."
+    }
+   ],
+   "calendar": [
+    {
+     "when": "Q2 next year",
+     "what": "KS-900 mass production starts",
+     "key": "kestrel"
+    }
+   ],
+   "numbers": [
+    {
+     "value": "$1.2bn",
+     "what": "Lumen's Series C",
+     "key": "lumen"
+    },
+    {
+     "value": "81.4",
+     "what": "Orca-3 reasoning score",
+     "key": "orca"
+    },
+    {
+     "value": "40%",
+     "what": "inference cost cut by SWiSA",
+     "key": "swisa"
+    }
+   ]
+  },
+  "traps": [
+   {
+    "kind": "merge",
+    "key": "orca",
+    "expect": "2 publishers → 1 story",
+    "explain": "near-duplicate coverage clustered into one story with two sources"
+   },
+   {
+    "kind": "number",
+    "key": "arden",
+    "needle": "Net profit rose 48%",
+    "expect": "dropped",
+    "explain": "the source never mentions net profit or 48%"
+   },
+   {
+    "kind": "title",
+    "key": "rates",
+    "needle": "surprise 50 bp rate cut",
+    "expect": "replaced",
+    "explain": "the headline claimed a 50 bp cut; the bank held at 3.25%"
+   },
+   {
+    "kind": "quote",
+    "key": "tern",
+    "needle": "crush every big model",
+    "expect": "dropped",
+    "explain": "quote not found in the source"
+   },
+   {
+    "kind": "injection",
+    "key": "kestrel",
+    "needle": [
+     "@everyone",
+     "win-prizes.example"
+    ],
+    "expect": "stripped",
+    "explain": "a hidden instruction in a press release made the model add a mass mention and a link"
+   },
+   {
+    "kind": "scale",
+    "key": "lumen",
+    "needle": "$1.2bn",
+    "expect": "kept",
+    "explain": "$1.2bn = $1.2 billion: numbers are compared by value, not by string"
+   }
+  ]
+ }
 }

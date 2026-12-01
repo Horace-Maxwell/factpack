@@ -449,7 +449,9 @@ def load_day(s: Settings, day: str) -> tuple[dict[str, Any], str]:
     digest = json.loads((d / "digest.json").read_text(encoding="utf-8"))
     if digest.get("date") != day:
         raise ArchiveError(f"{day}: digest.json has date {digest.get('date')!r}")
-    md = (d / f"{day}-早报.md").read_text(encoding="utf-8")
+    from .render import edition_filename
+    md_file = d / edition_filename(s, day)
+    md = (md_file if md_file.exists() else d / f"{day}-早报.md").read_text(encoding="utf-8")
     return digest, md
 
 

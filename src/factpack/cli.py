@@ -29,12 +29,13 @@ from .llm import LLM, LLMFatal
 from .pipeline import edit
 from .pool import POOL_FILE, TEXTS_FILE, build_pool, save_texts
 from .process import Seen
-from .render import discord_messages, markdown
+from .render import discord_messages, edition_filename, markdown
 from .util import atomic_write
 
 log = logging.getLogger("factpack")
 
 EXIT_OK, EXIT_USAGE, EXIT_CONFIG, EXIT_NETWORK, EXIT_GATED, EXIT_DELIVERY, EXIT_LLM_ACCOUNT, EXIT_BUSY = 0, 1, 2, 10, 11, 12, 13, 14
+EXIT_FINDINGS = 3  # factpack check: at least one sentence has an unsupported number or quote
 LOW_BALANCE_CNY = 10.0
 
 
@@ -74,7 +75,7 @@ def hold_until_send_time(s: config.Settings) -> None:
 
 def _write_edition(s: config.Settings, day: str, out_dir: Path, digest: dict) -> tuple[Path, list[str]]:
     atomic_write(out_dir / "digest.json", json.dumps(digest, ensure_ascii=False, indent=1))
-    md_path = out_dir / f"{day}-早报.md"
+    md_path = out_dir / edition_filename(s, day)
     atomic_write(md_path, markdown(s, digest))
     msgs = discord_messages(s, digest)
     atomic_write(out_dir / "discord.txt", "\n\n=====\n\n".join(msgs))
@@ -160,7 +161,7 @@ def daily(args: argparse.Namespace) -> int:
         if existing.exists() and not args.rebuild:  # an edition exists: (re)send it, never regenerate silently
             log.info("reusing %s (pass --rebuild to regenerate)", existing)
             digest = json.loads(existing.read_text())
-            md_path = out_dir / f"{day}-早报.md"
+            md_path = out_dir / edition_filename(s, day)
             if not md_path.exists():
                 md_path, _ = _write_edition(s, day, out_dir, digest)
         else:
@@ -190,11 +191,28 @@ def daily(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def check_cmd(args: argparse.Namespace) -> int:
+    """Run the guards on any text against its sources; exit 0 if every sentence is supported, 3 if any is flagged."""
+    from .check import check_text, load_source, render
+    text = sys.stdin.read() if args.draft == "-" else Path(args.draft).expanduser().read_text(encoding="utf-8")
+    if not args.source:
+        log.error("give at least one --source (a file or an article URL) to check against")
+        return EXIT_USAGE
+    try:
+        sources = [load_source(ref, respect_robots=not args.ignore_robots) for ref in args.source]
+    except (OSError, ValueError) as e:
+        log.error("check: %s", e)
+        return EXIT_USAGE
+    report = check_text(text, sources)
+    print(json.dumps(report, ensure_ascii=False, indent=1) if args.json else render(report, color=sys.stdout.isatty()))
+    return EXIT_OK if report["flagged"] == 0 else EXIT_FINDINGS
+
+
 def demo_cmd(args: argparse.Namespace) -> int:
     """Fictional news through the real pipeline with a scripted model; checks every guard; see factpack/demo."""
     from .demo import run
     logging.getLogger("factpack").setLevel(logging.WARNING)
-    return run(Path(args.out) if args.out else None)
+    return run(Path(args.out) if args.out else None, lang=args.lang)
 
 
 def _has_key(s: config.Settings) -> bool:
@@ -237,10 +255,10 @@ def rerender(args: argparse.Namespace) -> int:
         log.error("no digest for %s in %s (run `factpack daily --date %s` first)", day, out_dir, day)
         return EXIT_USAGE
     digest = json.loads((out_dir / "digest.json").read_text())
-    md_path = out_dir / f"{day}-早报.md"
-    sent_md = out_dir / f"{day}-早报.md"
+    md_path = out_dir / edition_filename(s, day)
+    sent_md = out_dir / edition_filename(s, day)
     if (out_dir / "delivered.ok").exists() and not args.force:  # never rewrite what was already sent/archived
-        md_path = out_dir / f"{day}-早报.preview.md"
+        md_path = out_dir / edition_filename(s, day, preview=True)
     atomic_write(md_path, markdown(s, digest))
     msgs = discord_messages(s, digest)
     atomic_write(out_dir / ("discord.preview.txt" if md_path.name.endswith(".preview.md") else "discord.txt"),
@@ -329,7 +347,7 @@ def replay_cmd(args: argparse.Namespace) -> int:
         digest["meta"]["replay"] = {"pool": str(pool_path), "pool_origin": pool.origin, "label": args.label,
                                     "git": rev, "at": datetime.now(tz).isoformat(timespec="seconds")}
         atomic_write(out_dir / "digest.json", json.dumps(digest, ensure_ascii=False, indent=1))
-        atomic_write(out_dir / f"{pool.day}-早报.md", markdown(s, digest))
+        atomic_write(out_dir / edition_filename(s, pool.day), markdown(s, digest))
         print(json.dumps({"day": pool.day, "cards": len(digest["cards"]), "out": str(out_dir),
                           "llm": digest["meta"]["llm"], "timings_s": timings}, ensure_ascii=False))
     return rc
@@ -482,8 +500,15 @@ def _parser() -> argparse.ArgumentParser:
     w = sub.add_parser("warm", help="pre-fetch slow RSSHub routes into today's cache")
     w.add_argument("--date")
     w.set_defaults(func=warm_cmd)
+    ck = sub.add_parser("check", help="check any text's numbers and quotes against its sources (the pipeline's guards)")
+    ck.add_argument("draft", help="file with the text to check, or - for stdin")
+    ck.add_argument("--source", "-s", action="append", help="a source file or article URL (repeatable)")
+    ck.add_argument("--json", action="store_true", help="machine-readable report (for agents and CI)")
+    ck.add_argument("--ignore-robots", action="store_true", help="fetch source URLs even if robots.txt disallows it")
+    ck.set_defaults(func=check_cmd)
     de = sub.add_parser("demo", help="run the real pipeline on fictional news: offline, no API key, ~2 seconds")
     de.add_argument("--out", help="output directory (default: <data dir>/demo)")
+    de.add_argument("--lang", choices=["en", "zh"], default="en", help="output language of the demo brief (default: en)")
     de.set_defaults(func=demo_cmd)
     al = sub.add_parser("alert", help="post a short operational alert to the first delivery target")
     al.add_argument("text")

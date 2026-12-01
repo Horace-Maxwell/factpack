@@ -4,6 +4,9 @@
 brand: FactPack
 timezone: America/New_York   # dates and the send time use this timezone
 
+output:
+  language: zh   # language of the written brief: zh (Simplified Chinese, production) or en (English, preview)
+
 paths:
   data_dir: data            # sqlite + cache + outputs; relative to $FACTPACK_INSTANCE (or the repo without one)
   outbound_media: ~/.openclaw/media/factpack-outbound   # attachments are staged here for the OpenClaw sender
@@ -37,45 +40,48 @@ sections:
     quota: 44
     post: ai
     groups:
-      - {name: 模型与研究, subs: [llm, open_models, research, world_models, multimodal, generative]}
-      - {name: 工具与工程, subs: [agents, tools, infra]}
-      - {name: 落地,       subs: [applications, consumer, science, health, hardware, embodied, autonomous, compute]}
-      - {name: 人与社会,   subs: [people, business, policy, safety, society]}
+      - {name: 模型与研究, name_en: "Models & research", subs: [llm, open_models, research, world_models, multimodal, generative]}
+      - {name: 工具与工程, name_en: "Tools & engineering", subs: [agents, tools, infra]}
+      - {name: 落地, name_en: "In the field",       subs: [applications, consumer, science, health, hardware, embodied, autonomous, compute]}
+      - {name: 人与社会, name_en: "People & society",   subs: [people, business, policy, safety, society]}
     subsections:
-      - {key: llm,          name: 大模型,           emoji: "🧠", max: 3, desc: "前沿闭源模型发布与升级、能力评测与榜单、API 定价"}
-      - {key: open_models,  name: 开源模型,         emoji: "🔓", max: 2, desc: "开放权重模型发布（DeepSeek/Qwen/Llama/Mistral 等）、开源模型生态与下载热度"}
-      - {key: research,     name: 研究前沿,         emoji: "🔬", max: 3, desc: "论文与实验室研究成果、新方法/新架构/新基准（训练、推理、可解释性等）"}
-      - {key: world_models, name: 世界模型,         emoji: "🌍", max: 2, desc: "世界模型、3D/空间智能、仿真与可交互环境"}
-      - {key: multimodal,   name: 视觉与语音,       emoji: "👁️", max: 2, desc: "计算机视觉、语音识别/合成、多模态理解"}
-      - {key: generative,   name: 生成式创作,       emoji: "🎨", max: 2, desc: "图像/视频/音乐/3D 生成模型与创作工具"}
-      - {key: agents,       name: 智能体与编程,     emoji: "🛠️", max: 3, desc: "Agent 产品与框架、coding agent（Claude Code/Codex/Cursor）、MCP、计算机使用"}
-      - {key: tools,        name: 工具与 Skill,     emoji: "🧩", max: 3, desc: "AI 开发工具、Skills/插件生态、SDK、热门开源 AI 项目"}
-      - {key: infra,        name: AI Infra 与部署,  emoji: "🏗️", max: 2, desc: "推理/训练框架（vLLM/SGLang 等）、推理优化、模型服务平台、MLOps、数据工程"}
-      - {key: applications, name: 企业与行业应用,   emoji: "🏭", max: 3, desc: "企业采用、行业落地（金融/法律/制造/零售/教育）、营收与用量数据"}
-      - {key: consumer,     name: 消费级产品,       emoji: "📲", max: 2, desc: "面向个人的 AI 应用与功能（ChatGPT/豆包/Gemini App 等）、用户量与排行"}
-      - {key: science,      name: AI for Science,   emoji: "🧪", max: 2, desc: "AI 用于生物、药物、材料、数学、物理、气候等科学发现"}
-      - {key: health,       name: 医疗健康 AI,      emoji: "🏥", max: 2, desc: "医疗诊断、临床、医药研发、医疗 AI 监管审批"}
-      - {key: hardware,     name: AI 硬件与终端,    emoji: "📱", max: 2, desc: "AI 眼镜、手机、PC、可穿戴、智能家居等终端设备"}
-      - {key: embodied,     name: 具身智能与机器人, emoji: "🦾", max: 2, desc: "人形机器人、机器人基础模型(VLA)、灵巧操作、工业/服务机器人"}
-      - {key: autonomous,   name: 自动驾驶,         emoji: "🚗", max: 2, desc: "Robotaxi、辅助驾驶（FSD/城市 NOA）、自动驾驶模型与监管"}
-      - {key: compute,      name: 算力与芯片,       emoji: "⚡", max: 2, desc: "GPU/ASIC、数据中心、云算力、能源与电力"}
-      - {key: people,       name: 人物与观点,       emoji: "🗣️", max: 3, desc: "AI 领袖/研究者的公开发言、访谈、播客、博客观点"}
-      - {key: business,     name: 产业与资本,       emoji: "💰", max: 3, desc: "融资、并购、营收、IPO、人事变动、商业合作"}
-      - {key: policy,       name: 政策与监管,       emoji: "⚖️", max: 2, desc: "AI 立法与监管、出口管制、版权与诉讼"}
-      - {key: safety,       name: AI 安全与对齐,    emoji: "🛡️", max: 2, desc: "对齐研究、模型安全评估、红队、AI 风险与事故"}
-      - {key: society,      name: 社会影响与就业,   emoji: "👥", max: 2, desc: "AI 对就业、教育、社会与舆论的影响，调查与民意"}
+      - {key: llm,          name: 大模型, name_en: "Frontier models",           emoji: "🧠", max: 3, desc: "前沿闭源模型发布与升级、能力评测与榜单、API 定价"}
+      - {key: open_models,  name: 开源模型, name_en: "Open models",         emoji: "🔓", max: 2, desc: "开放权重模型发布（DeepSeek/Qwen/Llama/Mistral 等）、开源模型生态与下载热度"}
+      - {key: research,     name: 研究前沿, name_en: "Research",         emoji: "🔬", max: 3, desc: "论文与实验室研究成果、新方法/新架构/新基准（训练、推理、可解释性等）"}
+      - {key: world_models, name: 世界模型, name_en: "World models",         emoji: "🌍", max: 2, desc: "世界模型、3D/空间智能、仿真与可交互环境"}
+      - {key: multimodal,   name: 视觉与语音, name_en: "Vision & speech",       emoji: "👁️", max: 2, desc: "计算机视觉、语音识别/合成、多模态理解"}
+      - {key: generative,   name: 生成式创作, name_en: "Generative media",       emoji: "🎨", max: 2, desc: "图像/视频/音乐/3D 生成模型与创作工具"}
+      - {key: agents,       name: 智能体与编程, name_en: "Agents & coding",     emoji: "🛠️", max: 3, desc: "Agent 产品与框架、coding agent（Claude Code/Codex/Cursor）、MCP、计算机使用"}
+      - {key: tools,        name: 工具与 Skill, name_en: "Tools & skills",     emoji: "🧩", max: 3, desc: "AI 开发工具、Skills/插件生态、SDK、热门开源 AI 项目"}
+      - {key: infra,        name: AI Infra 与部署, name_en: "Infra & deployment",  emoji: "🏗️", max: 2, desc: "推理/训练框架（vLLM/SGLang 等）、推理优化、模型服务平台、MLOps、数据工程"}
+      - {key: applications, name: 企业与行业应用, name_en: "Enterprise",   emoji: "🏭", max: 3, desc: "企业采用、行业落地（金融/法律/制造/零售/教育）、营收与用量数据"}
+      - {key: consumer,     name: 消费级产品, name_en: "Consumer apps",       emoji: "📲", max: 2, desc: "面向个人的 AI 应用与功能（ChatGPT/豆包/Gemini App 等）、用户量与排行"}
+      - {key: science,      name: AI for Science, name_en: "AI for science",   emoji: "🧪", max: 2, desc: "AI 用于生物、药物、材料、数学、物理、气候等科学发现"}
+      - {key: health,       name: 医疗健康 AI, name_en: "Health AI",      emoji: "🏥", max: 2, desc: "医疗诊断、临床、医药研发、医疗 AI 监管审批"}
+      - {key: hardware,     name: AI 硬件与终端, name_en: "Devices",    emoji: "📱", max: 2, desc: "AI 眼镜、手机、PC、可穿戴、智能家居等终端设备"}
+      - {key: embodied,     name: 具身智能与机器人, name_en: "Robotics", emoji: "🦾", max: 2, desc: "人形机器人、机器人基础模型(VLA)、灵巧操作、工业/服务机器人"}
+      - {key: autonomous,   name: 自动驾驶, name_en: "Autonomous driving",         emoji: "🚗", max: 2, desc: "Robotaxi、辅助驾驶（FSD/城市 NOA）、自动驾驶模型与监管"}
+      - {key: compute,      name: 算力与芯片, name_en: "Compute & chips",       emoji: "⚡", max: 2, desc: "GPU/ASIC、数据中心、云算力、能源与电力"}
+      - {key: people,       name: 人物与观点, name_en: "People & views",       emoji: "🗣️", max: 3, desc: "AI 领袖/研究者的公开发言、访谈、播客、博客观点"}
+      - {key: business,     name: 产业与资本, name_en: "Business & funding",       emoji: "💰", max: 3, desc: "融资、并购、营收、IPO、人事变动、商业合作"}
+      - {key: policy,       name: 政策与监管, name_en: "Policy & regulation",       emoji: "⚖️", max: 2, desc: "AI 立法与监管、出口管制、版权与诉讼"}
+      - {key: safety,       name: AI 安全与对齐, name_en: "Safety & alignment",    emoji: "🛡️", max: 2, desc: "对齐研究、模型安全评估、红队、AI 风险与事故"}
+      - {key: society,      name: 社会影响与就业, name_en: "Society & work",   emoji: "👥", max: 2, desc: "AI 对就业、教育、社会与舆论的影响，调查与民意"}
   - key: global
     name: 全球
+    name_en: World
     emoji: "🌐"
     quota: 10
     post: main
   - key: finance
     name: 金融
+    name_en: Markets
     emoji: "💹"
     quota: 5
     post: main
   - key: tech
     name: 技术雷达
+    name_en: Tech radar
     emoji: "📡"
     quota: 5
     post: main

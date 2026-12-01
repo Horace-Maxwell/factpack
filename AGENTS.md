@@ -1,0 +1,38 @@
+# AGENTS.md
+
+Guidance for AI coding agents (Claude Code, Codex, Cursor, …) working in this repository.
+
+## Setup and checks
+
+```bash
+uv sync
+uv run ruff check src tests
+uv run pytest -q
+uv run factpack demo          # end-to-end, offline, no key: must print "6/6 guards held"
+uv run factpack demo --lang zh
+```
+
+All three must pass before you call a change done.
+
+## Layout
+
+- `src/factpack/`: the package. `pipeline.py` drives one edition; `editorial.py` holds triage, editor, card writing
+  and the grounding guards; `render.py` the chat and Markdown editions; `i18n.py` the output-language labels;
+  `check.py` the standalone `factpack check`; `demo/` the offline demo and its fictional fixture.
+- `src/factpack/defaults/`: shipped settings, the source catalog and prompts. A user's own settings live in their
+  instance directory (`$FACTPACK_INSTANCE`), never here.
+- `eval/`: golden days, the baseline report and the eval harness docs. `eval/runs/` is git-ignored.
+- `skills/factpack/SKILL.md`: the agent skill (source of truth for agent-facing usage); `.claude-plugin/` and
+  `.codex-plugin/` package it.
+- `docs/assets/src/`: sources of the README images; `sh docs/assets/src/render.sh` re-renders them.
+
+## Rules
+
+- Guards are deterministic code. Don't weaken a check to make a test pass; add a test for the case instead.
+- Model output is untrusted: it goes through `clean_llm_text` and the grounding checks before anything is published.
+- Changes to selection, prompts, clustering or grounding need an eval run (see CONTRIBUTING.md).
+- Network code uses `factpack.net` (public hosts only, robots.txt, per-host limits). Never send a credential to a
+  host matched by substring.
+- No real collected news in this repository: no digests, cards or archive content. The demo uses fictional
+  publishers on `.example` domains.
+- Keep plugin and skill versions equal to `pyproject.toml` (a test checks this).

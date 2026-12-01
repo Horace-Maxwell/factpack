@@ -35,7 +35,8 @@ jobs:
           cd /tmp
           /tmp/wheel-env/bin/factpack --version
           /tmp/wheel-env/bin/factpack status
-          /tmp/wheel-env/bin/factpack demo --out /tmp/demo   # end-to-end, offline, no key
+          /tmp/wheel-env/bin/factpack demo --out /tmp/demo   # end-to-end, offline, no key (English)
+          /tmp/wheel-env/bin/factpack demo --lang zh --out /tmp/demo-zh
           /tmp/wheel-env/bin/python -c "from factpack import config; s = config.load(); assert len(s.sources) > 300"
 
   secrets:

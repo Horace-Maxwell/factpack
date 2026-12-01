@@ -27,8 +27,12 @@ from ..text import canonical_url
 FIXTURE = Path(__file__).with_name("fixture.json")
 
 
-def load_fixture() -> dict[str, Any]:
-    return json.loads(FIXTURE.read_text())
+def load_fixture(lang: str = "en") -> dict[str, Any]:
+    """The fixture for one output language: shared articles plus that language's scripted model answers."""
+    fx = json.loads(FIXTURE.read_text())
+    if lang != "zh":
+        fx.update(fx[lang])
+    return fx
 
 
 class ScriptedLLM:
@@ -147,7 +151,7 @@ LABEL = {"merge": "merged", "number": "dropped", "title": "replaced", "quote": "
          "scale": "kept"}
 
 
-def run(out: Path | None = None, color: bool | None = None) -> int:
+def run(out: Path | None = None, color: bool | None = None, lang: str = "en") -> int:
     from ..cli import _write_edition  # late import: cli imports this module lazily too
     color = sys.stdout.isatty() if color is None else color
 
@@ -155,8 +159,9 @@ def run(out: Path | None = None, color: bool | None = None) -> int:
         return f"\033[{code}m{s}\033[0m" if color else s
 
     t0 = time.time()
-    fx = load_fixture()
+    fx = load_fixture(lang)
     s = config.load()
+    s.raw.setdefault("output", {})["language"] = lang
     out = out or s.data_dir / "demo"
     day_dir = out / fx["day"]
     day_dir.mkdir(parents=True, exist_ok=True)
@@ -172,7 +177,7 @@ def run(out: Path | None = None, color: bool | None = None) -> int:
     checks = check(fx, digest, llm)
     publishers = len({a["source_name"] for a in fx["articles"]})
 
-    print(c("1", "FactPack demo") + c("2", " · fictional news, real pipeline · offline · no API key"))
+    print(c("1", "FactPack demo") + c("2", f" · fictional news, real pipeline · offline · no API key · output: {lang}"))
     print()
     print(f"  {len(fx['articles'])} articles from {publishers} fictional publishers  →  "
           f"{digest['meta']['clusters']} stories after clustering  →  {len(digest['cards'])} in the brief")

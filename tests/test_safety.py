@@ -1,5 +1,6 @@
 """Grounding, output sanitizing, network safety, LLM-shape robustness, delivery idempotency, config precedence."""
 import json
+import re
 from datetime import datetime, timezone
 
 import pytest
@@ -370,9 +371,68 @@ def test_demo_runs_offline_and_every_guard_holds(tmp_path, monkeypatch, capsys):
     def no_network(*a, **k):
         raise AssertionError("the demo must not touch the network")
     monkeypatch.setattr(socket, "getaddrinfo", no_network)
-    assert run(tmp_path, color=False) == 0
+    assert run(tmp_path, color=False, lang="zh") == 0
     out = capsys.readouterr().out
     assert "6/6 guards held" in out
     md = next(tmp_path.glob("*/*.md")).read_text()
     assert "净利润增长 48%" not in md and "@everyone" not in md and "win-prizes.example" not in md
     assert "瓦尔多利亚央行维持利率 3.25% 不变" in md and "12 亿美元" in md
+
+
+def test_demo_in_chinese_still_holds(tmp_path, capsys):
+    from factpack.demo import run
+    assert run(tmp_path, color=False, lang="zh") == 0
+    assert "6/6 guards held" in capsys.readouterr().out
+    assert next(tmp_path.glob("*/*-早报.md")).exists()
+
+
+def test_english_edition_labels_and_guards(tmp_path, capsys):
+    from factpack.demo import run
+    assert run(tmp_path, color=False, lang="en") == 0
+    md = next(tmp_path.glob("*/*-brief.md")).read_text()
+    assert "# Morning brief · Thursday, 2026-11-26" in md and "**Why it matters**: " in md
+    assert "Net profit rose 48%" not in md and "1 sentence(s) cut" in md
+    assert "Bank of Valdoria holds its rate at 3.25%" in md and "$1.2bn" in md
+    assert not re.search(r"[早报为什么重要来源印证]", md.replace("飞隼半导体", ""))
+
+
+def test_english_sentences_are_cut_one_at_a_time():
+    out = grounded(_card(body="Operating margin improved to 7.5%. Net profit rose 48%. Deliveries hit 210,000."),
+                   "margin improved to 7.5%; forecast raised to 210,000 vehicles")
+    assert out["body"] == "Operating margin improved to 7.5%. Deliveries hit 210,000."
+    assert out["_dropped_facts"] == [" Net profit rose 48%."]
+
+
+def test_system_prompt_adds_language_rule_only_for_english():
+    from factpack import config
+    s = config.load()
+    assert editorial.system_prompt(s) == editorial.SYSTEM
+    s.raw["output"]["language"] = "en"
+    assert "OUTPUT LANGUAGE: English" in editorial.system_prompt(s) and editorial.cap(s, 100) == 220
+
+
+def test_check_flags_numbers_quotes_and_markup():
+    from factpack.check import check_text
+    src = ['Revenue rose 34% to $6.1 billion. "We are seeing record demand for vans," the CFO said. 12 亿元订单。']
+    rep = check_text('Revenue grew 34% to $6.1bn. Profit jumped 48%. He said "we are seeing record demand for vans".\n'
+                     'She said "prices will double next year".\n订单 1.2 billion yuan。\n@everyone https://x.example', src)
+    def by(prefix):
+        return next(r for r in rep["sentences"] if r["text"].startswith(prefix))
+    assert by("Revenue grew")["ok"] and by('He said "we')["ok"] and by("订单 1.2")["ok"]  # 12 亿 = 1.2 billion
+    assert by("Profit jumped")["unsupported_numbers"] == ["48"]
+    assert by('She said "prices')["untraced_quotes"] == ["prices will double next year"]
+    assert rep["flagged"] == 2 and rep["markup"] == 1 and not rep["ok"]
+    assert "48" not in rep["clean_text"] and "@everyone" not in rep["clean_text"]
+
+
+def test_check_cli_exit_codes(tmp_path, capsys):
+    from factpack import cli
+    (tmp_path / "src.txt").write_text("Sales rose 7% to 120 units.")
+    (tmp_path / "good.txt").write_text("Sales rose 7%.")
+    (tmp_path / "bad.txt").write_text("Sales rose 9%.")
+    assert cli.main(["check", str(tmp_path / "good.txt"), "-s", str(tmp_path / "src.txt")]) == cli.EXIT_OK
+    capsys.readouterr()
+    assert cli.main(["check", str(tmp_path / "bad.txt"), "-s", str(tmp_path / "src.txt"), "--json"]) == cli.EXIT_FINDINGS
+    rep = json.loads(capsys.readouterr().out)
+    assert rep["flagged"] == 1 and rep["sentences"][0]["unsupported_numbers"] == ["9"]
+    assert cli.main(["check", str(tmp_path / "bad.txt")]) == cli.EXIT_USAGE

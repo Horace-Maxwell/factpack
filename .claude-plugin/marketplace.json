@@ -1,0 +1,24 @@
+{
+  "name": "factpack",
+  "owner": {
+    "name": "Horace Maxwell",
+    "url": "https://github.com/Horace-Maxwell"
+  },
+  "metadata": {
+    "description": "Marketplace hosting the FactPack plugin."
+  },
+  "plugins": [
+    {
+      "name": "factpack",
+      "description": "Fact-check any AI-written text's numbers and quotes against its sources, and build a self-checking daily AI news brief.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Horace Maxwell",
+        "url": "https://github.com/Horace-Maxwell"
+      },
+      "source": "./",
+      "category": "productivity",
+      "homepage": "https://github.com/Horace-Maxwell/factpack"
+    }
+  ]
+}

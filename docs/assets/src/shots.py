@@ -54,15 +54,20 @@ def chat_html(text: str) -> str:
     return "\n".join(out)
 
 
-with tempfile.TemporaryDirectory() as tmp:
-    with contextlib.redirect_stdout(io.StringIO()):
-        assert run(Path(tmp), color=False) == 0
-    day = next(Path(tmp).iterdir())
-    chat = (day / "discord.txt").read_text().split("\n\n=====\n\n")[0]
-    md = (day / f"{day.name}-早报.md").read_text()
+def demo_output(lang: str) -> tuple[str, str, str]:
+    """(day, first chat message, full Markdown edition) from a real demo run."""
+    with tempfile.TemporaryDirectory() as tmp:
+        with contextlib.redirect_stdout(io.StringIO()):
+            assert run(Path(tmp), color=False, lang=lang) == 0
+        day = next(Path(tmp).iterdir())
+        chat = (day / "discord.txt").read_text().split("\n\n=====\n\n")[0]
+        md = next(day.glob("*.md")).read_text()
+        return day.name, chat, md
+
 
 FONT = '-apple-system, "SF Pro Text", "Segoe UI", "PingFang SC", "Noto Sans SC", sans-serif'
-(HERE / "shot-chat.html").write_text(f"""<!doctype html><meta charset="utf-8"><style>
+def chat_page(name: str, chat: str, when: str) -> None:
+    (HERE / name).write_text(f"""<!doctype html><meta charset="utf-8"><style>
 * {{ box-sizing: border-box; margin: 0; padding: 0; }}
 body {{ width: 820px; height: 1000px; background: transparent; font: 15px/1.5 {FONT}; padding: 10px; }}
 .win {{ height: 980px; display: grid; grid-template-columns: 62px 190px 1fr; border-radius: 14px; overflow: hidden;
@@ -90,7 +95,7 @@ body {{ width: 820px; height: 1000px; background: transparent; font: 15px/1.5 {F
 <div class="rail"><div class="s on">{mark(30)}</div><div class="s"></div><div class="s"></div></div>
 <div class="side"><h4>Newsroom</h4><div class="grp">Text channels</div><div class="ch"># general</div><div class="ch on"># morning-brief</div><div class="ch"># alerts</div></div>
 <div class="main"><div class="top"># morning-brief <span>· delivered by factpack daily --send</span></div>
-<div class="msg"><div>{mark(44)}</div><div><div class="who"><b>FactPack</b><span class="bot">BOT</span><small>Today at 9:00 AM</small></div>
+<div class="msg"><div>{mark(44)}</div><div><div class="who"><b>FactPack</b><span class="bot">BOT</span><small>{when}</small></div>
 <div class="body">{chat_html(chat)}</div></div></div></div></div>""")
 
 STYLE = f"""<style>
@@ -113,7 +118,10 @@ def edition(name: str, text: str, title: str, height: int = 1000) -> None:
 <div class="doc">{body}</div></div>""")
 
 
-edition("shot-edition.html", md, f"{day.name}-早报.md")
-i = md.index("## 💹")
-edition("shot-edition-finance.html", md[i:], f"{day.name}-早报.md · 金融", height=860)
+for lang, suffix, when in (("en", "", "Today at 9:00 AM"), ("zh", "-zh", "今天 09:00")):
+    day, chat, md = demo_output(lang)
+    chat_page(f"shot-chat{suffix}.html", chat, when)
+    edition(f"shot-edition{suffix}.html", md, next(n for n in [f"{day}-brief.md" if lang == "en" else f"{day}-早报.md"]))
+    i = md.index("## 💹")
+    edition(f"shot-edition-finance{suffix}.html", md[i:], f"{day}-{'brief' if lang == 'en' else '早报'}.md · {'Markets' if lang == 'en' else '金融'}", height=860)
 print("ok")

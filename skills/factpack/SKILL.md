@@ -1,0 +1,71 @@
+---
+name: factpack
+version: "0.1.0"
+description: "Fact-check any AI-written text's numbers and quotes against its sources, or build FactPack's self-checking daily AI news brief. Use when the user asks to verify a summary, newsletter, report or answer against the articles it cites, or to run the FactPack demo or brief."
+argument-hint: 'factpack check my summary against these links | factpack demo | factpack daily brief'
+allowed-tools: Bash, Read, Write
+homepage: https://github.com/Horace-Maxwell/factpack
+repository: https://github.com/Horace-Maxwell/factpack
+author: Horace-Maxwell
+license: Apache-2.0
+user-invocable: true
+---
+
+# FactPack
+
+FactPack's guards are deterministic code: every number in a text must appear in the cited sources (compared by
+value, so `12 亿`, `1.2 billion` and `$1.2bn` match), quoted passages must be found in a source, and mentions, links
+and markup are flagged. They do not judge claims without numbers or quotes; say so when you report results.
+
+## Run the CLI
+
+Use the first that works:
+
+1. `factpack ...` if it is on PATH.
+2. `uv run --project <repo> factpack ...`, where `<repo>` is the directory two levels above this skill's directory
+   (it contains `pyproject.toml`).
+3. `uvx --from git+https://github.com/Horace-Maxwell/factpack factpack ...`
+
+Python 3.12+ and [uv](https://docs.astral.sh/uv/) are needed. `check` and `demo` need no API key.
+
+## Fact-check a text against its sources
+
+When the user asks you to verify a summary, a draft, a report or your own answer:
+
+1. Save the text to a file (for example `draft.md`). Use only sources the user gave you or the text itself cites;
+   never invent one.
+2. Run `factpack check draft.md -s <url-or-file> -s <url-or-file> --json`.
+   Exit code 0: every sentence passed. Exit code 3: at least one sentence was flagged. Exit code 1: bad input
+   (for example a source URL that could not be read).
+3. For each flagged sentence (`"ok": false`): fix the number or quote from the source, or remove the sentence.
+   `unsupported_numbers` lists the numbers found in no source; `untraced_quotes` lists quotes found in no source;
+   `markup` lists mentions or links that would be stripped before publishing.
+4. Run the check again until it exits 0, then tell the user what you changed and that claims without numbers or
+   quotes were not checked.
+
+Source URLs are fetched politely: robots.txt is respected and only public hosts are allowed. Pass
+`--ignore-robots` only if the user explicitly asks.
+
+As a library: `from factpack.check import check_text; report = check_text(text, [source_text, ...])`.
+
+## Show how the guards work
+
+`factpack demo` runs the real pipeline offline on 12 fictional articles with a scripted model that invents a number,
+writes a wrong headline, misquotes a CEO and obeys a prompt injection. It prints which guard caught each one and
+writes a full brief to `data/demo/`. Add `--lang zh` for the Chinese edition.
+
+## Build the daily brief
+
+Needs an LLM key in the environment (for example `FACTPACK_DEEPSEEK_API_KEY`; any OpenAI-compatible provider works).
+
+- `factpack status` shows what is configured.
+- `factpack daily` builds today's brief into `data/out/<date>/` and sends nothing.
+- `factpack daily --send` delivers to the configured Discord, Telegram or WhatsApp targets. It posts messages for the
+  user, so ask before running it.
+- The brief is written in Simplified Chinese by default; set `output.language: en` in the instance settings for the
+  English preview.
+
+## Measure a change
+
+`factpack replay --date <day> --out eval/runs/<name>` re-runs a past day's frozen input through the current
+pipeline; `factpack eval metrics|recall|pairwise-prepare` score it. See `eval/README.en.md` in the repository.

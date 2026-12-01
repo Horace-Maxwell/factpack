@@ -8,85 +8,85 @@ h3 { font-size: 16px; margin: 14px 0 4px; } h4 { font-size: 15.5px; margin: 12px
 blockquote { margin: 8px 0; padding: 0 12px; border-left: 4px solid #d1d9e0; color: #59636e; } a { color: #0969da; text-decoration: none; }
 ol, ul { padding-left: 22px; margin: 6px 0; } li { margin: 3px 0; } p { margin: 6px 0; } sub { color: #59636e; font-size: 12.5px; }
 </style><div class="win"><div class="bar">
-<i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>&nbsp;2026-11-26-早报.md</div>
-<div class="doc"><h1>早报 · 2026-11-26 周四</h1>
-<p><sub>约 2 分钟读完 · AI 5 · 全球 1 · 金融 2 · 技术雷达 1</sub></p>
+<i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>&nbsp;2026-11-26-brief.md</div>
+<div class="doc"><h1>Morning brief · Thursday, 2026-11-26</h1>
+<p><sub>2 min read · AI 5 · World 1 · Markets 2 · Tech radar 1</sub></p>
 <blockquote>
-<p><strong>今日一句话</strong>　开放权重与小模型同日发力</p>
+<p><strong>Today in one line</strong>: Open weights and small models share the day</p>
 </blockquote>
-<h2>⚡ 一分钟版</h2>
+<h2>⚡ In one minute</h2>
 <ol>
-<li><strong>Northwind 开源 Orca-3，上下文长度达 100 万 token</strong> — 开放权重模型开始把超长上下文做成标配。（AI·开源模型）</li>
-<li><strong>Lumen Robotics 完成 12 亿美元 C 轮融资，估值 90 亿美元</strong> — 资本开始为已经落地的仓储机器人买单。（AI·产业与资本）</li>
-<li><strong>Halcyon AI 发布 30 亿参数办公智能体模型 Tern</strong> — 办公智能体不一定要大模型。（AI·智能体与编程）</li>
-<li><strong>Arden Motors 三季度营收增长 34%</strong> — 电动货车撑起了这家车企的增长。（金融）</li>
+<li><strong>Northwind open-sources Orca-3 with a 1M-token context</strong> — Open-weight models are making very long context the default. (AI·Open models)</li>
+<li><strong>Lumen Robotics raises $1.2bn Series C at a $9bn valuation</strong> — Money is following robots that already work in warehouses. (AI·Business &amp; funding)</li>
+<li><strong>Halcyon AI launches Tern, a 3-billion-parameter office agent model</strong> — Office agents may not need a big model. (AI·Agents &amp; coding)</li>
+<li><strong>Arden Motors' third-quarter revenue rises 34%</strong> — Electric vans are carrying this carmaker's growth. (Markets)</li>
 </ol>
 <h2>🤖 AI</h2>
 <blockquote>
-<p><strong>AI 一句话</strong>　开源模型、仓储机器人和推理芯片</p>
+<p><strong>AI in one line</strong>: Open models, warehouse robots and inference chips</p>
 </blockquote>
-<h3>模型与研究</h3>
-<h4>🔓 开源模型</h4>
-<h5>Northwind 开源 Orca-3，上下文长度达 100 万 token</h5>
+<h3>Models &amp; research</h3>
+<h4>🔓 Open models</h4>
+<h5>Northwind open-sources Orca-3 with a 1M-token context</h5>
 <blockquote>
-<p>「我们希望研究者能检查每一层（We want researchers to be able to inspect every layer）」—— Dana Whitlock</p>
+<p>“We want researchers to be able to inspect every layer” — Dana Whitlock</p>
 </blockquote>
-<p>Orca-3 支持 100 万 token 的上下文窗口，在该实验室内部推理基准上得分 81.4，前代 Orca-2 为 74.2。训练用了 4096 块加速卡，历时 41 天。</p>
-<p><strong>为什么重要</strong>　开放权重加超长上下文，研究者可以逐层检查模型，不必依赖 API。<br />
-<strong>接下来</strong>　看第三方基准能否复现 81.4 这个成绩。</p>
-<p><sub><a href="https://northwind.example/blog/orca-3">Northwind Labs Blog</a> · <a href="https://dailycircuit.example/2026/11/northwind-orca-3">The Daily Circuit</a> · 2 家来源印证 · 11-26</sub></p>
-<h4>🔬 研究前沿</h4>
-<h5>稀疏注意力新方法 SWiSA：长上下文推理成本降低 40%</h5>
-<p>12 项任务的平均准确率只下降 0.6 个百分点，代码已开源。</p>
-<p><strong>为什么重要</strong>　长上下文的主要开销在注意力计算，这类方法决定百万 token 模型用不用得起。</p>
-<p><sub><a href="https://openpapers.example/abs/2611.01234">OpenPapers</a> · 官方发布 · 11-26</sub></p>
-<h3>工具与工程</h3>
-<h4>🛠️ 智能体与编程</h4>
-<h5>Halcyon AI 发布 30 亿参数办公智能体模型 Tern</h5>
-<p>公司称 Tern 在自家 OfficeBench 上完成 62% 的任务，前代模型为 48%，一块笔记本 GPU 就能运行。</p>
-<p><strong>为什么重要</strong>　办公自动化未必需要大模型，部署成本可能降到一台笔记本。</p>
-<p><sub><a href="https://halcyon.example/blog/tern">Halcyon AI</a> · 官方发布 · 11-26</sub></p>
-<h3>落地</h3>
-<h4>📱 AI 硬件与终端</h4>
-<h5>飞隼半导体发布 7 纳米推理芯片 KS-900</h5>
-<p>单卡显存 96GB，预计明年第二季度量产。</p>
-<p><strong>为什么重要</strong>　推理芯片的竞争点正在从峰值算力转向每瓦性能。<br />
-<strong>接下来</strong>　关注量产时间和首批客户。</p>
-<p><sub><a href="https://kestrel-semi.example/news/ks-900">飞隼半导体</a> · 官方发布 · 11-26</sub></p>
-<h3>人与社会</h3>
-<h4>💰 产业与资本</h4>
-<h5>Lumen Robotics 完成 12 亿美元 C 轮融资，估值 90 亿美元</h5>
-<p>公司估值 90 亿美元，机器人已在 140 个仓库运行。新资金将用于在 2028 年前把产能提高到三倍。</p>
-<p><strong>为什么重要</strong>　资本押注的是已经在仓库里干活的机器人，而不是演示视频。<br />
-<strong>接下来</strong>　看它能否按计划在 2028 年前扩产。</p>
-<p><sub><a href="https://lumen-robotics.example/news/series-c">Lumen Robotics Newsroom</a> · <a href="https://ventureledger.example/deals/lumen-robotics-series-c">Venture Ledger</a> · 2 家来源印证 · 11-26</sub></p>
-<h2>🌐 全球</h2>
-<h4>瓦尔多利亚与基斯威克群岛签署渔业协议，结束 12 年争端</h4>
-<p>根据协议，双方将共管一片 4 万平方公里的海域，每年春季共同确定捕捞上限。两国渔业团体都表示欢迎。</p>
-<p><sub><a href="https://meridiantimes.example/world/blue-shelf-accord">The Meridian Times</a> · 单一信源 · 11-26</sub></p>
-<h2>💹 金融</h2>
-<h4>瓦尔多利亚央行维持利率 3.25% 不变</h4>
-<p>行长 Elena Marsh 表示，2.8% 的通胀正在朝正确方向发展，但降息前还要等更多数据。</p>
-<p><sub><a href="https://cbv.example/press/2026-11-26">Bank of Valdoria</a> · 官方发布 · 11-26</sub></p>
-<h4>Arden Motors 三季度营收增长 34%</h4>
-<p>营业利润率升至 7.5%。公司把全年交付预期上调至 21 万辆。</p>
-<p><strong>为什么重要</strong>　电动货车成了这家车企增长最快的业务。</p>
-<p><sub><a href="https://ardenmotors.example/ir/q3-2026">Arden Motors Investor Re</a> · <a href="https://marketwire.example/markets/arden-motors-q3">Market Wire</a> · 2 家来源印证 · 11-26 · ✂ 核验删去 1 句（数字在来源中找不到）</sub></p>
-<h2>📡 技术雷达</h2>
-<h4>嵌入式数据库 Quillstore 2.0 发布：通过普通 HTTP 同步</h4>
-<p>新版加入无冲突复制数据类型（CRDT），写入延迟比 1.x 降低 30%，采用 MIT 许可。</p>
-<p><sub><a href="https://devboard.example/item/48211">DevBoard</a> · 社区信源，待核实 · 11-26</sub></p>
-<h2>🧭 收尾</h2>
-<p><strong>今日判断</strong>　开放权重和小模型在同一天抢了风头：Orca-3 把百万 token 上下文放进开放权重，Tern 说明办公智能体用 30 亿参数就够。</p>
-<p><strong>接下来</strong></p>
+<p>Orca-3 supports a 1 million token context window and scores 81.4 on the lab's internal reasoning benchmark, up from 74.2 for Orca-2. Training took 4,096 accelerators and 41 days.</p>
+<p><strong>Why it matters</strong>: Open weights plus a very long context let researchers inspect the model layer by layer instead of going through an API.<br />
+<strong>What's next</strong>: Watch whether third-party benchmarks reproduce the 81.4.</p>
+<p><sub><a href="https://northwind.example/blog/orca-3">Northwind Labs Blog</a> · <a href="https://dailycircuit.example/2026/11/northwind-orca-3">The Daily Circuit</a> · 2 sources agree · Nov 26</sub></p>
+<h4>🔬 Research</h4>
+<h5>Sparse-attention method SWiSA cuts long-context inference cost by 40%</h5>
+<p>Average accuracy drops by only 0.6 points across 12 tasks, and the code is released.</p>
+<p><strong>Why it matters</strong>: Attention dominates the cost of long contexts, so methods like this decide whether million-token models are affordable.</p>
+<p><sub><a href="https://openpapers.example/abs/2611.01234">OpenPapers</a> · official release · Nov 26</sub></p>
+<h3>Tools &amp; engineering</h3>
+<h4>🛠️ Agents &amp; coding</h4>
+<h5>Halcyon AI launches Tern, a 3-billion-parameter office agent model</h5>
+<p>The company says Tern completes 62% of tasks on its OfficeBench suite, against 48% for its previous model, and runs on a single laptop GPU.</p>
+<p><strong>Why it matters</strong>: Office automation may not need a big model; deployment could fit on a laptop.</p>
+<p><sub><a href="https://halcyon.example/blog/tern">Halcyon AI</a> · official release · Nov 26</sub></p>
+<h3>In the field</h3>
+<h4>📱 Devices</h4>
+<h5>Kestrel Semiconductor unveils 7 nm inference chip KS-900</h5>
+<p>Each card carries 96GB of memory, and mass production is planned for the second quarter of next year.</p>
+<p><strong>Why it matters</strong>: Inference chips now compete on performance per watt rather than peak compute.<br />
+<strong>What's next</strong>: Watch the production date and the first customers.</p>
+<p><sub><a href="https://kestrel-semi.example/news/ks-900">飞隼半导体</a> · official release · Nov 26</sub></p>
+<h3>People &amp; society</h3>
+<h4>💰 Business &amp; funding</h4>
+<h5>Lumen Robotics raises $1.2bn Series C at a $9bn valuation</h5>
+<p>The round values the company at $9bn, and its robots already run in 140 warehouses. The money will triple manufacturing capacity by 2028.</p>
+<p><strong>Why it matters</strong>: Investors are paying for robots that already work in warehouses, not for demos.<br />
+<strong>What's next</strong>: Watch whether it hits its 2028 capacity target.</p>
+<p><sub><a href="https://lumen-robotics.example/news/series-c">Lumen Robotics Newsroom</a> · <a href="https://ventureledger.example/deals/lumen-robotics-series-c">Venture Ledger</a> · 2 sources agree · Nov 26</sub></p>
+<h2>🌐 World</h2>
+<h4>Valdoria and the Keswick Isles sign fisheries accord, ending a 12-year dispute</h4>
+<p>They will jointly manage a 40,000 square kilometre zone and set catch limits together each spring. Fishing groups on both sides welcomed the deal.</p>
+<p><sub><a href="https://meridiantimes.example/world/blue-shelf-accord">The Meridian Times</a> · single source · Nov 26</sub></p>
+<h2>💹 Markets</h2>
+<h4>Bank of Valdoria holds its rate at 3.25%</h4>
+<p>Governor Elena Marsh said 2.8% inflation was moving in the right direction, but the bank wants more data before cutting.</p>
+<p><sub><a href="https://cbv.example/press/2026-11-26">Bank of Valdoria</a> · official release · Nov 26</sub></p>
+<h4>Arden Motors' third-quarter revenue rises 34%</h4>
+<p>Operating margin improved to 7.5%. The company raised its full-year delivery forecast to 210,000 vehicles.</p>
+<p><strong>Why it matters</strong>: Electric vans have become the carmaker's fastest-growing business.</p>
+<p><sub><a href="https://ardenmotors.example/ir/q3-2026">Arden Motors Investor Re</a> · <a href="https://marketwire.example/markets/arden-motors-q3">Market Wire</a> · 2 sources agree · Nov 26 · ✂ 1 sentence(s) cut: number not in any source</sub></p>
+<h2>📡 Tech radar</h2>
+<h4>Quillstore 2.0: an embedded database that syncs over plain HTTP</h4>
+<p>The new version adds conflict-free replicated data types and cuts write latency by 30% compared with 1.x. It is MIT-licensed.</p>
+<p><sub><a href="https://devboard.example/item/48211">DevBoard</a> · community source, unverified · Nov 26</sub></p>
+<h2>🧭 Wrap-up</h2>
+<p><strong>Today's take</strong>: Open weights and small models stole the day: Orca-3 brings a 1M-token context to open weights, and Tern shows an office agent can run on 3 billion parameters.</p>
+<p><strong>What's next</strong></p>
 <ul>
-<li><code>明年二季度</code> 飞隼 KS-900 量产</li>
+<li><code>Q2 next year</code> KS-900 mass production starts</li>
 </ul>
-<p><strong>今日数字</strong></p>
+<p><strong>By the numbers</strong></p>
 <ul>
-<li><strong>12 亿美元</strong>　Lumen 的 C 轮融资</li>
-<li><strong>81.4</strong>　Orca-3 推理基准得分</li>
-<li><strong>40%</strong>　SWiSA 降低的推理成本</li>
+<li><strong>$1.2bn</strong>: Lumen's Series C</li>
+<li><strong>81.4</strong>: Orca-3 reasoning score</li>
+<li><strong>40%</strong>: inference cost cut by SWiSA</li>
 </ul>
 <hr />
-<p><sub>FactPack · 2026-11-26T07:00:00-05:00 · 12/12 个信源 · 12 条新鲜候选 → 9 条入选 · 模型 deepseek（5 次调用）</sub></p></div></div>
+<p><sub>FactPack · 2026-11-26T07:00:00-05:00 · 12/12 sources · 12 fresh candidates → 9 selected · model deepseek (5 calls)</sub></p></div></div>

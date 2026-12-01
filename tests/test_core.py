@@ -95,3 +95,21 @@ def test_report_blocks_use_overview_and_point_to_attachment():
     assert b[0].startswith("## 🗓️ 2026 年第 48 周周报") and "覆盖 7 天" in b[0]
     assert "**本周主线**" in b[1] and "**一句话总结**" in b[2]
     assert "每日主题" not in "\n".join(b[1:-1]) and "附件" in b[-1]
+
+
+def test_agent_skill_and_plugin_manifests_match_the_package():
+    import json
+    import re
+    import tomllib
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    version = tomllib.loads((root / "pyproject.toml").read_text())["project"]["version"]
+    manifests = [json.loads((root / p).read_text()) for p in
+                 (".claude-plugin/plugin.json", ".codex-plugin/plugin.json")]
+    market = json.loads((root / ".claude-plugin/marketplace.json").read_text())
+    skill = (root / "skills/factpack/SKILL.md").read_text()
+    front = skill.split("---")[1]
+    assert all(m["name"] == "factpack" and m["version"] == version for m in manifests)
+    assert market["plugins"][0]["version"] == version
+    assert re.search(r'^name: factpack$', front, re.M) and f'version: "{version}"' in front
+    assert all("email" not in m["author"] for m in manifests)

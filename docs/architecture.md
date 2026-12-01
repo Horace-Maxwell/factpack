@@ -25,6 +25,9 @@ fetch (defaults/sources*.yaml) ─► fresh_items ─► pool.json.gz ─► clu
 | `render.py`, `deliver.py`, `reports.py` | Markdown and chat rendering; delivery to Discord webhooks, Telegram, or Discord/WhatsApp via OpenClaw, with a per-message ledger (retries never double-send); weekly and monthly reports |
 | `archive.py`, `site.py`, `summaries.py` | Git archive with sanitization and secret scan, browsable indexes, LLM-written weekly and monthly summaries |
 | `evolve.py` | Source health (auto-disable/re-enable), publisher feed discovery, people discovery, taxonomy signals |
+| `i18n.py` | Output language: labels, dates and section names for the written brief (`zh` production, `en` preview) |
+| `check.py` | `factpack check`: the grounding guards on any text against given sources, as a CLI (`--json`) and a function |
+| `demo/` | `factpack demo`: fictional fixture plus a scripted model, run through the real pipeline, guards verified |
 | `net.py` | Safe fetching of third-party pages: http(s) only, public hosts only (re-checked on redirects), size caps, robots.txt, one honest User-Agent |
 | `evals/` | Metrics, recall against golden days, claim audit, blinded A/B |
 

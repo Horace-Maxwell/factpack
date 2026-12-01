@@ -106,6 +106,17 @@ Article pages and feed discovery requests also go through `factpack.net`:
 - the host must resolve to a public address, checked again on every redirect;
 - the body size is capped.
 
+## Output language
+
+```yaml
+output:
+  language: zh   # zh: Simplified Chinese (production, default) · en: English (preview)
+```
+
+The language of the written brief: labels, dates, section names (`name_en` in the section list), length caps and the
+instruction given to the models. English is a preview: the renderer, the guards and `factpack demo` support it, but it
+has not been measured on production days. Sources can be in any language; numbers are matched by value across languages.
+
 ## Other settings
 
 | Key | Default | Notes |

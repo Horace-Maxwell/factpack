@@ -1,16 +1,20 @@
-"""Canonical digest JSON → Discord brief (≤N messages) and full Markdown."""
+"""Canonical digest JSON → Discord brief (≤N messages) and full Markdown, in the output language (see i18n.py)."""
 from __future__ import annotations
 
 import re
-from datetime import datetime
 from typing import Any
 
 from .config import Settings
 from .editorial import Plan, _numbers, _numbers_ok
+from .i18n import lang_of, month_day, name, t, weekday
 from .process import Cluster
 from .text import canonical_url, clean_llm_text
 
-WEEKDAY = "一二三四五六日"
+
+
+def edition_filename(settings: Settings, day: str, preview: bool = False) -> str:
+    """'<day>-早报.md' (zh) or '<day>-brief.md' (en)."""
+    return t(lang_of(settings), "edition_preview" if preview else "edition_file", day=day)
 
 
 def confidence(c: Cluster) -> str:
@@ -46,7 +50,7 @@ def build_digest(settings: Settings, day: str, plan: Plan, by_id: dict[str, Clus
                 srcs.append({"name": t(i.source_name, 80), "url": i.url, "tier": i.tier})
         out_cards.append({
             "id": cid, "rank": rank, "section": c.section, "subsection": c.subsection,
-            "subsection_name": subname.get(c.subsection, {}).get("name") if c.subsection else None,
+            "subsection_name": name(lang_of(settings), subname.get(c.subsection, {})) or None if c.subsection else None,
             "title": t(c.lead.title, 200), "title_zh": _title(card, c),
             "lede": t(card.get("lede")), "body": t(card.get("body")),
             "why": t(card.get("why")), "context": t(card.get("context")), "next": t(card.get("next")),
@@ -106,32 +110,34 @@ def _line(card: dict[str, Any], lede_chars: int) -> str:
 def _tag(settings: Settings, c: dict[str, Any]) -> str:
     if c["section"] == "ai":
         return f"AI·{c.get('subsection_name') or ''}".rstrip("·")
-    return {s["key"]: s["name"] for s in settings.sections}.get(c["section"], c["section"])
+    lang = lang_of(settings)
+    return {s["key"]: name(lang, s) for s in settings.sections}.get(c["section"], c["section"])
 
 
 def discord_messages(settings: Settings, d: dict[str, Any]) -> list[str]:
     """Cover (一分钟版) → AI → 全球/金融/技术 → 收尾. The full .md is sent last by deliver."""
     cfg = settings["delivery"]["discord"]
     limit = cfg.get("max_messages", 10)
-    for lede_chars in (60, 44, 32, 0):
+    k = 1 if lang_of(settings) == "zh" else 2.2  # ledes are cut by characters; English needs ~2.2x as many
+    for lede_chars in (int(60 * k), int(44 * k), int(32 * k), 0):
         blocks = (_cover_blocks(settings, d) + _ai_blocks(settings, d, lede_chars)
-                  + _section_blocks(settings, d, lede_chars) + _closing_blocks(d, settings.raw.get("brand", "FactPack")))
-        msgs = _pack(blocks, cfg["max_chars"])
+                  + _section_blocks(settings, d, lede_chars) + _closing_blocks(d, settings.raw.get("brand", "FactPack"), lang_of(settings)))
+        msgs = _pack(blocks, cfg["max_chars"], lang_of(settings))
         if len(msgs) <= limit:
             break
     readable = re.sub(r"\]\(<[^>]+>\)|\]\([^)]+\)|[*`>#\-\[]", "", "".join(msgs))  # drop link targets & markup
-    minutes = max(1, round(len(readable) / 600))
+    minutes = max(1, round(len(readable) / (600 if k == 1 else 1500)))
     return [m.replace("{MIN}", str(minutes)) for m in msgs]
 
 
 def _cover_blocks(settings: Settings, d: dict[str, Any]) -> list[str]:
     cards = {c["id"]: c for c in d["cards"]}
-    day = datetime.strptime(d["date"], "%Y-%m-%d")
-    head = [f"## 📰 早报 · {d['date'][5:]} 周{WEEKDAY[day.weekday()]} · 约 {{MIN}} 分钟"]
+    lang = lang_of(settings)
+    head = [t(lang, "chat_head", md=month_day(lang, d["date"]), wd=weekday(lang, d["date"]))]
     if d.get("theme"):
         head.append(f"> {d['theme']}")
     if d.get("guide"):
-        head += ["", "**⚡ 一分钟版**"]
+        head += ["", f"**{t(lang, 'one_minute')}**"]
         for n, g in enumerate(d["guide"], 1):
             c = cards.get(str(g["id"]))
             if c:
@@ -139,11 +145,11 @@ def _cover_blocks(settings: Settings, d: dict[str, Any]) -> list[str]:
     return ["\n".join(head)]
 
 
-def _ai_line(card: dict[str, Any], lede_chars: int) -> str:
+def _ai_line(card: dict[str, Any], lede_chars: int, lang: str = "zh") -> str:
     if card.get("quote") and lede_chars and card.get("subsection") == "people":
-        q = re.sub(r"[（(][A-Za-z][^）)]*[）)]", "", card["quote"]).strip()  # brief shows the Chinese only
+        q = re.sub(r"[（(][A-Za-z][^）)]*[）)]", "", card["quote"]).strip() if lang == "zh" else card["quote"]  # zh: Chinese only
         q = q if len(q) <= 70 else q[:69] + "…"
-        return f"- **{card['title_zh']}** — 「{q}」— {card.get('speaker', '')} {_link(card)}"
+        return f"- **{card['title_zh']}** — {t(lang, 'chat_quote', q=q, speaker=card.get('speaker', ''))} {_link(card)}"
     return _line(card, lede_chars)
 
 
@@ -151,6 +157,7 @@ def _ai_blocks(settings: Settings, d: dict[str, Any], lede_chars: int) -> list[s
     cards = {c["id"]: c for c in d["cards"]}
     in_cover = {str(g["id"]) for g in d.get("guide", [])}
     sec = settings.section("ai")
+    lang = lang_of(settings)
     subs = {s["key"]: s for s in settings.subsections("ai")}
     head = [f"## {sec['emoji']} AI"]
     if d.get("ai_theme"):
@@ -158,20 +165,20 @@ def _ai_blocks(settings: Settings, d: dict[str, Any], lede_chars: int) -> list[s
     blocks = ["\n".join(head)]
     quiet = []
     for g in sec.get("groups") or [{"name": "", "subs": list(subs)}]:
-        lines = [f"### {g['name']}"] if g["name"] else []
+        lines = [f"### {name(lang, g)}"] if g["name"] else []
         for key in g["subs"]:
             all_ids = [i for i in d["lineup"]["ai"].get(key, []) if i in cards]
             ids = [i for i in all_ids if i not in in_cover]
             if not all_ids:
-                quiet.append(f"{subs[key]['emoji']} {subs[key]['name']}")
+                quiet.append(f"{subs[key]['emoji']} {name(lang, subs[key])}")
             if not ids:
                 continue
-            lines.append(f"**{subs[key]['emoji']} {subs[key]['name']}**")
-            lines += [_ai_line(cards[i], lede_chars) for i in ids]
+            lines.append(f"**{subs[key]['emoji']} {name(lang, subs[key])}**")
+            lines += [_ai_line(cards[i], lede_chars, lang) for i in ids]
         if len(lines) > 1:
             blocks.append("\n".join(lines))
     if quiet:
-        blocks.append("-# 今日无重大进展：" + " · ".join(quiet))
+        blocks.append("-# " + t(lang, "quiet") + " · ".join(quiet))
     return blocks
 
 
@@ -184,28 +191,29 @@ def _section_blocks(settings: Settings, d: dict[str, Any], lede_chars: int) -> l
             continue
         ids = [i for i in d["lineup"].get(sec["key"], []) if i in cards and i not in in_cover]
         if ids:
-            blocks.append("\n".join([f"## {sec['emoji']} {sec['name']}"] + [_line(cards[i], lede_chars) for i in ids]))
+            blocks.append("\n".join([f"## {sec['emoji']} {name(lang_of(settings), sec)}"] + [_line(cards[i], lede_chars) for i in ids]))
     return blocks
 
 
-def _closing_blocks(d: dict[str, Any], brand: str = "FactPack") -> list[str]:
+def _closing_blocks(d: dict[str, Any], brand: str = "FactPack", lang: str = "zh") -> list[str]:
     w = d.get("wrap") or {}
-    lines = ["## 🧭 收尾"]
+    sep = t(lang, "label_sep")
+    lines = [f"## {t(lang, 'closing')}"]
     if w.get("take"):
-        lines.append(f"**今日判断**　{w['take']}")
+        lines.append(f"**{t(lang, 'take')}**{sep}{w['take']}")
     if w.get("calendar"):
-        lines += ["**接下来**"] + [f"- `{c.get('when', '')}` {c['what']}" for c in w["calendar"]]
+        lines += [f"**{t(lang, 'next')}**"] + [f"- `{c.get('when', '')}` {c['what']}" for c in w["calendar"]]
     if w.get("numbers"):
-        lines += ["**今日数字**"] + [f"- **{n['value']}**　{n.get('what', '')}" for n in w["numbers"]]
+        lines += [f"**{t(lang, 'numbers')}**"] + [f"- **{n['value']}**{sep}{n.get('what', '')}" for n in w["numbers"]]
     m = d["meta"]
     evo = m.get("evolve") or {}
-    evo_txt = f" · 🧬 +{evo.get('sources_added', 0)} 源 / +{evo.get('people_added', 0)} 人物" if evo else ""
-    lines.append(f"-# {brand} · {m.get('sources_ok')}/{m.get('sources_total')} 源 · {m.get('items_fresh')} 条候选 → "
-                 f"{len(d['cards'])} 条入选{evo_txt} · ↪ 延续报道 · 完整版见下方附件")
+    evo_txt = t(lang, "evolve", s=evo.get("sources_added", 0), p=evo.get("people_added", 0)) if evo else ""
+    lines.append(t(lang, "chat_foot", brand=brand, ok=m.get("sources_ok"), total=m.get("sources_total"),
+                   fresh=m.get("items_fresh"), n=len(d["cards"]), evo=evo_txt))
     return ["\n".join(lines)]
 
 
-def _pack(blocks: list[str], max_chars: int) -> list[str]:
+def _pack(blocks: list[str], max_chars: int, lang: str = "zh") -> list[str]:
     """Greedy line packing; a block that does not fit continues on the next message (with a （续） header)."""
     msgs: list[str] = []
     cur = ""
@@ -216,7 +224,7 @@ def _pack(blocks: list[str], max_chars: int) -> list[str]:
             continue
         if not cur or len(cur) + 2 + len(b) <= max_chars:
             if len(b) <= max_chars or not cur:
-                parts = [b] if len(b) <= max_chars else _split_lines(b, max_chars)
+                parts = [b] if len(b) <= max_chars else _split_lines(b, max_chars, lang)
                 for k, p in enumerate(parts):
                     if k:
                         msgs.append(cur)
@@ -226,7 +234,7 @@ def _pack(blocks: list[str], max_chars: int) -> list[str]:
                 continue
         # block does not fit: fill the remaining room with its first lines, carry the rest
         lines = b.split("\n")
-        header = lines[0] + "（续）" if lines[0].startswith(("## ", "### ")) else ""
+        header = lines[0] + t(lang, "cont") if lines[0].startswith(("## ", "### ")) else ""
         head_part = []
         while lines and len(cur) + 2 + len("\n".join(head_part + [lines[0]])) <= max_chars:
             head_part.append(lines.pop(0))
@@ -236,7 +244,7 @@ def _pack(blocks: list[str], max_chars: int) -> list[str]:
         else:
             rest = "\n".join(head_part + lines)
         msgs.append(cur)
-        parts = _split_lines(rest, max_chars) if len(rest) > max_chars else [rest]
+        parts = _split_lines(rest, max_chars, lang) if len(rest) > max_chars else [rest]
         msgs.extend(parts[:-1])
         cur = parts[-1]
     if cur:
@@ -257,10 +265,10 @@ def _pack(blocks: list[str], max_chars: int) -> list[str]:
     return msgs
 
 
-def _split_lines(block: str, max_chars: int) -> list[str]:
+def _split_lines(block: str, max_chars: int, lang: str = "zh") -> list[str]:
     out, cur = [], ""
     lines = block.split("\n")
-    header = lines[0] + "（续）" if lines and lines[0].startswith("## ") else ""
+    header = lines[0] + t(lang, "cont") if lines and lines[0].startswith("## ") else ""
     for line in lines:
         if cur and len(cur) + 1 + len(line) > max_chars:
             out.append(cur)
@@ -277,87 +285,92 @@ def _split_lines(block: str, max_chars: int) -> list[str]:
 def markdown(settings: Settings, d: dict[str, Any]) -> str:
     """Full edition: 封面 → 一分钟版 → AI（分组/子栏目）→ 全球/金融/技术 → 收尾 → 采编脚注."""
     cards = {c["id"]: c for c in d["cards"]}
-    day = datetime.strptime(d["date"], "%Y-%m-%d")
-    counts = " · ".join(f"{s['name']} {len(d['lineup'][s['key']]) if s['key'] != 'ai' else sum(map(len, d['lineup']['ai'].values()))}"
+    lang = lang_of(settings)
+    sep = t(lang, "label_sep")
+    counts = " · ".join(f"{name(lang, s)} {len(d['lineup'][s['key']]) if s['key'] != 'ai' else sum(map(len, d['lineup']['ai'].values()))}"
                         for s in settings.sections)
     body_chars = sum(len(c.get("body", "")) + len(c.get("why", "")) + len(c["title_zh"]) for c in d["cards"])
-    L = [f"# 早报 · {d['date']} 周{WEEKDAY[day.weekday()]}", "",
-         f"<sub>约 {max(1, round(body_chars / 500))} 分钟读完 · {counts}</sub>", ""]
+    per_min = 500 if lang == "zh" else 1200  # characters a reader gets through in a minute
+    L = [t(lang, "md_title", date=d["date"], wd=weekday(lang, d["date"], long=True)), "",
+         f"<sub>{t(lang, 'md_sub', m=max(1, round(body_chars / per_min)), counts=counts)}</sub>", ""]
     if d.get("theme"):
-        L += [f"> **今日一句话**　{d['theme']}", ""]
+        L += [f"> **{t(lang, 'theme')}**{sep}{d['theme']}", ""]
     if d.get("guide"):
-        L += ["## ⚡ 一分钟版", ""]
+        L += [f"## {t(lang, 'one_minute')}", ""]
         for n, g in enumerate(d["guide"], 1):
             c = cards.get(str(g["id"]))
             if c:
-                L.append(f"{n}. **{c['title_zh']}** — {g.get('judgment') or c['lede']}（{_tag(settings, c)}）")
+                L.append(f"{n}. **{c['title_zh']}** — {g.get('judgment') or c['lede']}{t(lang, 'tag', tag=_tag(settings, c))}")
         L.append("")
     for sec in settings.sections:
         key = sec["key"]
         if key == "ai":
             L += [f"## {sec['emoji']} AI", ""]
             if d.get("ai_theme"):
-                L += [f"> **AI 一句话**　{d['ai_theme']}", ""]
+                L += [f"> **{t(lang, 'ai_theme')}**{sep}{d['ai_theme']}", ""]
             subs = {x["key"]: x for x in settings.subsections("ai")}
             for g in sec.get("groups") or [{"name": "", "subs": list(subs)}]:
                 if g["name"] and any(d["lineup"]["ai"].get(k) for k in g["subs"]):
-                    L += [f"### {g['name']}", ""]
+                    L += [f"### {name(lang, g)}", ""]
                 for k in g["subs"]:
                     ids = [i for i in d["lineup"]["ai"].get(k, []) if i in cards]
                     if ids:
-                        L += [f"#### {subs[k]['emoji']} {subs[k]['name']}", ""]
+                        L += [f"#### {subs[k]['emoji']} {name(lang, subs[k])}", ""]
                         for i in ids:
-                            L += _card_md(cards[i], level=5) + [""]
+                            L += _card_md(cards[i], level=5, lang=lang) + [""]
         else:
             ids = [i for i in d["lineup"].get(key, []) if i in cards]
             if ids:
-                L += [f"## {sec['emoji']} {sec['name']}", ""]
+                L += [f"## {sec['emoji']} {name(lang, sec)}", ""]
                 for i in ids:
-                    L += _card_md(cards[i], level=4) + [""]
+                    L += _card_md(cards[i], level=4, lang=lang) + [""]
     w = d.get("wrap") or {}
     if w:
-        L += ["## 🧭 收尾", ""]
+        L += [f"## {t(lang, 'closing')}", ""]
         if w.get("take"):
-            L += [f"**今日判断**　{w['take']}", ""]
+            L += [f"**{t(lang, 'take')}**{sep}{w['take']}", ""]
         if w.get("calendar"):
-            L += ["**接下来**", ""] + [f"- `{c.get('when', '')}` {c['what']}" for c in w["calendar"]] + [""]
+            L += [f"**{t(lang, 'next')}**", ""] + [f"- `{c.get('when', '')}` {c['what']}" for c in w["calendar"]] + [""]
         if w.get("numbers"):
-            L += ["**今日数字**", ""] + [f"- **{n['value']}**　{n.get('what', '')}" for n in w["numbers"]] + [""]
+            L += [f"**{t(lang, 'numbers')}**", ""] + [f"- **{n['value']}**{sep}{n.get('what', '')}" for n in w["numbers"]] + [""]
     m = d["meta"]
-    L += ["---", "", f"<sub>{settings.raw.get('brand', 'FactPack')} · {m.get('generated_at', '')} · {m.get('sources_ok')}/{m.get('sources_total')} 个信源 · "
-          f"{m.get('items_fresh')} 条新鲜候选 → {len(d['cards'])} 条入选 · 模型 {settings['llm'].get('provider', 'LLM')}（{(m.get('llm') or {}).get('calls', 0)} 次调用）</sub>", ""]
+    foot = t(lang, "md_foot", brand=settings.raw.get("brand", "FactPack"), gen=m.get("generated_at", ""), ok=m.get("sources_ok"),
+             total=m.get("sources_total"), fresh=m.get("items_fresh"), n=len(d["cards"]),
+             prov=settings["llm"].get("provider", "LLM"), calls=(m.get("llm") or {}).get("calls", 0))
+    L += ["---", "", f"<sub>{foot}</sub>", ""]
     return "\n".join(L)
 
 
-def _trust(c: dict[str, Any]) -> str:
+def _trust(c: dict[str, Any], lang: str = "zh") -> str:
     if c["confidence"] == "H":
-        return "官方发布" if c["sources"] and c["sources"][0].get("tier") == "official" and c["n_domains"] < 2 else f"{c['n_domains']} 家来源印证"
-    return "单一信源" if c["confidence"] == "M" else "社区信源，待核实"
+        official = c["sources"] and c["sources"][0].get("tier") == "official" and c["n_domains"] < 2
+        return t(lang, "official") if official else t(lang, "agree", n=c["n_domains"])
+    return t(lang, "single") if c["confidence"] == "M" else t(lang, "community")
 
 
-def _card_md(c: dict[str, Any], level: int) -> list[str]:
+def _card_md(c: dict[str, Any], level: int, lang: str = "zh") -> list[str]:
     """Inverted pyramid: headline → 2–3 sentences of fact → one line of judgment → optional context/next → source line."""
     out = [f"{'#' * level} {c['title_zh']}", ""]
     if c["followup"]:
         out += [f"> ↪ {c['followup']}", ""]
     if c.get("quote"):
-        out += [f"> 「{c['quote']}」—— {c.get('speaker', '')}", ""]
+        out += [t(lang, "quote", q=c["quote"], speaker=c.get("speaker", "")), ""]
     body = c.get("body") or c.get("happened") or c["lede"]
     if body:
         out += [body, ""]
-    labels = [("为什么重要", "why"), ("背景", "context"), ("接下来", "next")]
-    lines = [f"**{label}**　{c[key]}" for label, key in labels if c.get(key)]
+    sep = t(lang, "label_sep")
+    lines = [f"**{t(lang, key)}**{sep}{c[key]}" for key in ("why", "context", "next") if c.get(key)]
     if c.get("breaking"):
-        lines.append(f"**破坏性变更**　{c['breaking']}；{c.get('upgrade', '')}")
+        lines.append(f"**{t(lang, 'breaking')}**{sep}{c['breaking']}{'；' if lang == 'zh' else '; '}{c.get('upgrade', '')}")
     for p in c.get("perspectives") or []:
         src_, view = (p.get("source"), p.get("view")) if isinstance(p, dict) else ("", str(p))
-        lines.append(f"**{src_ or '不同说法'}**　{view}")
+        lines.append(f"**{src_ or t(lang, 'other_view')}**{sep}{view}")
     if lines:
         out += ["  \n".join(lines), ""]
     src = " · ".join(f"[{short_name(s['name'])}]({u})" if (u := safe_url(s.get("url", ""))) else short_name(s["name"])
                      for s in c["sources"][:4])
-    checked = f" · ✂ 核验删去 {len(c['dropped_facts'])} 句（数字在来源中找不到）" if c.get("dropped_facts") else ""
-    out.append(f"<sub>{src} · {_trust(c)} · {c['published'][5:10]}{checked}</sub>")
+    checked = t(lang, "cut", n=len(c["dropped_facts"])) if c.get("dropped_facts") else ""
+    out.append(f"<sub>{src} · {_trust(c, lang)} · {month_day(lang, c['published'][:10])}{checked}</sub>")
     return out
 
 
@@ -372,20 +385,22 @@ def _wa(text: str) -> str:
 def whatsapp_messages(settings: Settings, d: dict[str, Any], max_chars: int = 3500) -> list[str]:
     """Same order as Discord (封面 → AI → 全球/金融/技术 → 收尾); compact lines, links only for 一分钟版."""
     cards = {c["id"]: c for c in d["cards"]}
-    day = datetime.strptime(d["date"], "%Y-%m-%d")
+    lang = lang_of(settings)
+    sep = t(lang, "label_sep")
     in_cover = {str(g["id"]) for g in d.get("guide", [])}
 
     def line(c: dict[str, Any]) -> str:
         lede = c["lede"] or c["why"]
-        lede = lede if len(lede) <= 48 else lede[:47] + "…"
-        return f"• *{c['title_zh']}* — {lede}（{short_name(c['sources'][0]['name'])}）"
+        cap = 48 if lang == "zh" else 110
+        lede = lede if len(lede) <= cap else lede[: cap - 1] + "…"
+        return f"• *{c['title_zh']}* — {lede}{t(lang, 'src_paren', src=short_name(c['sources'][0]['name']))}"
 
     blocks = []
-    cover = [f"*📰 早报 · {d['date'][5:]} 周{WEEKDAY[day.weekday()]}*"]
+    cover = [t(lang, "wa_head", md=month_day(lang, d["date"]), wd=weekday(lang, d["date"]))]
     if d.get("theme"):
         cover.append(f"_{d['theme']}_")
     if d.get("guide"):
-        cover += ["", "*⚡ 一分钟版*"]
+        cover += ["", f"*{t(lang, 'one_minute')}*"]
         for n, g in enumerate(d["guide"], 1):
             c = cards.get(str(g["id"]))
             if c:
@@ -399,7 +414,7 @@ def whatsapp_messages(settings: Settings, d: dict[str, Any], max_chars: int = 35
         for key in g["subs"]:
             ids = [i for i in d["lineup"]["ai"].get(key, []) if i in cards and i not in in_cover]
             if ids:
-                ai += ["", f"*{subs[key]['emoji']} {subs[key]['name']}*"] + [line(cards[i]) for i in ids]
+                ai += ["", f"*{subs[key]['emoji']} {name(lang, subs[key])}*"] + [line(cards[i]) for i in ids]
     blocks.append("\n".join(ai))
 
     for s_ in settings.sections:
@@ -407,16 +422,16 @@ def whatsapp_messages(settings: Settings, d: dict[str, Any], max_chars: int = 35
             continue
         ids = [i for i in d["lineup"].get(s_["key"], []) if i in cards and i not in in_cover]
         if ids:
-            blocks.append("\n".join([f"*{s_['emoji']} {s_['name']}*"] + [line(cards[i]) for i in ids]))
+            blocks.append("\n".join([f"*{s_['emoji']} {name(lang, s_)}*"] + [line(cards[i]) for i in ids]))
 
     w = d.get("wrap") or {}
-    close = ["*🧭 收尾*"]
+    close = [f"*{t(lang, 'closing')}*"]
     if w.get("take"):
-        close.append(f"*今日判断*　{w['take']}")
+        close.append(f"*{t(lang, 'take')}*{sep}{w['take']}")
     if w.get("calendar"):
-        close += ["", "*接下来*"] + [f"• {c.get('when', '')}　{c['what']}" for c in w["calendar"]]
+        close += ["", f"*{t(lang, 'next')}*"] + [f"• {c.get('when', '')}{sep}{c['what']}" for c in w["calendar"]]
     if w.get("numbers"):
-        close += ["", "*今日数字*"] + [f"• *{n['value']}*　{n.get('what', '')}" for n in w["numbers"]]
-    close += ["", "_完整版（含全部原文链接）见下方附件_"]
+        close += ["", f"*{t(lang, 'numbers')}*"] + [f"• *{n['value']}*{sep}{n.get('what', '')}" for n in w["numbers"]]
+    close += ["", t(lang, "wa_full")]
     blocks.append("\n".join(close))
-    return [_wa(m) for m in _pack(blocks, max_chars)]
+    return [_wa(m) for m in _pack(blocks, max_chars, lang)]

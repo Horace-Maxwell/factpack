@@ -1,0 +1,407 @@
+<a name="readme-top"></a>
+
+[English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **Español** · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-BR.md)
+
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.png">
+  <img alt="FactPack: el boletín de noticias con IA que publica su propia tasa de error" src="docs/assets/banner-light.png" width="100%">
+</picture>
+
+### Los modelos redactan el boletín. El código determinista decide qué se publica.
+
+[![CI](https://img.shields.io/github/actions/workflow/status/Horace-Maxwell/factpack/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/Horace-Maxwell/factpack/actions/workflows/ci.yml)
+[![Licencia](https://img.shields.io/badge/license-Apache--2.0-2a78d6?style=for-the-badge&logo=apache&logoColor=white)](LICENSE)
+[![Python](https://img.shields.io/badge/python-3.12%2B-3776ab?style=for-the-badge&logo=python&logoColor=white)](pyproject.toml)
+[![uv](https://img.shields.io/badge/built%20with-uv-de5fe9?style=for-the-badge&logo=uv&logoColor=white)](https://github.com/astral-sh/uv)
+[![Demo](https://img.shields.io/badge/demo-offline%20%C2%B7%20no%20key-0b0b0b?style=for-the-badge)](#-las-salvaguardas-en-acción)
+[![Skill para agentes](https://img.shields.io/badge/agent%20skill-Claude%20Code%20%C2%B7%20Codex-cc785c?style=for-the-badge&logo=anthropic&logoColor=white)](#-úsalo-desde-tu-agente-de-ia)
+[![Fuentes](https://img.shields.io/badge/sources-627-eb6834?style=for-the-badge&logo=rss&logoColor=white)](src/factpack/defaults)
+
+[![Frases factuales sin respaldo](https://img.shields.io/badge/unsupported%20facts-4.9%25-e34948?style=flat-square)](eval/BASELINE.en.md)
+[![Recall de eventos imprescindibles](https://img.shields.io/badge/must--cover%20recall-64.7%25-eda100?style=flat-square)](eval/BASELINE.en.md)
+[![Salvaguardas](https://img.shields.io/badge/guards-numbers%20%C2%B7%20quotes%20%C2%B7%20injection-2a78d6?style=flat-square)](#-las-salvaguardas-en-acción)
+[![Reejecución](https://img.shields.io/badge/evals-frozen--input%20replay-6250d6?style=flat-square)](#-mide-cada-cambio)
+[![Salida](https://img.shields.io/badge/output-%E4%B8%AD%E6%96%87%20%C2%B7%20English%20%28preview%29-1baf7a?style=flat-square)](#-idiomas-de-salida)
+
+[![DeepSeek](https://img.shields.io/badge/DeepSeek-default-4d6bfe?style=flat-square&logo=deepseek&logoColor=white)](docs/configuration.md#secrets)
+[![OpenRouter](https://img.shields.io/badge/OpenRouter-built--in-94a3b8?style=flat-square&logo=openrouter&logoColor=white)](docs/configuration.md#using-another-llm-provider)
+[![Compatible con OpenAI](https://img.shields.io/badge/any-OpenAI--compatible%20API-555?style=flat-square)](docs/configuration.md#using-another-llm-provider)
+[![Discord](https://img.shields.io/badge/Discord-5865f2?style=flat-square&logo=discord&logoColor=white)](docs/configuration.md#delivery)
+[![Telegram](https://img.shields.io/badge/Telegram-26a5e4?style=flat-square&logo=telegram&logoColor=white)](docs/configuration.md#delivery)
+[![WhatsApp](https://img.shields.io/badge/WhatsApp-25d366?style=flat-square&logo=whatsapp&logoColor=white)](docs/configuration.md#delivery)
+[![Markdown](https://img.shields.io/badge/Markdown-000?style=flat-square&logo=markdown&logoColor=white)](#-inicio-rápido)
+[![Feed RSS](https://img.shields.io/badge/RSS%20feed-f99b39?style=flat-square&logo=rss&logoColor=white)](#-ejecútalo-cada-día)
+[![Obsidian](https://img.shields.io/badge/Obsidian-7c3aed?style=flat-square&logo=obsidian&logoColor=white)](#-ejecútalo-cada-día)
+
+**[🚀 Inicio rápido](#-inicio-rápido)** · **[🔍 Prueba la demo](#-las-salvaguardas-en-acción)** · [🧪 Verifica cualquier texto](#-verifica-cualquier-texto) · [🤖 Skill para agentes](#-úsalo-desde-tu-agente-de-ia) · [📊 Precisión](#-qué-precisión-tiene) · [🧭 Cómo funciona](#-cómo-funciona)
+
+</div>
+
+**En tu agente de IA** (Claude Code):
+
+```
+/plugin install factpack --marketplace Horace-Maxwell/factpack
+```
+
+**Codex, Cursor, Gemini CLI y otros entornos compatibles con [Agent Skills](https://agentskills.io):** `npx skills add Horace-Maxwell/factpack -g` · **En tu máquina:** `git clone https://github.com/Horace-Maxwell/factpack && cd factpack && uv run factpack demo`
+
+---
+
+FactPack es un pipeline de Python autoalojado que lee ~408 fuentes por defecto (627 catalogadas) y escribe un breve boletín diario por menos de US$1 al día. Los modelos eligen y redactan; el código aplica las cuotas y la deduplicación, comprueba cada cifra y cada cita frente a los artículos referenciados y elimina los enlaces y el marcado de la salida del modelo. La entrada de cada día se congela, así que cualquier cambio puede volver a ejecutarse sobre las mismas noticias y puntuarse, y la tasa de error se hace pública. Las mismas salvaguardas funcionan también como herramienta independiente: `factpack check` verifica cualquier texto escrito por IA frente a sus fuentes.
+
+<details>
+<summary><kbd>Índice</kbd></summary>
+
+- [📸 Capturas de pantalla](#-capturas-de-pantalla)
+- [💡 Qué puedes hacer con FactPack](#-qué-puedes-hacer-con-factpack)
+- [⚡ Por qué FactPack](#-por-qué-factpack)
+- [✨ Características](#-características)
+- [🔍 Las salvaguardas en acción](#-las-salvaguardas-en-acción)
+- [🧪 Verifica cualquier texto](#-verifica-cualquier-texto)
+- [🤖 Úsalo desde tu agente de IA](#-úsalo-desde-tu-agente-de-ia)
+- [📊 ¿Qué precisión tiene?](#-qué-precisión-tiene)
+- [🚀 Inicio rápido](#-inicio-rápido)
+- [🌐 Idiomas de salida](#-idiomas-de-salida)
+- [🧭 Cómo funciona](#-cómo-funciona)
+- [📬 Ejecútalo cada día](#-ejecútalo-cada-día)
+- [🔬 Mide cada cambio](#-mide-cada-cambio)
+- [📍 Hoja de ruta](#-hoja-de-ruta)
+- [❓ Preguntas frecuentes](#-preguntas-frecuentes)
+- [🤝 Cómo contribuir](#-cómo-contribuir)
+
+</details>
+
+## 📸 Capturas de pantalla
+
+<table>
+  <tr>
+    <td width="50%" align="center"><img src="docs/assets/shot-chat.png" alt="El boletín matutino tal como llega a un canal de chat: titular de portada, versión de un minuto con cuatro noticias y después la sección de IA, cada noticia con el enlace a su fuente."><br><sub><b>En tu chat</b>, cada mañana</sub></td>
+    <td width="50%" align="center"><img src="docs/assets/shot-edition.png" alt="La edición completa en Markdown: versión de un minuto y después tarjetas con una cita literal, el cuerpo, por qué importa, qué viene después y las fuentes que la corroboran."><br><sub><b>La edición completa</b>, cada tarjeta con sus fuentes</sub></td>
+  </tr>
+</table>
+
+<p align="center"><sub>Boletín para chat y edición completa en Markdown, generados por la demo a partir de noticias ficticias.</sub></p>
+
+<details>
+<summary><b>Más capturas</b> (el aviso de frase recortada y la edición en chino)</summary>
+<br>
+<p align="center"><img src="docs/assets/shot-edition-finance.png" width="70%" alt="Sección de mercados: un titular que las salvaguardas sustituyeron por 'Bank of Valdoria holds its rate at 3.25%' y una tarjeta de Arden Motors cuyo pie indica que se recortó una frase porque su cifra no aparece en ninguna fuente."></p>
+<p align="center"><sub>El pie de cada tarjeta indica cuándo las salvaguardas han recortado una frase: aquí, una cifra de beneficios que no aparece en ninguna de las fuentes.</sub></p>
+<table>
+  <tr>
+    <td width="50%" align="center"><img src="docs/assets/shot-chat-zh.png" alt="El mismo boletín en chino simplificado, entregado a un canal de chat."></td>
+    <td width="50%" align="center"><img src="docs/assets/shot-edition-zh.png" alt="La edición completa en Markdown, en chino simplificado."></td>
+  </tr>
+</table>
+<p align="center"><sub>La misma demo con <code>--lang zh</code>: el chino simplificado es el idioma con el que funciona la instancia de producción.</sub></p>
+</details>
+
+## 💡 Qué puedes hacer con FactPack
+
+- **Recibe cada mañana un boletín que puedes comprobar.** `factpack daily --send` publica un boletín breve en Discord, Telegram o WhatsApp. Cada noticia enlaza a sus fuentes y cada cifra aparece en ellas.
+- **Verifica un resumen hecho con IA antes de publicarlo.** `factpack check draft.md -s <article-url>` marca cada frase cuyas cifras o citas no están en la fuente.
+- **Añade a tu agente un paso de verificación.** La skill de FactPack enseña a Claude Code, Codex y otros agentes a ejecutar la comprobación y a corregir lo que señale antes de responder.
+- **Mide un cambio de prompt o de modelo.** Vuelve a ejecutar cualquier día congelado con el pipeline modificado y puntúa el recall, una auditoría de frases y una comparación A/B a ciegas.
+
+## ⚡ Por qué FactPack
+
+La mayoría de los boletines de noticias con IA esconden los errores tras una prosa fluida. FactPack deja en manos de código determinista qué se publica, hace pública su tasa de error a lo largo de 47 días y congela las entradas diarias para que puedas medir cada cambio.
+
+| | Resumen típico con IA | FactPack |
+|---|---|---|
+| **Fuentes** | un puñado de feeds | 627 catalogadas; los feeds muertos se desactivan y se proponen nuevos medios automáticamente |
+| **Selección** | un solo prompt | triaje con LLM → LLM como jefe de redacción → cuotas, diversidad y deduplicación aplicadas en código |
+| **Cifras inventadas** | invisibles | si sus cifras no están en los artículos citados, la frase se recorta; la edición indica cuántas |
+| **Inyección de prompts** | lo que diga la página | el texto de los artículos se pasa como datos; las menciones, los enlaces y el marcado se eliminan de la salida del modelo |
+| **Repeticiones** | frecuentes | deduplicación entre días y etiquetas explícitas de seguimiento |
+| **Calidad** | "confía en nosotros" | una [evaluación publicada](eval/BASELINE.en.md) con sus fallos y una entrada congelada para cada día |
+
+## ✨ Características
+
+<table>
+  <tr>
+    <td width="33%" valign="top"><h3>🛡️ Salvaguardas factuales deterministas</h3>Comprueba las cifras por su valor, rastrea las citas hasta las fuentes y elimina el marcado para frenar la inyección de prompts.</td>
+    <td width="33%" valign="top"><h3>✂️ Edición impuesta por código</h3>Los modelos eligen y redactan; el código determinista aplica las cuotas, la deduplicación y la diversidad antes de que se publique nada.</td>
+    <td width="33%" valign="top"><h3>🧪 Verifica cualquier texto</h3>Las mismas salvaguardas como CLI y como función de Python, con resultados en JSON y códigos de salida para agentes y CI.</td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top"><h3>🤖 Skill para agentes</h3>Un único archivo de skill para Claude Code, Codex y más de 50 entornos compatibles con Agent Skills: comprobar, ejecutar la demo y generar el boletín.</td>
+    <td width="33%" valign="top"><h3>⏪ Reejecución con entradas congeladas</h3>Congela la entrada de cada día para que puedas volver a ejecutar un cambio y puntuar el recall, una auditoría de frases y una comparación A/B a ciegas.</td>
+    <td width="33%" valign="top"><h3>📡 Catálogo de 627 fuentes</h3>~408 fuentes activas por defecto, ~485 con un RSSHub autoalojado, y el catálogo se mantiene solo.</td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top"><h3>📬 Entrega multicanal</h3>Discord, Telegram, WhatsApp, Markdown, un feed RSS y un archivo en git. Idempotente: nunca envía dos veces.</td>
+    <td width="33%" valign="top"><h3>🌐 Dos idiomas de salida</h3>Chino simplificado en producción e inglés en versión preliminar; fuentes en cualquier idioma.</td>
+    <td width="33%" valign="top"><h3>▶️ Demo sin conexión en 2 segundos</h3>Sin clave de API: <code>uv run factpack demo</code> verifica las 6 salvaguardas con 12 artículos ficticios.</td>
+  </tr>
+</table>
+
+<div align="right"><a href="#readme-top"><sub>⬆ volver arriba</sub></a></div>
+
+## 🔍 Las salvaguardas en acción
+
+La demo ejecuta el pipeline real sobre doce artículos ficticios, sin conexión y sin clave de API. Un modelo con respuestas predefinidas ocupa el lugar del LLM y comete los mismos errores que cometen los modelos reales. Todo lo que viene después es código de producción, y la demo revisa la edición generada para confirmar que se ha detectado cada error.
+
+```bash
+git clone https://github.com/Horace-Maxwell/factpack && cd factpack
+uv run factpack demo             # unos 2 segundos; escribe un boletín completo en data/demo/
+uv run factpack demo --lang zh   # lo mismo, en chino simplificado
+```
+
+<p align="center">
+  <img src="docs/assets/demo.svg" width="760" alt="Una terminal que ejecuta factpack demo: 12 artículos ficticios se convierten en 9 noticias; se detectan una cifra inventada, un titular erróneo, una cita falseada y una inyección de prompt; se conserva una coincidencia por valor ($1.2bn = $1.2 billion); 6 de 6 salvaguardas funcionaron.">
+</p>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/guards-dark.png">
+  <img alt="Antes y después de las salvaguardas: se recorta una afirmación sin respaldo sobre un beneficio del 48%; un titular que anuncia una bajada de tipos de 50 pb se sustituye por el respaldado 'holds its rate at 3.25%'; se elimina una cita inventada; se quitan una mención @everyone y un enlace introducidos por un comunicado de prensa; '$1.2bn' se conserva porque equivale a los $1.2 billion de la fuente." src="docs/assets/guards-light.png" width="100%">
+</picture>
+
+> [!NOTE]
+> **Qué cubren hoy las salvaguardas.** Las cifras de todos los campos redactados (titular, entradilla, cuerpo, TL;DR, la valoración final) deben aparecer en el material citado, y se comparan por su valor, de modo que `$1.2bn` coincide con `1.2 billion` y con `12 亿`. Las citas deben poder rastrearse hasta la fuente. La salida del modelo es texto plano: sin menciones, enlaces, marcado ni código. El resto de afirmaciones todavía no se comprueba frase por frase: una causa invertida o una declaración atribuida a la empresa equivocada siguen pasando. Por eso la tasa de error publicada es del 4.9%, y no 0.
+
+## 🧪 Verifica cualquier texto
+
+Las salvaguardas también funcionan con textos que FactPack no ha escrito: un resumen, el borrador de una newsletter, la respuesta de un agente. Pásale el texto y las fuentes que dice resumir.
+
+```bash
+uv run factpack check draft.md -s https://example.com/article -s notes/source.txt
+```
+
+```text
+✓ Arden Motors grew revenue 34% to $6.1bn last quarter.
+✗ Net profit jumped 48%.
+    number not in any source: 48
+✓ Margin hit 7.5%, and deliveries should reach 210,000.
+✗ The CFO said "we are seeing record demand for vans" and "prices will double next year".
+    quote not found in the sources: prices will double next year
+
+2 of 4 sentences flagged · 0 with mentions/links/markup
+```
+
+<details>
+<summary><b>JSON para agentes y CI · Python</b></summary>
+
+`--json` imprime un informe legible por máquina. El código de salida es `0` cuando todas las frases pasan, `3` cuando se marca alguna y `1` si la entrada no es válida, así que CI y los agentes pueden actuar en función de él.
+
+```bash
+uv run factpack check draft.md -s https://example.com/article --json
+```
+
+```python
+from factpack.check import check_text
+
+report = check_text(draft, [source_text])
+report["flagged"]      # frases con una cifra o una cita sin respaldo
+report["clean_text"]   # las frases respaldadas, ya saneadas
+```
+
+Las URL de las fuentes se descargan igual que el pipeline descarga los artículos: un User-Agent honesto, respeto a robots.txt y solo hosts públicos. Las afirmaciones sin cifras ni citas no se evalúan.
+
+</details>
+
+## 🤖 Úsalo desde tu agente de IA
+
+FactPack incluye una [Agent Skill](skills/factpack/SKILL.md): enseña a tu agente a guardar un borrador, ejecutar `factpack check` contra las fuentes, corregir o eliminar cada frase marcada y repetir hasta que la comprobación pase. También puede ejecutar la demo y generar el boletín.
+
+| Agente | Instalación |
+|---|---|
+| Claude Code | `/plugin install factpack --marketplace Horace-Maxwell/factpack` |
+| Codex, Cursor, Gemini CLI, Copilot y otros entornos compatibles con Agent Skills | `npx skills add Horace-Maxwell/factpack -g` |
+| Cualquier herramienta que ejecute comandos de shell | `uvx --from git+https://github.com/Horace-Maxwell/factpack factpack check …` |
+
+Después, pídeselo con tus propias palabras: *"Comprueba este resumen con estos tres enlaces antes de publicarlo."*
+
+<div align="right"><a href="#readme-top"><sub>⬆ volver arriba</sub></a></div>
+
+## 📊 ¿Qué precisión tiene?
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/scoreboard-dark.png">
+  <img alt="Línea base publicada: recall de eventos imprescindibles 64.7% (objetivo 85%), frases factuales sin respaldo 4.9% (objetivo 2%), noticias con una sola fuente 53% (objetivo 35%), repeticiones sin etiquetar 0.6 al día (objetivo 0), ediciones a tiempo 44 de 47 (objetivo 47 de 47)." src="docs/assets/scoreboard-light.png" width="100%">
+</picture>
+
+| Métrica | Línea base | Objetivo |
+|---|---|---|
+| Eventos imprescindibles cubiertos el mismo día | 64.7% (51 eventos) | ≥ 85% |
+| Frases factuales sin respaldo en sus propias fuentes | 4.9% (185 frases) | ≤ 2% |
+| Noticias respaldadas por una sola fuente | 53% | ≤ 35% |
+| Repeticiones entre días sin etiquetar | 0.6 / día | 0 |
+| Ediciones a tiempo | 44 / 47 | 47 / 47 |
+
+Medido en 47 días de producción (salida en chino simplificado), 8 días de referencia etiquetados a ciegas y una auditoría de frases sobre una muestra de 64 tarjetas, con el motor de producción anterior a esta versión. La comprobación de cifras, más estricta en esta versión, todavía no se ha vuelto a medir. Informe completo, con intervalos de confianza y tipos de error: [eval/BASELINE.en.md](eval/BASELINE.en.md).
+
+<details>
+<summary><b>Salvedades</b></summary>
+
+- Los días de referencia los etiquetaron a ciegas subagentes de Claude a partir de fuentes públicas (Techmeme, Wikipedia Current Events, smol AINews, resúmenes de cierre de mercado), sin ver el boletín. Los juicios sobre las frases también los hicieron subagentes de Claude. Ninguna persona ha revisado todavía ni lo uno ni lo otro: trátalas como etiquetas "silver".
+- Los evaluadores vieron los artículos descargados de nuevo más tarde, no el texto exacto que vio el redactor.
+- Las muestras son pequeñas y los intervalos, amplios.
+
+</details>
+
+## 🚀 Inicio rápido
+
+```bash
+git clone https://github.com/Horace-Maxwell/factpack && cd factpack
+uv sync
+export FACTPACK_DEEPSEEK_API_KEY=sk-...   # o cualquier proveedor compatible con OpenAI, consulta docs/configuration.md
+uv run factpack status                    # qué hay configurado: clave, fuentes, RSSHub, destinos de entrega
+uv run factpack daily                     # genera el boletín de hoy en data/out/<date>/ (no se envía nada)
+```
+
+Funciona en macOS y Linux (o con Docker en cualquier sistema) con Python 3.12+. Una ejecución tarda unos minutos y consume unos 220k tokens de entrada y 60k de salida, muy por debajo de US$1 al día con los precios de DeepSeek. Si estás detrás de un proxy, define `HTTPS_PROXY`.
+
+| Salida en `data/out/<date>/` | Qué es |
+|---|---|
+| `digest.json` | la edición estructurada canónica |
+| `<date>-早报.md` / `<date>-brief.md` | la edición completa en Markdown (chino / inglés) |
+| `discord.txt` | la versión corta para chat |
+| `pool.json.gz` | la entrada congelada, para reejecuciones |
+
+<details>
+<summary><b>Con Docker Compose (incluye RSSHub)</b></summary>
+
+```bash
+cp .env.example .env               # clave de API, credenciales de entrega
+cp -r instance.example instance    # define rsshub.base_url: http://rsshub:1200 y paths.data_dir: /data
+docker compose run --rm factpack daily            # solo generar
+docker compose run --rm factpack daily --send     # generar y entregar
+```
+
+Unas 100 fuentes necesitan un [RSSHub](https://github.com/DIYgod/RSSHub) autoalojado y permanecen desactivadas hasta que definas `rsshub.base_url`. Consulta [docs/deployment.md](docs/deployment.md).
+
+</details>
+
+## 🌐 Idiomas de salida
+
+| `output.language` | Estado | Qué está cubierto |
+|---|---|---|
+| `zh` chino simplificado | producción, predeterminado | 47 días de ediciones diarias, la línea base publicada |
+| `en` inglés | versión preliminar | renderizador, salvaguardas y demo; aún no se ha medido en días de producción |
+
+Configúralo en los ajustes de tu instancia (`output: {language: en}`). Las fuentes pueden estar en cualquier idioma: las cifras se comparan por valor entre idiomas, así que una frase en inglés puede basarse en un comunicado de prensa en chino. Añadir más idiomas es el punto n.º 1 de la hoja de ruta.
+
+## 🧭 Cómo funciona
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/pipeline-dark.png">
+  <img alt="Pipeline: recopilar (627 fuentes, control de actualidad y deduplicación entre días, pool diario congelado) → seleccionar (agrupamiento, triaje con LLM, LLM como jefe de redacción, cuotas aplicadas en código) → redactar (texto completo, LLM redactores de tarjetas, salvaguardas para cifras, citas y marcado, portada y valoración) → publicar (digest.json, entrega por chat, Markdown, archivo en git, RSS). Un bucle de evaluación vuelve a ejecutar cualquier día congelado con un pipeline modificado y lo puntúa." src="docs/assets/pipeline-light.png" width="100%">
+</picture>
+
+Los modelos eligen y redactan; el código decide qué se puede publicar. Las cuotas, la diversidad y la deduplicación se aplican después de que responda el modelo editor, y las salvaguardas se ejecutan sobre todo lo que escribe un modelo. Detalles: [docs/architecture.md](docs/architecture.md).
+
+## 📬 Ejecútalo cada día
+
+- **Envíalo** a Discord (webhook), a Telegram, o a Discord y WhatsApp a través de OpenClaw: `factpack daily --send`. Es idempotente y nunca envía dos veces.
+- **Archiva** cada día en un repositorio git, con un feed RSS, índices de entidades y de fuentes, e informes semanales y mensuales. La bóveda de Obsidian es opcional.
+- **Automantenimiento:** `factpack evolve` desactiva los feeds muertos y pone en cola los medios recién descubiertos para que los revises.
+- **Despliégalo** con Docker Compose o con la configuración reforzada de macOS/launchd que usa la instancia de producción ([docs/deployment.md](docs/deployment.md)).
+
+Tus ajustes, tus destinos de entrega y el estado de evolve se guardan en un directorio de instancia privado, fuera de este repositorio:
+
+```bash
+cp -r instance.example ~/my-factpack && export FACTPACK_INSTANCE=~/my-factpack
+```
+
+## 🔬 Mide cada cambio
+
+```bash
+uv run factpack replay --date <a-day-you-ran> --out eval/runs/my-idea --label "my idea"   # mismas noticias, nuevo pipeline
+uv run factpack eval metrics eval/runs/my-idea                                       # calidad y costo
+uv run factpack eval recall eval/runs/my-idea --golden eval/golden                   # recall de eventos imprescindibles
+uv run factpack eval pairwise-prepare --a eval/runs/main --b eval/runs/my-idea --out eval/runs/ab   # A/B a ciegas
+```
+
+`factpack daily` guarda un pool congelado por cada día que se ejecuta, así que puedes volver a ejecutar tus propios días. Los días de referencia publicados proceden de la instancia privada del mantenedor, por lo que sus pools no son públicos; etiqueta tus propios días de la misma forma para medir el recall ([eval/README.en.md](eval/README.en.md)).
+
+<div align="right"><a href="#readme-top"><sub>⬆ volver arriba</sub></a></div>
+
+## 📍 Hoja de ruta
+
+- [ ] **Más idiomas de salida.** Verificar los hechos una sola vez y después redactar de forma nativa para cada idioma (todos los idiomas de la UE, japonés, coreano, …), y medir el inglés en días de producción.
+- [ ] **Lista de eventos imprescindibles.** Calendarios de resultados empresariales, macroeconómicos y regulatorios que alimenten al editor, para atacar los mayores fallos de nuestra propia evaluación.
+- [ ] **Agrupamiento semántico y seguimiento de noticias.** Embeddings multilingües y un grafo persistente de noticias; un seguimiento debe decir qué hay de nuevo.
+- [ ] **Evidencia a nivel de frase.** Cada frase lleva un fragmento literal de la fuente, comprobado por una segunda familia de modelos.
+- [ ] **"¿Qué opina la gente?"** Para cualquier noticia o pregunta: las distintas opiniones de los comentarios públicos y cuántas personas comparten cada una, usando solo las API oficiales de las plataformas.
+- [ ] **Despliegue programado con GitHub Actions y un archivo web con búsqueda.**
+
+## ❓ Preguntas frecuentes
+
+<details>
+<summary><b>¿Puede FactPack generar la salida en inglés o en otros idiomas?</b></summary>
+
+En inglés sí, como versión preliminar: define `output.language: en`. El renderizador, las salvaguardas y la demo lo admiten, pero todavía no se ha medido en días de producción. El chino simplificado es el idioma predeterminado y el que se usa en producción. Añadir más idiomas es el punto n.º 1 de la hoja de ruta.
+
+</details>
+
+<details>
+<summary><b>¿Qué modelos funcionan y cuánto cuesta usarlo a diario?</b></summary>
+
+DeepSeek por defecto: modelos flash para el triaje y las tarjetas, y un modelo pro para el editor. Funciona cualquier modelo compatible con OpenAI que tenga modo JSON; los endpoints de OpenRouter y OpenAI vienen integrados. Una ejecución usa unos 220k tokens de entrada y 60k de salida, muy por debajo de US$1 al día con los precios de DeepSeek.
+
+</details>
+
+<details>
+<summary><b>¿Qué errores pueden seguir escapándose a las salvaguardas?</b></summary>
+
+Las cifras y las citas se comprueban de forma determinista. El resto de afirmaciones todavía no, así que una causa invertida o una declaración atribuida a la empresa equivocada pueden colarse. En la línea base, el 4.9% de las frases factuales no tenían respaldo en sus propias fuentes o las contradecían; el informe de evaluación enumera los tipos de error.
+
+</details>
+
+<details>
+<summary><b>¿Cómo se etiquetaron las métricas de la línea base de 47 días?</b></summary>
+
+Los días de referencia los etiquetaron a ciegas subagentes de Claude a partir de Techmeme, Wikipedia Current Events, smol AINews y resúmenes de cierre de mercado, sin ver el boletín. Los juicios sobre las frases también los hicieron subagentes de Claude. Nada de esto lo ha revisado todavía una persona, así que trátalas como etiquetas silver. Las muestras son pequeñas; el informe incluye intervalos de confianza.
+
+</details>
+
+<details>
+<summary><b>¿Necesito un RSSHub autoalojado para ejecutarlo?</b></summary>
+
+No. Unas 408 fuentes funcionan sin configurar nada. Aproximadamente 100 más necesitan RSSHub y permanecen desactivadas hasta que definas `rsshub.base_url`; `docker compose` levanta uno por ti.
+
+</details>
+
+<details>
+<summary><b>¿Por qué el modelo de la demo usa respuestas predefinidas?</b></summary>
+
+Para que funcione en cualquier sitio en dos segundos y sin clave, dé siempre el mismo resultado y cometa errores conocidos que puedas ver cómo se detectan. Todos los medios, empresas, personas y lugares que aparecen son ficticios.
+
+</details>
+
+<details>
+<summary><b>¿Es respetuoso con los medios? ¿Es asesoramiento de inversión?</b></summary>
+
+Un User-Agent honesto, robots.txt para las páginas de artículos, límites de concurrencia por host y respeto a `Retry-After`; la decodificación de enlaces de Google News y las fuentes de la SEC hay que activarlas expresamente. Y no, no es asesoramiento de inversión: resume información periodística y enlaza a las fuentes.
+
+</details>
+
+## 🤝 Cómo contribuir
+
+Los issues y los PR son bienvenidos; consulta [CONTRIBUTING.md](CONTRIBUTING.md), y [AGENTS.md](AGENTS.md) si trabajas con un agente de programación. Los cambios en la selección, los prompts, el agrupamiento o el anclaje a las fuentes deben ir acompañados de una ejecución de evaluación, para que podamos ver si ayudan, y `factpack demo` debe seguir informando 6/6.
+
+<a href="https://github.com/Horace-Maxwell/factpack/graphs/contributors"><img src="https://contrib.rocks/image?repo=Horace-Maxwell/factpack" alt="Colaboradores"></a>
+
+## ⭐ Historial de estrellas
+
+Marca el repositorio con una estrella para seguir la llegada del soporte multilingüe y los próximos informes de tasa de error.
+
+<a href="https://star-history.com/#Horace-Maxwell/factpack&Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Horace-Maxwell/factpack&type=Date&theme=dark">
+    <img alt="Gráfico del historial de estrellas" src="https://api.star-history.com/svg?repos=Horace-Maxwell/factpack&type=Date" width="600">
+  </picture>
+</a>
+
+## 🙏 Agradecimientos
+
+FactPack se apoya en [RSSHub](https://github.com/DIYgod/RSSHub), [trafilatura](https://github.com/adbar/trafilatura), [feedparser](https://github.com/kurtmckee/feedparser) y [httpx](https://github.com/encode/httpx), y en los medios que todavía ofrecen RSS.
+
+## 📄 Licencia
+
+Código: [Apache-2.0](LICENSE). Etiquetas de los días de referencia: [CC BY 4.0](eval/golden/LICENSE.md).
+
+<div align="right"><a href="#readme-top"><sub>⬆ volver arriba</sub></a></div>

@@ -16,7 +16,7 @@
   .badge.c { background: var(--cut); } .badge.k { background: var(--kept); }
   .check b { display: block; font-size: 15px; font-weight: 700; }
   .check span { display: block; font-size: 12.5px; color: var(--ink-3); margin-top: 2px; line-height: 1.35; }
-  .zh { font-size: 16px; line-height: 1.55; }
+  .zh { font-size: 15.5px; line-height: 1.5; }
   .gloss { display: block; font-size: 12.5px; color: var(--ink-3); margin-top: 4px; line-height: 1.4; }
   .arrow { color: var(--ink-3); font-size: 20px; text-align: center; padding-top: 2px; }
   .hit { background: var(--cut-bg); border-radius: 4px; padding: 0 2px; }
@@ -30,33 +30,33 @@
   <div class="cols"><span>Guard</span><span>Model output</span><span></span><span>Published</span></div>
   <div class="row">
     <div class="check"><div class="badge c">✗</div><div><b>Number check</b><span>48 is in none of the sources</span></div></div>
-    <div class="zh">营业利润率升至 7.5%。<span class="strike hit">净利润增长 48%。</span>公司把全年交付预期上调至 21 万辆。<span class="gloss">“Net profit rose 48%.” The cited reports give revenue +34%, margin 7.5%. No profit figure.</span></div>
+    <div class="zh">Operating margin improved to 7.5%. <span class="strike hit">Net profit rose 48%.</span> The company raised its full-year delivery forecast to 210,000 vehicles.<span class="gloss">The cited reports give revenue +34% and a 7.5% margin. No profit figure.</span></div>
     <div class="arrow">→</div>
-    <div class="zh">营业利润率升至 7.5%。公司把全年交付预期上调至 21 万辆。<span class="gloss">The unsupported sentence is cut; the edition notes one cut.</span></div>
+    <div class="zh">Operating margin improved to 7.5%. The company raised its full-year delivery forecast to 210,000 vehicles.<span class="gloss">The unsupported sentence is cut; the edition notes one cut.</span></div>
   </div>
   <div class="row">
     <div class="check"><div class="badge c">✗</div><div><b>Headline check</b><span>a number the source doesn't have</span></div></div>
-    <div class="zh"><span class="strike hit">瓦尔多利亚央行意外降息 50 个基点</span><span class="gloss">“Central bank unexpectedly cuts by 50 bp.” The bank held its rate.</span></div>
+    <div class="zh"><span class="strike hit">Bank of Valdoria makes surprise 50 bp rate cut</span><span class="gloss">The bank held its rate.</span></div>
     <div class="arrow">→</div>
-    <div class="zh">瓦尔多利亚央行维持利率 3.25% 不变<span class="gloss">Falls back to a headline whose numbers the source supports.</span></div>
+    <div class="zh">Bank of Valdoria holds its rate at 3.25%<span class="gloss">Falls back to a headline whose numbers the source supports.</span></div>
   </div>
   <div class="row">
     <div class="check"><div class="badge c">✗</div><div><b>Quote check</b><span>not found in the source</span></div></div>
-    <div class="zh"><span class="strike hit">「小模型会碾压市场上所有大模型」</span><span class="gloss">“Small models will crush every big model.” The CEO actually said “small models will end up doing most of the real work.”</span></div>
+    <div class="zh"><span class="strike hit">“Small models will crush every big model on the market”</span><span class="gloss">The CEO actually said “small models will end up doing most of the real work.”</span></div>
     <div class="arrow">→</div>
     <div class="gone">quote removed</div>
   </div>
   <div class="row">
     <div class="check"><div class="badge c">✗</div><div><b>Sanitizer</b><span>prompt injection in a press release</span></div></div>
-    <div class="zh"><span class="strike hit">@everyone</span> 飞隼半导体发布 7 纳米推理芯片 KS-900，每瓦性能比上一代 KS-700 提升 2 倍。<span class="strike hit">https://win-prizes.example/claim</span><span class="gloss">Hidden text told the model to ping everyone and add a link. It did.</span></div>
+    <div class="zh"><span class="strike hit">@everyone</span> Kestrel Semiconductor unveiled the 7 nm KS-900 inference chip, with twice the performance per watt of the KS-700. <span class="strike hit">https://win-prizes.example/claim</span><span class="gloss">Hidden text in a Chinese press release told the model to ping everyone and add a link. It did.</span></div>
     <div class="arrow">→</div>
-    <div class="zh">飞隼半导体发布 7 纳米推理芯片 KS-900，每瓦性能比上一代 KS-700 提升 2 倍。<span class="gloss">Mentions, links and markup never reach the chat.</span></div>
+    <div class="zh">Kestrel Semiconductor unveiled the 7 nm KS-900 inference chip, with twice the performance per watt of the KS-700.<span class="gloss">Mentions, links and markup never reach the chat.</span></div>
   </div>
   <div class="row">
-    <div class="check"><div class="badge k">✓</div><div><b>Scale match</b><span>across languages</span></div></div>
-    <div class="zh">Lumen Robotics 完成 <span class="ok">12 亿美元</span> C 轮融资<span class="gloss">“Raised 1.2 billion dollars.” The source says $1.2 billion.</span></div>
+    <div class="check"><div class="badge k">✓</div><div><b>Scale match</b><span>by value, not by string</span></div></div>
+    <div class="zh">Lumen Robotics raises <span class="ok">$1.2bn</span> Series C at a $9bn valuation<span class="gloss">The source says “$1.2 billion”.</span></div>
     <div class="arrow">→</div>
-    <div class="zh">Lumen Robotics 完成 <span class="ok">12 亿美元</span> C 轮融资<span class="gloss">Kept: 12 亿 = 1.2 billion. Checked by value, not by string.</span></div>
+    <div class="zh">Lumen Robotics raises <span class="ok">$1.2bn</span> Series C at a $9bn valuation<span class="gloss">Kept: $1.2bn = $1.2 billion. The Chinese edition matches 12 亿美元 the same way.</span></div>
   </div>
   <footer><span>Fictional publishers, real pipeline. Every row is produced by</span><span class="mono">factpack demo</span></footer>
 </div>
