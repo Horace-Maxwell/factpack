@@ -33,7 +33,7 @@
 /plugin install factpack --marketplace Horace-Maxwell/factpack
 ```
 
-**Codex, Cursor, Gemini CLI und andere Hosts für [Agent Skills](https://agentskills.io):** `npx skills add Horace-Maxwell/factpack -g` · **Auf deinem Rechner:** `git clone https://github.com/Horace-Maxwell/factpack && cd factpack && uv run factpack demo`
+**Codex, Cursor, Gemini CLI und andere Hosts für [Agent Skills](https://agentskills.io):** `npx skills add Horace-Maxwell/factpack -g` · **Auf deinem Rechner:** `uvx factpack demo`
 
 ---
 
@@ -117,7 +117,7 @@ Wer bei den Nachrichten mitkommen will, öffnet meist Dutzende Tabs und Feeds, b
   <tr>
     <td width="33%" valign="top"><h3>✂️ Strenge Quoten, keine Dubletten</h3>Modelle wählen aus und schreiben; deterministischer Code setzt Quoten, Deduplizierung und Vielfalt durch, bevor etwas veröffentlicht wird.</td>
     <td width="33%" valign="top"><h3>🤖 Agent-Skill</h3>Eine Skill-Datei für Claude Code, Codex und 50+ Hosts für Agent Skills: Prüfung, Demo, Briefing.</td>
-    <td width="33%" valign="top"><h3>▶️ Offline-Demo in 2 Sekunden</h3>Ohne API-Key: <code>uv run factpack demo</code> testet alle 6 Kontrollen an 12 fiktiven Artikeln.</td>
+    <td width="33%" valign="top"><h3>▶️ Offline-Demo in 2 Sekunden</h3>Ohne API-Key: <code>uvx factpack demo</code> testet alle 6 Kontrollen an 12 fiktiven Artikeln.</td>
   </tr>
   <tr>
     <td width="33%" valign="top"><h3>🛡️ Deterministische Faktenkontrollen</h3>Prüft Zahlen nach ihrem Wert, führt Zitate auf ihre Quellen zurück und entfernt Markup als Schutz gegen Prompt-Injection.</td>
@@ -133,9 +133,8 @@ Wer bei den Nachrichten mitkommen will, öffnet meist Dutzende Tabs und Feeds, b
 Die Demo lässt die echte Pipeline offline und ohne API-Key über zwölf fiktive Artikel laufen. Ein geskriptetes Modell ersetzt das LLM und macht die Fehler, die echte Modelle machen. Alles danach ist Produktionscode, und die Demo prüft die fertige Ausgabe, um zu bestätigen, dass jeder Fehler abgefangen wurde.
 
 ```bash
-git clone https://github.com/Horace-Maxwell/factpack && cd factpack
-uv run factpack demo             # etwa 2 Sekunden; schreibt ein vollständiges Briefing nach data/demo/
-uv run factpack demo --lang zh   # dasselbe auf vereinfachtem Chinesisch
+uvx factpack demo             # etwa 2 Sekunden; schreibt ein vollständiges Briefing nach ~/.factpack/data/demo/
+uvx factpack demo --lang zh   # dasselbe auf vereinfachtem Chinesisch
 ```
 
 <p align="center">

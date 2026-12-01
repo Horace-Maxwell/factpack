@@ -142,7 +142,7 @@ def page(lang: str, commit: str) -> str:
     digest, checks, chat, md = run_demo(lang)
     rows = "".join(guard_row(t, c) for c in checks)
     logo = (ROOT / "logo.svg").read_text()
-    demo_cmd = "uv run factpack demo" + (" --lang zh" if lang == "zh" else "")
+    demo_cmd = "uvx factpack demo" + (" --lang zh" if lang == "zh" else "")
     n1, n2, n3 = t["nav"]
     return f"""<!doctype html>
 <html lang="{t['lang']}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -166,8 +166,7 @@ def page(lang: str, commit: str) -> str:
 <div class="panel paper"><div class="panel-h">{t['full']}</div><div class="doc">{edition_html(md)}</div></div></div></section>
 <section id="guards"><h2>{t['s2']}</h2><p class="lead">{t['s2d']}</p><ul class="guards">{rows}</ul></section>
 <section id="start"><h2>{t['s3']}</h2><p class="lead">{t['s3d']}</p>
-<pre><code>git clone {REPO} && cd factpack
-{demo_cmd}</code></pre>
+<pre><code>{demo_cmd}</code></pre>
 <div class="agents"><div><b>{t['agent']}</b><pre><code>/plugin install factpack --marketplace Horace-Maxwell/factpack</code></pre></div>
 <div><b>{t['agent2']}</b><pre><code>npx skills add Horace-Maxwell/factpack -g</code></pre></div></div></section>
 </main>

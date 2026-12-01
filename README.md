@@ -33,7 +33,7 @@
 /plugin install factpack --marketplace Horace-Maxwell/factpack
 ```
 
-**Codex, Cursor, Gemini CLI and other [Agent Skills](https://agentskills.io) hosts:** `npx skills add Horace-Maxwell/factpack -g` · **On your machine:** `git clone https://github.com/Horace-Maxwell/factpack && cd factpack && uv run factpack demo`
+**Codex, Cursor, Gemini CLI and other [Agent Skills](https://agentskills.io) hosts:** `npx skills add Horace-Maxwell/factpack -g` · **On your machine:** `uvx factpack demo`
 
 ---
 
@@ -117,7 +117,7 @@ Keeping up with the news usually means opening dozens of tabs and feeds before w
   <tr>
     <td width="33%" valign="top"><h3>✂️ Strict quotas and dedup</h3>Models choose and write; deterministic code enforces quotas, dedup and diversity before anything publishes.</td>
     <td width="33%" valign="top"><h3>🤖 Agent skill</h3>One skill file for Claude Code, Codex and 50+ Agent Skills hosts: check, demo, brief.</td>
-    <td width="33%" valign="top"><h3>▶️ 2-second offline demo</h3>No API key: <code>uv run factpack demo</code> verifies all 6 guards on 12 fictional articles.</td>
+    <td width="33%" valign="top"><h3>▶️ 2-second offline demo</h3>No API key: <code>uvx factpack demo</code> verifies all 6 guards on 12 fictional articles.</td>
   </tr>
   <tr>
     <td width="33%" valign="top"><h3>🛡️ Deterministic fact guards</h3>Checks numbers by value, traces quotes to sources, and strips markup against prompt injection.</td>
@@ -133,9 +133,8 @@ Keeping up with the news usually means opening dozens of tabs and feeds before w
 The demo runs the real pipeline on twelve fictional articles, offline, with no API key. A scripted model stands in for the LLM and makes the mistakes real models make. Everything after it is production code, and the demo checks the written edition to confirm each mistake was caught.
 
 ```bash
-git clone https://github.com/Horace-Maxwell/factpack && cd factpack
-uv run factpack demo             # about 2 seconds; writes a full brief to data/demo/
-uv run factpack demo --lang zh   # the same, in Simplified Chinese
+uvx factpack demo             # about 2 seconds; writes a full brief to ~/.factpack/data/demo/
+uvx factpack demo --lang zh   # the same, in Simplified Chinese
 ```
 
 <p align="center">

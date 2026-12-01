@@ -33,7 +33,7 @@
 /plugin install factpack --marketplace Horace-Maxwell/factpack
 ```
 
-**Codex, Cursor, Gemini CLI e outros hosts de [Agent Skills](https://agentskills.io):** `npx skills add Horace-Maxwell/factpack -g` · **Na sua máquina:** `git clone https://github.com/Horace-Maxwell/factpack && cd factpack && uv run factpack demo`
+**Codex, Cursor, Gemini CLI e outros hosts de [Agent Skills](https://agentskills.io):** `npx skills add Horace-Maxwell/factpack -g` · **Na sua máquina:** `uvx factpack demo`
 
 ---
 
@@ -117,7 +117,7 @@ Acompanhar as notícias costuma significar abrir dezenas de abas e feeds antes m
   <tr>
     <td width="33%" valign="top"><h3>✂️ Cotas rígidas e sem duplicatas</h3>Os modelos escolhem e escrevem; código determinístico impõe cotas, deduplicação e diversidade antes de qualquer coisa ser publicada.</td>
     <td width="33%" valign="top"><h3>🤖 Skill de agente</h3>Um único arquivo de skill para Claude Code, Codex e 50+ hosts de Agent Skills: verificação, demo, boletim.</td>
-    <td width="33%" valign="top"><h3>▶️ Demo offline em 2 segundos</h3>Sem chave de API: <code>uv run factpack demo</code> testa as 6 verificações em 12 artigos fictícios.</td>
+    <td width="33%" valign="top"><h3>▶️ Demo offline em 2 segundos</h3>Sem chave de API: <code>uvx factpack demo</code> testa as 6 verificações em 12 artigos fictícios.</td>
   </tr>
   <tr>
     <td width="33%" valign="top"><h3>🛡️ Verificações determinísticas de fatos</h3>Confere números pelo valor, rastreia citações até as fontes e remove marcação para barrar injeção de prompt.</td>
@@ -133,9 +133,8 @@ Acompanhar as notícias costuma significar abrir dezenas de abas e feeds antes m
 A demo roda o pipeline real sobre doze artigos fictícios, offline e sem chave de API. Um modelo roteirizado faz o papel do LLM e comete os mesmos erros que modelos reais cometem. Tudo o que vem depois dele é código de produção, e a demo confere a edição gerada para confirmar que cada erro foi pego.
 
 ```bash
-git clone https://github.com/Horace-Maxwell/factpack && cd factpack
-uv run factpack demo             # cerca de 2 segundos; grava um boletim completo em data/demo/
-uv run factpack demo --lang zh   # o mesmo, em chinês simplificado
+uvx factpack demo             # cerca de 2 segundos; grava um boletim completo em ~/.factpack/data/demo/
+uvx factpack demo --lang zh   # o mesmo, em chinês simplificado
 ```
 
 <p align="center">

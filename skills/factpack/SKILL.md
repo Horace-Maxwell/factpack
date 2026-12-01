@@ -24,7 +24,7 @@ Use the first that works:
 1. `factpack ...` if it is on PATH.
 2. `uv run --project <repo> factpack ...`, where `<repo>` is the directory two levels above this skill's directory
    (it contains `pyproject.toml`).
-3. `uvx --from git+https://github.com/Horace-Maxwell/factpack factpack ...`
+3. `uvx factpack ...` (from PyPI)
 
 Python 3.12+ and [uv](https://docs.astral.sh/uv/) are needed. `check` and `demo` need no API key.
 

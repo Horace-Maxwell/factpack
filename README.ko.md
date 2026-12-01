@@ -33,7 +33,7 @@
 /plugin install factpack --marketplace Horace-Maxwell/factpack
 ```
 
-**Codex, Cursor, Gemini CLI 등 [Agent Skills](https://agentskills.io) 호스트:** `npx skills add Horace-Maxwell/factpack -g` · **로컬 머신에서:** `git clone https://github.com/Horace-Maxwell/factpack && cd factpack && uv run factpack demo`
+**Codex, Cursor, Gemini CLI 등 [Agent Skills](https://agentskills.io) 호스트:** `npx skills add Horace-Maxwell/factpack -g` · **로컬 머신에서:** `uvx factpack demo`
 
 ---
 
@@ -117,7 +117,7 @@ FactPack은 직접 호스팅하는 브리핑 에이전트입니다. 뉴스, AI �
   <tr>
     <td width="33%" valign="top"><h3>✂️ 엄격한 할당량과 중복 제거</h3>고르고 쓰는 일은 모델이 하고, 발행 전에 할당량·중복 제거·다양성은 결정론적 코드가 강제합니다.</td>
     <td width="33%" valign="top"><h3>🤖 에이전트 스킬</h3>Claude Code, Codex 및 50개 이상의 Agent Skills 호스트에서 쓰는 스킬 파일 하나로 검사, 데모, 브리핑을 실행합니다.</td>
-    <td width="33%" valign="top"><h3>▶️ 2초 오프라인 데모</h3>API 키가 필요 없습니다. <code>uv run factpack demo</code>가 가상 기사 12건으로 가드 6개를 모두 검증합니다.</td>
+    <td width="33%" valign="top"><h3>▶️ 2초 오프라인 데모</h3>API 키가 필요 없습니다. <code>uvx factpack demo</code>가 가상 기사 12건으로 가드 6개를 모두 검증합니다.</td>
   </tr>
   <tr>
     <td width="33%" valign="top"><h3>🛡️ 결정론적 팩트 가드</h3>숫자는 값으로 비교하고, 인용은 출처까지 추적하며, 프롬프트 인젝션에 대비해 마크업을 제거합니다.</td>
@@ -133,9 +133,8 @@ FactPack은 직접 호스팅하는 브리핑 에이전트입니다. 뉴스, AI �
 데모는 실제 파이프라인을 가상 기사 12건으로, 오프라인에서, API 키 없이 실행합니다. LLM 자리에는 스크립트로 짠 모델이 들어가 실제 모델이 저지르는 실수를 그대로 저지릅니다. 그 뒤의 모든 단계는 프로덕션 코드이며, 데모는 완성된 판을 확인해 각 실수가 걸러졌는지 검증합니다.
 
 ```bash
-git clone https://github.com/Horace-Maxwell/factpack && cd factpack
-uv run factpack demo             # 약 2초. data/demo/에 전체 브리핑을 생성
-uv run factpack demo --lang zh   # 같은 내용을 중국어 간체로
+uvx factpack demo             # 약 2초. ~/.factpack/data/demo/에 전체 브리핑을 생성
+uvx factpack demo --lang zh   # 같은 내용을 중국어 간체로
 ```
 
 <p align="center">

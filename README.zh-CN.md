@@ -33,7 +33,7 @@
 /plugin install factpack --marketplace Horace-Maxwell/factpack
 ```
 
-**Codex、Cursor、Gemini CLI 等支持 [Agent Skills](https://agentskills.io) 的工具：**`npx skills add Horace-Maxwell/factpack -g` · **在本机跑：**`git clone https://github.com/Horace-Maxwell/factpack && cd factpack && uv run factpack demo --lang zh`
+**Codex、Cursor、Gemini CLI 等支持 [Agent Skills](https://agentskills.io) 的工具：**`npx skills add Horace-Maxwell/factpack -g` · **在本机跑：**`uvx factpack demo --lang zh`
 
 ---
 
@@ -117,7 +117,7 @@ FactPack 是一个自己部署的简报助手：每晚读约 400 个信源，覆
   <tr>
     <td width="33%" valign="top"><h3>✂️ 严格配额与去重</h3>模型负责挑选和写作；配额、去重和多样性由确定性代码在发布前执行。</td>
     <td width="33%" valign="top"><h3>🤖 Agent Skill</h3>一个 Skill 文件，Claude Code、Codex 和 50 多个支持 Agent Skills 的工具都能用：核验、演示、出简报。</td>
-    <td width="33%" valign="top"><h3>▶️ 2 秒离线演示</h3>不用 API key：<code>uv run factpack demo</code> 用 12 篇虚构文章验证全部 6 道核验。</td>
+    <td width="33%" valign="top"><h3>▶️ 2 秒离线演示</h3>不用 API key：<code>uvx factpack demo</code> 用 12 篇虚构文章验证全部 6 道核验。</td>
   </tr>
   <tr>
     <td width="33%" valign="top"><h3>🛡️ 确定性核验</h3>数字按数值比对，引语必须能在来源里找到，再去掉标记防提示注入。</td>
@@ -133,9 +133,8 @@ FactPack 是一个自己部署的简报助手：每晚读约 400 个信源，覆
 演示用十二篇虚构文章跑真实的流水线，离线，不用 API key。模型换成了一个"剧本模型"，它会犯真实模型常犯的错；它后面的每一步都是生产代码，演示最后还会检查写出来的简报，确认每个错误都被拦下了。
 
 ```bash
-git clone https://github.com/Horace-Maxwell/factpack && cd factpack
-uv run factpack demo --lang zh   # 约 2 秒，完整的中文简报写到 data/demo/
-uv run factpack demo             # 同上，输出英文
+uvx factpack demo --lang zh   # 约 2 秒，完整的中文简报写到 ~/.factpack/data/demo/
+uvx factpack demo             # 同上，输出英文
 ```
 
 <p align="center">

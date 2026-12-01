@@ -33,7 +33,7 @@
 /plugin install factpack --marketplace Horace-Maxwell/factpack
 ```
 
-**Codex、Cursor、Gemini CLI などの [Agent Skills](https://agentskills.io) 対応ホスト：** `npx skills add Horace-Maxwell/factpack -g` · **ローカルで動かす：** `git clone https://github.com/Horace-Maxwell/factpack && cd factpack && uv run factpack demo`
+**Codex、Cursor、Gemini CLI などの [Agent Skills](https://agentskills.io) 対応ホスト：** `npx skills add Horace-Maxwell/factpack -g` · **ローカルで動かす：** `uvx factpack demo`
 
 ---
 
@@ -117,7 +117,7 @@ FactPack はセルフホスト型のブリーフィングエージェントで�
   <tr>
     <td width="33%" valign="top"><h3>✂️ 厳格な枠と重複排除</h3>選定と執筆はモデルが担い、公開前に決定論的なコードがクォータ、重複排除、多様性を強制します。</td>
     <td width="33%" valign="top"><h3>🤖 エージェントスキル</h3>Claude Code、Codex をはじめ 50 以上の Agent Skills ホストで使えるスキルファイル 1 つで、チェック、デモ、ブリーフ作成に対応します。</td>
-    <td width="33%" valign="top"><h3>▶️ 2 秒で終わるオフラインデモ</h3>API キーは不要です。<code>uv run factpack demo</code> で、架空の記事 12 本を使って 6 つのガードすべてを検証します。</td>
+    <td width="33%" valign="top"><h3>▶️ 2 秒で終わるオフラインデモ</h3>API キーは不要です。<code>uvx factpack demo</code> で、架空の記事 12 本を使って 6 つのガードすべてを検証します。</td>
   </tr>
   <tr>
     <td width="33%" valign="top"><h3>🛡️ 決定論的な事実ガード</h3>数値は値で照合し、引用はソースまでたどり、プロンプトインジェクション対策としてマークアップを除去します。</td>
@@ -133,9 +133,8 @@ FactPack はセルフホスト型のブリーフィングエージェントで�
 デモは、架空の記事 12 本を使って本物のパイプラインをオフラインで実行します。API キーは不要です。LLM の代わりにスクリプト化されたモデルが動き、実際のモデルが犯すのと同じ誤りを犯します。そこから先はすべて本番と同じコードで、デモは書き上がった号を検査し、それぞれの誤りが捕捉されたことを確認します。
 
 ```bash
-git clone https://github.com/Horace-Maxwell/factpack && cd factpack
-uv run factpack demo             # 約 2 秒。data/demo/ に完全なブリーフを書き出す
-uv run factpack demo --lang zh   # 同じ内容を簡体字中国語で
+uvx factpack demo             # 約 2 秒。~/.factpack/data/demo/ に完全なブリーフを書き出す
+uvx factpack demo --lang zh   # 同じ内容を簡体字中国語で
 ```
 
 <p align="center">

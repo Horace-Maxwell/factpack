@@ -33,7 +33,7 @@
 /plugin install factpack --marketplace Horace-Maxwell/factpack
 ```
 
-**Codex, Cursor, Gemini CLI y otros entornos compatibles con [Agent Skills](https://agentskills.io):** `npx skills add Horace-Maxwell/factpack -g` · **En tu máquina:** `git clone https://github.com/Horace-Maxwell/factpack && cd factpack && uv run factpack demo`
+**Codex, Cursor, Gemini CLI y otros entornos compatibles con [Agent Skills](https://agentskills.io):** `npx skills add Horace-Maxwell/factpack -g` · **En tu máquina:** `uvx factpack demo`
 
 ---
 
@@ -117,7 +117,7 @@ Mantenerse al día con las noticias suele implicar abrir decenas de pestañas y 
   <tr>
     <td width="33%" valign="top"><h3>✂️ Cuotas estrictas, sin duplicados</h3>Los modelos eligen y redactan; el código determinista aplica las cuotas, la deduplicación y la diversidad antes de que se publique nada.</td>
     <td width="33%" valign="top"><h3>🤖 Skill para agentes</h3>Un único archivo de skill para Claude Code, Codex y más de 50 entornos compatibles con Agent Skills: comprobar, ejecutar la demo y generar el boletín.</td>
-    <td width="33%" valign="top"><h3>▶️ Demo sin conexión en 2 segundos</h3>Sin clave de API: <code>uv run factpack demo</code> verifica las 6 salvaguardas con 12 artículos ficticios.</td>
+    <td width="33%" valign="top"><h3>▶️ Demo sin conexión en 2 segundos</h3>Sin clave de API: <code>uvx factpack demo</code> verifica las 6 salvaguardas con 12 artículos ficticios.</td>
   </tr>
   <tr>
     <td width="33%" valign="top"><h3>🛡️ Salvaguardas factuales deterministas</h3>Comprueba las cifras por su valor, rastrea las citas hasta las fuentes y elimina el marcado para frenar la inyección de prompts.</td>
@@ -133,9 +133,8 @@ Mantenerse al día con las noticias suele implicar abrir decenas de pestañas y 
 La demo ejecuta el pipeline real sobre doce artículos ficticios, sin conexión y sin clave de API. Un modelo con respuestas predefinidas ocupa el lugar del LLM y comete los mismos errores que cometen los modelos reales. Todo lo que viene después es código de producción, y la demo revisa la edición generada para confirmar que se ha detectado cada error.
 
 ```bash
-git clone https://github.com/Horace-Maxwell/factpack && cd factpack
-uv run factpack demo             # unos 2 segundos; escribe un boletín completo en data/demo/
-uv run factpack demo --lang zh   # lo mismo, en chino simplificado
+uvx factpack demo             # unos 2 segundos; escribe un boletín completo en ~/.factpack/data/demo/
+uvx factpack demo --lang zh   # lo mismo, en chino simplificado
 ```
 
 <p align="center">

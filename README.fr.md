@@ -33,7 +33,7 @@
 /plugin install factpack --marketplace Horace-Maxwell/factpack
 ```
 
-**Codex, Cursor, Gemini CLI et autres hôtes [Agent Skills](https://agentskills.io) :** `npx skills add Horace-Maxwell/factpack -g` · **Sur votre machine :** `git clone https://github.com/Horace-Maxwell/factpack && cd factpack && uv run factpack demo`
+**Codex, Cursor, Gemini CLI et autres hôtes [Agent Skills](https://agentskills.io) :** `npx skills add Horace-Maxwell/factpack -g` · **Sur votre machine :** `uvx factpack demo`
 
 ---
 
@@ -117,7 +117,7 @@ Suivre l'actualité, c'est souvent ouvrir des dizaines d'onglets et de flux avan
   <tr>
     <td width="33%" valign="top"><h3>✂️ Quotas stricts et dédoublonnage</h3>Les modèles sélectionnent et rédigent ; du code déterministe applique quotas, déduplication et diversité avant toute publication.</td>
     <td width="33%" valign="top"><h3>🤖 Skill pour agents</h3>Un seul fichier de skill pour Claude Code, Codex et plus de 50 hôtes Agent Skills : vérification, démo, bulletin.</td>
-    <td width="33%" valign="top"><h3>▶️ Démo hors ligne en 2 secondes</h3>Sans clé API : <code>uv run factpack demo</code> vérifie les 6 garde-fous sur 12 articles fictifs.</td>
+    <td width="33%" valign="top"><h3>▶️ Démo hors ligne en 2 secondes</h3>Sans clé API : <code>uvx factpack demo</code> vérifie les 6 garde-fous sur 12 articles fictifs.</td>
   </tr>
   <tr>
     <td width="33%" valign="top"><h3>🛡️ Garde-fous factuels déterministes</h3>Vérifie les nombres par leur valeur, rattache les citations à leurs sources et retire le balisage pour contrer l'injection de prompt.</td>
@@ -133,9 +133,8 @@ Suivre l'actualité, c'est souvent ouvrir des dizaines d'onglets et de flux avan
 La démo exécute le vrai pipeline sur douze articles fictifs, hors ligne, sans clé API. Un modèle scripté remplace le LLM et commet les erreurs que font les vrais modèles. Tout ce qui vient ensuite est du code de production, et la démo vérifie l'édition produite pour confirmer que chaque erreur a bien été interceptée.
 
 ```bash
-git clone https://github.com/Horace-Maxwell/factpack && cd factpack
-uv run factpack demo             # environ 2 secondes ; écrit un bulletin complet dans data/demo/
-uv run factpack demo --lang zh   # idem, en chinois simplifié
+uvx factpack demo             # environ 2 secondes ; écrit un bulletin complet dans ~/.factpack/data/demo/
+uvx factpack demo --lang zh   # idem, en chinois simplifié
 ```
 
 <p align="center">
