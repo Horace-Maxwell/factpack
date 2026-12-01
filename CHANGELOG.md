@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 — unreleased
+## 0.1.0 — 2026-12-01
 
 First public release. The engine has produced a daily brief in production since 2026-10-15.
 

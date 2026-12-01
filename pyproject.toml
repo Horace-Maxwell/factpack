@@ -1,18 +1,23 @@
 [project]
 name = "factpack"
 version = "0.1.0"
-description = "A self-hosted AI news brief that measures its own errors: ~470 sources, an LLM editorial pipeline, number grounding against the cited sources, and a built-in evaluation harness."
-readme = "README.md"
+description = "Your personal daily news briefing agent. Reads 400+ sources overnight and sends one short, checked brief with links to Discord, Telegram or WhatsApp. Self-hosted, under $1 a day."
+readme = "docs/pypi.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.12"
 authors = [{ name = "FactPack contributors" }]
-keywords = ["news", "llm", "rss", "summarization", "fact-checking", "evaluation", "digest"]
+keywords = ["news", "briefing", "daily-digest", "agent", "llm", "rss", "discord", "telegram", "whatsapp", "fact-checking", "agent-skills"]
 classifiers = [
     "Development Status :: 4 - Beta",
+    "Environment :: Console",
     "Intended Audience :: Developers",
     "Intended Audience :: Information Technology",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3.12",
+    "Topic :: Communications :: Chat",
     "Topic :: Text Processing :: Linguistic",
     "Topic :: Internet :: WWW/HTTP :: Indexing/Search",
 ]
@@ -24,7 +29,10 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/Horace-Maxwell/factpack"
+Homepage = "https://horace-maxwell.github.io/factpack/"
+Source = "https://github.com/Horace-Maxwell/factpack"
+Documentation = "https://github.com/Horace-Maxwell/factpack#readme"
+Changelog = "https://github.com/Horace-Maxwell/factpack/blob/main/CHANGELOG.md"
 Issues = "https://github.com/Horace-Maxwell/factpack/issues"
 
 [project.scripts]
