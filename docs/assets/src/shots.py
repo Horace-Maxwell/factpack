@@ -16,7 +16,7 @@ MARK = (HERE / "mark.svg").read_text().split("\n", 1)[1].rsplit("</svg>", 1)[0]
 
 
 def mark(size: int) -> str:
-    return f'<svg viewBox="0 0 96 96" width="{size}" height="{size}">{MARK}</svg>'
+    return f'<svg viewBox="0 0 512 512" width="{size}" height="{size}">{MARK}</svg>'
 
 
 def inline(s: str) -> str:
@@ -74,7 +74,7 @@ body {{ width: 820px; height: 1000px; background: transparent; font: 15px/1.5 {F
         background: #313338; color: #dbdee1; box-shadow: 0 20px 50px -20px rgba(0,0,0,.6); border: 1px solid #1e1f22; }}
 .rail {{ background: #1e1f22; display: flex; flex-direction: column; align-items: center; gap: 10px; padding-top: 12px; }}
 .rail .s {{ width: 42px; height: 42px; border-radius: 14px; background: #2b2d31; display: grid; place-items: center; }}
-.rail .s.on {{ background: #f0efec; }}
+.rail .s.on {{ background: transparent; }}
 .side {{ background: #2b2d31; padding: 14px 10px; font-size: 14px; }}
 .side h4 {{ color: #f2f3f5; font-size: 15px; padding: 0 6px 14px; border-bottom: 1px solid #1f2023; margin-bottom: 12px; }}
 .side .grp {{ font-size: 11.5px; font-weight: 700; letter-spacing: .04em; color: #949ba4; text-transform: uppercase; margin: 6px 6px 6px; }}

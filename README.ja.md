@@ -6,10 +6,10 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.png">
-  <img alt="FactPack：自らの誤り率を公開する AI ニュースブリーフ" src="docs/assets/banner-light.png" width="100%">
+  <img alt="FactPack：あなた専用の毎日のニュースブリーフィングエージェント" src="docs/assets/banner-light.png" width="100%">
 </picture>
 
-### ブリーフはモデルが下書きし、何を配信するかは決定論的なコードが決める。
+### Discord、Telegram、WhatsApp に届けるセルフホスト型のブリーフィングエージェント。1 日 1 ドル未満。
 
 [![CI](https://img.shields.io/github/actions/workflow/status/Horace-Maxwell/factpack/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/Horace-Maxwell/factpack/actions/workflows/ci.yml)
 [![ライセンス](https://img.shields.io/badge/license-Apache--2.0-2a78d6?style=for-the-badge&logo=apache&logoColor=white)](LICENSE)

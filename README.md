@@ -6,10 +6,10 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.png">
-  <img alt="FactPack: the AI news brief that publishes its own error rate" src="docs/assets/banner-light.png" width="100%">
+  <img alt="FactPack: your personal daily news briefing agent" src="docs/assets/banner-light.png" width="100%">
 </picture>
 
-### Models draft the brief. Deterministic code decides what ships.
+### Self-hosted briefing agent for Discord, Telegram and WhatsApp, under $1 a day.
 
 [![CI](https://img.shields.io/github/actions/workflow/status/Horace-Maxwell/factpack/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/Horace-Maxwell/factpack/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-2a78d6?style=for-the-badge&logo=apache&logoColor=white)](LICENSE)

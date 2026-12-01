@@ -6,10 +6,10 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.png">
-  <img alt="FactPack: das KI-Nachrichtenbriefing, das seine eigene Fehlerquote veröffentlicht" src="docs/assets/banner-light.png" width="100%">
+  <img alt="FactPack: dein persönlicher Agent für das tägliche Nachrichtenbriefing" src="docs/assets/banner-light.png" width="100%">
 </picture>
 
-### Modelle entwerfen das Briefing. Deterministischer Code entscheidet, was erscheint.
+### Selbst gehosteter Briefing-Agent für Discord, Telegram und WhatsApp, für unter 1 US-Dollar am Tag.
 
 [![CI](https://img.shields.io/github/actions/workflow/status/Horace-Maxwell/factpack/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/Horace-Maxwell/factpack/actions/workflows/ci.yml)
 [![Lizenz](https://img.shields.io/badge/license-Apache--2.0-2a78d6?style=for-the-badge&logo=apache&logoColor=white)](LICENSE)

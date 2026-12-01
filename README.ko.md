@@ -6,10 +6,10 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.png">
-  <img alt="FactPack: 자체 오류율을 공개하는 AI 뉴스 브리핑" src="docs/assets/banner-light.png" width="100%">
+  <img alt="FactPack: 나만의 데일리 뉴스 브리핑 에이전트" src="docs/assets/banner-light.png" width="100%">
 </picture>
 
-### 브리핑 초안은 모델이 쓰고, 무엇을 내보낼지는 결정론적 코드가 정합니다.
+### Discord, Telegram, WhatsApp으로 보내 주는 셀프 호스팅 브리핑 에이전트. 하루 1달러 미만.
 
 [![CI](https://img.shields.io/github/actions/workflow/status/Horace-Maxwell/factpack/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/Horace-Maxwell/factpack/actions/workflows/ci.yml)
 [![라이선스](https://img.shields.io/badge/license-Apache--2.0-2a78d6?style=for-the-badge&logo=apache&logoColor=white)](LICENSE)

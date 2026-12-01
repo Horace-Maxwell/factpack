@@ -6,10 +6,10 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.png">
-  <img alt="FactPack : le bulletin d'actualité rédigé par IA qui publie son propre taux d'erreur" src="docs/assets/banner-light.png" width="100%">
+  <img alt="FactPack : votre agent personnel de bulletin d'actualité quotidien" src="docs/assets/banner-light.png" width="100%">
 </picture>
 
-### Les modèles rédigent le bulletin. Du code déterministe décide de ce qui est publié.
+### Un agent de bulletin auto-hébergé pour Discord, Telegram et WhatsApp, pour moins d'un dollar par jour.
 
 [![CI](https://img.shields.io/github/actions/workflow/status/Horace-Maxwell/factpack/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/Horace-Maxwell/factpack/actions/workflows/ci.yml)
 [![Licence](https://img.shields.io/badge/license-Apache--2.0-2a78d6?style=for-the-badge&logo=apache&logoColor=white)](LICENSE)

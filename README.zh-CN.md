@@ -6,10 +6,10 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.png">
-  <img alt="FactPack：公开自己错误率的 AI 新闻简报" src="docs/assets/banner-light.png" width="100%">
+  <img alt="FactPack：你的个人每日新闻简报助手" src="docs/assets/banner-light.png" width="100%">
 </picture>
 
-### 模型负责起草，能不能发由确定性代码决定。
+### 自托管的每日简报助手，发到 Discord、Telegram 和 WhatsApp，每天不到 1 美元。
 
 [![CI](https://img.shields.io/github/actions/workflow/status/Horace-Maxwell/factpack/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/Horace-Maxwell/factpack/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-2a78d6?style=for-the-badge&logo=apache&logoColor=white)](LICENSE)

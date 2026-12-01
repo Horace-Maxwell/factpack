@@ -6,10 +6,10 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.png">
-  <img alt="FactPack: o boletim de notícias com IA que publica a própria taxa de erro" src="docs/assets/banner-light.png" width="100%">
+  <img alt="FactPack: seu agente pessoal de notícias diárias" src="docs/assets/banner-light.png" width="100%">
 </picture>
 
-### Os modelos escrevem o rascunho. Código determinístico decide o que é publicado.
+### Agente de boletins auto-hospedado para Discord, Telegram e WhatsApp, por menos de US$ 1 por dia.
 
 [![CI](https://img.shields.io/github/actions/workflow/status/Horace-Maxwell/factpack/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/Horace-Maxwell/factpack/actions/workflows/ci.yml)
 [![Licença](https://img.shields.io/badge/license-Apache--2.0-2a78d6?style=for-the-badge&logo=apache&logoColor=white)](LICENSE)
