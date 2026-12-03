@@ -10,7 +10,7 @@
   "plugins": [
     {
       "name": "factpack",
-      "description": "Fact-check any AI-written text's numbers and quotes against its sources, and build a self-checking daily AI news brief.",
+      "description": "Personal daily news briefing agent that checks its numbers and quotes against the sources, plus a checker for any AI-written text.",
       "version": "0.2.2",
       "author": {
         "name": "Horace Maxwell",

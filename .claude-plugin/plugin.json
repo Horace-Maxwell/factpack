@@ -1,7 +1,7 @@
 {
   "name": "factpack",
   "version": "0.2.2",
-  "description": "Fact-check any AI-written text's numbers and quotes against its sources, and build a self-checking daily AI news brief that publishes its own error rate.",
+  "description": "Your personal daily news briefing agent: reads 400+ sources overnight and sends one short brief to your chat, with its numbers and quotes checked against the sources. Also checks the numbers and quotes in any AI-written text against the articles it cites.",
   "author": {
     "name": "Horace Maxwell",
     "url": "https://github.com/Horace-Maxwell"
@@ -9,5 +9,5 @@
   "homepage": "https://github.com/Horace-Maxwell/factpack",
   "repository": "https://github.com/Horace-Maxwell/factpack",
   "license": "Apache-2.0",
-  "keywords": ["fact-checking", "grounding", "hallucination", "news", "ai-news", "daily-digest", "rss", "evaluation", "prompt-injection"]
+  "keywords": ["news", "briefing", "daily-digest", "agent", "rss", "discord", "telegram", "whatsapp", "fact-checking", "agent-skills"]
 }
