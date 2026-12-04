@@ -89,7 +89,7 @@ FactPack 是一个自己部署的简报助手：每晚读约 400 个信源，覆
 ## 💡 能用它做什么
 
 - **每天早上收一份能核对的简报。** `factpack daily --send` 把一份简短的简报发到 Discord、Telegram 或 WhatsApp。每条新闻都链接到来源，每个数字都能在来源里找到。
-- **发 AI 摘要之前先核一遍。** `factpack check draft.md -s <article-url>` 会标出数字或引语在来源里找不到的句子。
+- **发 AI 摘要之前先核一遍。** `factpack check draft.md -s <article-url>` 会标出数字、名字或引语得不到来源支持的句子。
 - **给你的 Agent 加一道核验。** FactPack 的 Skill 会教 Claude Code、Codex 等 Agent 在回答前先跑核验，把标出的问题改掉。
 - **量化一次 prompt 或模型的改动。** 用改过的流水线回放任意一天的冻结输入，再给召回、逐句核查和盲评 A/B 打分。
 
@@ -120,7 +120,7 @@ FactPack 是一个自己部署的简报助手：每晚读约 400 个信源，覆
     <td width="33%" valign="top"><h3>▶️ 2 秒离线演示</h3>不用 API key：<code>uvx factpack demo</code> 用 12 篇虚构文章验证全部 6 道核验。</td>
   </tr>
   <tr>
-    <td width="33%" valign="top"><h3>🛡️ 确定性核验</h3>数字按数值比对，引语必须能在来源里找到，再去掉标记防提示注入。</td>
+    <td width="33%" valign="top"><h3>🛡️ 确定性核验</h3>数字按数值、单位和币种比对，名字和引语都要能在来源里找到，再去掉标记防提示注入。</td>
     <td width="33%" valign="top"><h3>🧪 核验任意文本</h3>同一套核验，做成了命令行工具和 Python 函数，支持 JSON 输出和退出码，方便 Agent 和 CI 调用。</td>
     <td width="33%" valign="top"><h3>⏪ 可回放的冻结输入评测</h3>每天的输入都冻结，改动可以回放，并用召回、逐句核查和盲评 A/B 打分。</td>
   </tr>
@@ -147,7 +147,7 @@ uvx factpack demo             # 同上，输出英文
 </picture>
 
 > [!NOTE]
-> **核验目前管什么。** 所有写出来的字段里的数字，包括标题、导语、正文、TL;DR 和收尾点评，都必须出现在所引材料里，按数值比较，所以 `12 亿` 能对上 `1.2 billion` 和 `$1.2bn`。引语必须能在原文里找到。模型的输出一律是纯文本：没有 @提及、链接、标记或代码。其他说法还没有逐句核对：因果说反了、把话安到了别的公司头上，这类错误目前拦不住。所以公开的错误率是 4.9%，不是 0。
+> **核验目前管什么。** 发出去之前，模型写的每一句都由代码（不是模型）对照来源检查一遍。数字要在数值、类型和币种上都对得上：`12 亿` 能对上 `1.2 billion` 和 `$1.2bn`，但 `48%` 不等于 `48`，`2 个百分点` 不等于 `2%`，`$1.2bn` 也不等于 `¥1.2bn`；中文数字（十二亿、三成）和英文数字词也认得。句子里说这个数是哪项指标、涨还是跌、属于哪家公司，来源里就不能把它说成别的；伤亡人数还要求来源里这个数说的正是伤亡。英文名字、常见的中文名字（英伟达 = Nvidia）、引语（逐字）和说话人都必须出现在来源里。模型的输出一律是纯文本：没有 @提及、链接、标记或代码。在 8 天生产数据上，往已发出的句子里故意改错 1,933 处，核验抓住了 92.2%（上一版是 29.6%），对已发出的句子会删掉 4.1%。目前还拦不住的：因果说反了，来源在别处用到了同一个数字却没说它是什么，以及来源没说清是谁的数字时把公司换掉（[怎么测的](eval/README.md#核验层改错测试)）。
 
 ## 🧪 核验任意文本
 
@@ -160,12 +160,14 @@ uv run factpack check draft.md -s https://example.com/article -s notes/source.tx
 ```text
 ✓ Arden Motors grew revenue 34% to $6.1bn last quarter.
 ✗ Net profit jumped 48%.
-    number not in any source: 48
+    48%: not in the sources
+✗ Operating profit also rose 34%.
+    34%: the sources give it for revenue, not profit
 ✓ Margin hit 7.5%, and deliveries should reach 210,000.
 ✗ The CFO said "we are seeing record demand for vans" and "prices will double next year".
     quote not found in the sources: prices will double next year
 
-2 of 4 sentences flagged · 0 with mentions/links/markup
+3 of 5 sentences flagged · 0 with mentions/links/markup
 ```
 
 <details>
@@ -181,11 +183,11 @@ uv run factpack check draft.md -s https://example.com/article --json
 from factpack.check import check_text
 
 report = check_text(draft, [source_text])
-report["flagged"]      # 数字或引语没有依据的句子
+report["flagged"]      # 数字、名字或引语没有依据的句子
 report["clean_text"]   # 有依据的句子，已清理过
 ```
 
-抓取来源 URL 的方式和流水线抓文章一样：只用一个如实写明项目的 User-Agent，遵守 robots.txt，只访问公网主机。不含数字或引语的说法不做判断。
+抓取来源 URL 的方式和流水线抓文章一样：只用一个如实写明项目的 User-Agent，遵守 robots.txt，只访问公网主机。不含数字、名字或引语的说法不做判断。
 
 </details>
 
@@ -218,7 +220,7 @@ FactPack 自带一个 [Agent Skill](skills/factpack/SKILL.md)：它教你的 Age
 | 未标注的跨天重复 | 0.6 / 天 | 0 |
 | 按时送达的期数 | 44 / 47 | 47 / 47 |
 
-基线来自 47 天生产数据（简体中文输出）、8 个盲标黄金日和 64 张抽样卡片的逐句核查，测的是本次发布之前的生产引擎；这里更严格的数字核验还没有重新测。完整报告（含置信区间和错误类型）见 [eval/BASELINE.md](eval/BASELINE.md)。
+基线来自 47 天生产数据（简体中文输出）、8 个盲标黄金日和 64 张抽样卡片的逐句核查，测的是 0.3.0 之前的生产引擎。0.3.0 重写了核验，单独测过（在 8 天生产数据上做改错测试和删句统计，见上文），逐句核查还没有用新核验重跑。完整报告（含置信区间和错误类型）见 [eval/BASELINE.md](eval/BASELINE.md)。
 
 <details>
 <summary><b>注意事项</b></summary>
@@ -335,7 +337,7 @@ uv run factpack eval pairwise-prepare --a eval/runs/main --b eval/runs/my-idea -
 <details>
 <summary><b>哪些错误还能漏过核验？</b></summary>
 
-数字和引语有确定性核验，其他说法还没有：因果说反了、把话安到了别的公司头上，目前都可能漏过。基线里 4.9% 的事实句无依据或与自身来源矛盾，错误类型都写在评测报告里。
+数字、名字和引语有确定性核验；句子或来源说明了一个数字是什么时，这一点也会核对。不含这些内容的说法不检查，因果说反了也查不出来。来源没说清是谁的数字时，换掉公司也可能漏过：这类故意换错的，核验只抓住了 13%。在 0.3.0 之前的基线里，4.9% 的事实句无依据或与自身来源矛盾，错误类型都写在评测报告里。
 
 </details>
 

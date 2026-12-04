@@ -5,7 +5,8 @@ import re
 from typing import Any
 
 from .config import Settings
-from .editorial import Plan, _numbers, _numbers_ok
+from .editorial import Plan
+from .grounding import Material, check_names, numbers_supported
 from .i18n import lang_of, month_day, name, t, weekday
 from .process import Cluster
 from .text import canonical_url, clean_llm_text, strip_tracking
@@ -28,8 +29,8 @@ def _title(card: dict[str, Any], c: Cluster) -> str:
     source headline itself."""
     if card.get("title_zh"):
         return clean_llm_text(card["title_zh"], 120)
-    src = f"{c.lead.title}\n{c.lead.summary or ''}"
-    if c.title_zh and _numbers_ok(c.title_zh, _numbers(src)):
+    src = Material(f"{c.lead.title}\n{c.lead.summary or ''}")
+    if c.title_zh and numbers_supported(c.title_zh, src) and not check_names(c.title_zh, src):
         return clean_llm_text(c.title_zh, 120)
     return clean_llm_text(c.lead.title, 200)
 

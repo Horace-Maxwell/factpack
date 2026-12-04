@@ -89,7 +89,7 @@ FactPack ist ein selbst gehosteter Briefing-Agent, der über Nacht rund 400 Quel
 ## 💡 Was du damit machen kannst
 
 - **Ein überprüfbares Morgenbriefing bekommen.** `factpack daily --send` schickt ein kurzes Briefing an Discord, Telegram oder WhatsApp. Jede Meldung verlinkt ihre Quellen, und jede Zahl steht darin.
-- **Eine KI-Zusammenfassung prüfen, bevor du sie veröffentlichst.** `factpack check draft.md -s <article-url>` markiert jeden Satz, dessen Zahlen oder Zitate nicht in der Quelle stehen.
+- **Eine KI-Zusammenfassung prüfen, bevor du sie veröffentlichst.** `factpack check draft.md -s <article-url>` markiert jeden Satz, dessen Zahlen, Namen oder Zitate die Quelle nicht stützt.
 - **Deinem Agenten einen Faktencheck beibringen.** Der FactPack-Skill bringt Claude Code, Codex und anderen Agenten bei, die Prüfung auszuführen und das Markierte zu korrigieren, bevor sie antworten.
 - **Eine Prompt- oder Modelländerung messen.** Lass einen beliebigen eingefrorenen Tag durch die geänderte Pipeline laufen und bewerte Recall, ein Satz-Audit und einen blinden A/B-Vergleich.
 
@@ -120,7 +120,7 @@ Wer bei den Nachrichten mitkommen will, öffnet meist Dutzende Tabs und Feeds, b
     <td width="33%" valign="top"><h3>▶️ Offline-Demo in 2 Sekunden</h3>Ohne API-Key: <code>uvx factpack demo</code> testet alle 6 Kontrollen an 12 fiktiven Artikeln.</td>
   </tr>
   <tr>
-    <td width="33%" valign="top"><h3>🛡️ Deterministische Faktenkontrollen</h3>Prüft Zahlen nach ihrem Wert, führt Zitate auf ihre Quellen zurück und entfernt Markup als Schutz gegen Prompt-Injection.</td>
+    <td width="33%" valign="top"><h3>🛡️ Deterministische Faktenkontrollen</h3>Prüft Zahlen nach Wert, Einheit und Währung, gleicht Namen und Zitate mit den Quellen ab und entfernt Markup als Schutz gegen Prompt-Injection.</td>
     <td width="33%" valign="top"><h3>🧪 Beliebige Texte prüfen</h3>Dieselben Kontrollen als CLI und als Python-Funktion, mit JSON-Ausgabe und Exit-Codes für Agenten und CI.</td>
     <td width="33%" valign="top"><h3>⏪ Wiederholbare Evaluation</h3>Friert die Eingabe jedes Tages ein, damit du eine Änderung erneut durchspielen und Recall, ein Satz-Audit und einen blinden A/B-Vergleich bewerten kannst.</td>
   </tr>
@@ -147,7 +147,7 @@ uvx factpack demo --lang zh   # dasselbe auf vereinfachtem Chinesisch
 </picture>
 
 > [!NOTE]
-> **Was die Kontrollen heute abdecken.** Zahlen in jedem geschriebenen Feld (Schlagzeile, Vorspann, Text, TL;DR, abschließender Kommentar) müssen im angegebenen Material vorkommen. Verglichen wird nach Wert, `$1.2bn` passt also zu `1.2 billion` und `12 亿`. Zitate müssen sich auf die Quelle zurückführen lassen. Die Modellausgabe ist reiner Text: keine Erwähnungen, Links, Markup oder Code. Andere Aussagen werden noch nicht Satz für Satz geprüft: Eine vertauschte Ursache oder eine Aussage, die dem falschen Unternehmen zugeschrieben wird, kommt weiterhin durch. Deshalb liegt die veröffentlichte Fehlerquote bei 4.9% und nicht bei 0.
+> **Was die Kontrollen heute abdecken.** Code, kein Modell, prüft vor der Veröffentlichung jeden Satz, den ein Modell schreibt, gegen seine Quellen. Zahlen müssen in Wert, Art und Währung übereinstimmen: `$1.2bn` passt zu `1.2 billion` und `12 亿`, aber `48%` ist nicht `48`, `2 Prozentpunkte` sind nicht `2%`, und `$1.2bn` ist nicht `¥1.2bn`; chinesische und englische Zahlwörter werden ebenfalls gelesen. Ordnet der Satz eine Zahl einer Kennzahl, einer Richtung oder einem Unternehmen zu, darf die Quelle sie keiner anderen zuordnen, und bei Opferzahlen muss die Quelle genau diese Zahl für dasselbe nennen. Namen in lateinischer Schrift, bekannte chinesische Namen, Zitate (Wort für Wort) und genannte Sprecher müssen in den Quellen vorkommen. Die Modellausgabe ist reiner Text: keine Erwähnungen, Links, Markup oder Code. An 8 Produktionstagen fingen die Kontrollen 92.2% von 1.933 absichtlich in veröffentlichte Sätze eingebauten Fehlern ab (die vorige Version 29.6%) und würden 4.1% der veröffentlichten Sätze streichen. Weiterhin nicht erkannt werden eine vertauschte Ursache, eine Zahl, die die Quelle an anderer Stelle ohne Angabe ihrer Bedeutung nennt, und die meisten Unternehmensvertauschungen, wenn die Quelle nicht sagt, wessen Zahl es ist ([wie gemessen wurde](eval/README.en.md#guards)).
 
 ## 🧪 Beliebige Texte prüfen
 
@@ -160,12 +160,14 @@ uv run factpack check draft.md -s https://example.com/article -s notes/source.tx
 ```text
 ✓ Arden Motors grew revenue 34% to $6.1bn last quarter.
 ✗ Net profit jumped 48%.
-    number not in any source: 48
+    48%: not in the sources
+✗ Operating profit also rose 34%.
+    34%: the sources give it for revenue, not profit
 ✓ Margin hit 7.5%, and deliveries should reach 210,000.
 ✗ The CFO said "we are seeing record demand for vans" and "prices will double next year".
     quote not found in the sources: prices will double next year
 
-2 of 4 sentences flagged · 0 with mentions/links/markup
+3 of 5 sentences flagged · 0 with mentions/links/markup
 ```
 
 <details>
@@ -181,11 +183,11 @@ uv run factpack check draft.md -s https://example.com/article --json
 from factpack.check import check_text
 
 report = check_text(draft, [source_text])
-report["flagged"]      # Sätze mit unbelegter Zahl oder unbelegtem Zitat
+report["flagged"]      # Sätze mit unbelegter Zahl, unbelegtem Namen oder Zitat
 report["clean_text"]   # die belegten Sätze, bereinigt
 ```
 
-Quell-URLs werden so abgerufen, wie die Pipeline Artikel abruft: ein ehrlicher User-Agent, robots.txt wird beachtet, nur öffentliche Hosts. Aussagen ohne Zahlen oder Zitate werden nicht bewertet.
+Quell-URLs werden so abgerufen, wie die Pipeline Artikel abruft: ein ehrlicher User-Agent, robots.txt wird beachtet, nur öffentliche Hosts. Aussagen ohne Zahlen, Namen oder Zitate werden nicht bewertet.
 
 </details>
 
@@ -218,7 +220,7 @@ Dann frag einfach in normalen Worten: *„Prüf diese Zusammenfassung anhand die
 | Ungekennzeichnete Wiederholungen über Tage hinweg | 0.6 / Tag | 0 |
 | Pünktliche Ausgaben | 44 / 47 | 47 / 47 |
 
-Gemessen an 47 Produktionstagen (Ausgabe auf vereinfachtem Chinesisch), 8 blind gelabelten Referenztagen (Golden Days) und einem Satz-Audit von 64 Stichprobenkarten, mit der Produktions-Engine vor diesem Release. Die strengere Zahlenprüfung dieser Version wurde noch nicht neu gemessen. Vollständiger Bericht mit Konfidenzintervallen und Fehlertypen: [eval/BASELINE.en.md](eval/BASELINE.en.md).
+Gemessen an 47 Produktionstagen (Ausgabe auf vereinfachtem Chinesisch), 8 blind gelabelten Referenztagen (Golden Days) und einem Satz-Audit von 64 Stichprobenkarten, mit der Produktions-Engine vor diesem Release. Die Kontrollen wurden in 0.3.0 neu gebaut und separat gemessen (eingebaute Fehler und Streichungen an 8 Produktionstagen, siehe oben); das Satz-Audit wurde mit ihnen noch nicht wiederholt. Vollständiger Bericht mit Konfidenzintervallen und Fehlertypen: [eval/BASELINE.en.md](eval/BASELINE.en.md).
 
 <details>
 <summary><b>Einschränkungen</b></summary>
@@ -335,7 +337,7 @@ Standardmäßig DeepSeek: Flash-Modelle für Triage und Karten, ein Pro-Modell f
 <details>
 <summary><b>Welche Fehler können den Kontrollen noch durchrutschen?</b></summary>
 
-Zahlen und Zitate werden deterministisch geprüft. Andere Aussagen noch nicht, deshalb kann eine vertauschte Ursache oder eine Aussage, die dem falschen Unternehmen zugeschrieben wird, durchkommen. In der Baseline waren 4.9% der Faktensätze durch ihre eigenen Quellen nicht gedeckt oder widersprachen ihnen; der Eval-Bericht listet die Fehlertypen auf.
+Zahlen, Namen und Zitate werden deterministisch geprüft, ebenso, wofür eine Zahl steht, wenn Satz oder Quelle es sagen. Aussagen ohne diese Elemente werden nicht geprüft, eine vertauschte Ursache ebenfalls nicht. Auch ein falsches Unternehmen kommt durch, wenn die Quelle nicht sagt, wessen Zahl es ist: Von solchen absichtlich eingebauten Vertauschungen fingen die Kontrollen 13% ab. In der Baseline (vor 0.3.0) waren 4.9% der Faktensätze durch ihre eigenen Quellen nicht gedeckt oder widersprachen ihnen; der Eval-Bericht listet die Fehlertypen auf.
 
 </details>
 

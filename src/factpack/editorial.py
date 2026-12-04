@@ -4,7 +4,6 @@ from __future__ import annotations
 import json
 import logging
 import re
-import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from typing import Any
@@ -15,6 +14,7 @@ from .config import DEFAULTS_DIR, Settings
 from .llm import LLM, LLMError, LLMFatal
 from .process import Cluster
 from .net import DEFAULT_UA, ROBOTS, safe_get
+from .grounding import SENT_SPLIT, Material, check_names, check_sentence, numbers, numbers_supported, quote_supported, speaker_supported
 from .text import canonical_url, clean_llm_text, has_cjk, title_sim
 
 log = logging.getLogger(__name__)
@@ -386,71 +386,28 @@ def enrich(settings: Settings, clusters: list[Cluster], cache: dict[str, Any] | 
 
 # ------------------------------------------------------------------ cards
 
-# Numbers in card text must exist in the source material, compared as values with their scale word, at token
-# boundaries ("12" never matches "120"; "1.5 亿" never matches "$1.5 billion").
-SCALE = {"万亿": 1e12, "千亿": 1e11, "亿": 1e8, "千万": 1e7, "百万": 1e6, "万": 1e4, "千": 1e3,
-         "trillion": 1e12, "billion": 1e9, "bn": 1e9, "million": 1e6, "mn": 1e6, "thousand": 1e3, "B": 1e9, "M": 1e6}
-# "1.5 billion", "70-billion-parameter", "12 亿", "$3B": the scale word may follow a space or a hyphen
-NUM_RE = re.compile(r"(?<![A-Za-z0-9.])(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?"
-                    r"(?:\s*-?\s*(万亿|千亿|千万|百万|亿|万|千|(?i:trillion|billion|million|thousand|bn|mn)\b|B\b|M\b))?")
-SENT_SPLIT = re.compile(r"(?<=[。！？；])|(?<=[.!?])(?=\s+[A-Z0-9“\"(\[])")
-_DATE_PART = re.compile(r"\s*(年|月|日|号)")
-
-
-def _numbers(text: str) -> list[tuple[str, float | None, str]]:
-    """(token, scaled value or None, the character right after it) for every number in the text."""
-    text = unicodedata.normalize("NFKC", text or "")
-    out = []
-    for m in NUM_RE.finditer(text):
-        whole, frac, unit = m.group(1).replace(",", ""), m.group(2), m.group(3)
-        tok = whole + (f".{frac}" if frac else "")
-        val = float(tok) * SCALE[unit if unit in SCALE else unit.lower()] if unit else None
-        out.append((tok, val, text[m.end(): m.end() + 2]))
-    return out
-
-
-def _trivial(tok: str, val: float | None, after: str = "") -> bool:
-    """Numbers not worth checking: date parts (2026年, 11月, 26日) and a lone digit with no %, 倍 or unit after it."""
-    if val is not None:
-        return False
-    if _DATE_PART.match(after) and (re.fullmatch(r"(19|20)\d\d", tok) or (tok.isdigit() and int(tok) <= 31)):
-        return True
-    return bool(re.fullmatch(r"\d", tok)) and not after.lstrip().startswith(("%", "倍", "成"))
-
-
-def number_supported(tok: str, val: float | None, material: list[tuple[str, float | None, str]]) -> bool:
-    if val is not None:  # scaled: compare magnitudes, 1% tolerance for rounding/translation
-        return any(abs((v if v is not None else _f(t)) - val) <= 0.01 * max(abs(val), 1) for t, v, _ in material)
-    return any(t == tok or (v is None and _f(t) == _f(tok)) for t, v, _ in material)  # "3" == "3.0"
-
-
-def _f(tok: str) -> float:
-    try:
-        return float(tok)
-    except ValueError:
-        return float("nan")
-
-
-def _numbers_ok(text: str, material: list[tuple[str, float | None, str]]) -> bool:
-    return all(_trivial(t, v, a) or number_supported(t, v, material) for t, v, a in _numbers(text))
-
-
 def grounded(card: dict[str, Any], material: str) -> dict[str, Any]:
-    """Drop every sentence whose numbers are not in the source material; drop quotes that can't be traced."""
-    mat = _numbers(material)
+    """Drop every sentence the source material does not support (see grounding.py: numbers by value, kind, currency
+    and what they describe; names; quotes word for word; the speaker)."""
+    mat = Material(material)
+    reasons: list[str] = []
 
     def ok(sentence: str) -> bool:
-        return _numbers_ok(sentence, mat)
+        issues = check_sentence(sentence, mat)
+        reasons.extend(f"{i.item}: {i.why}" for i in issues[:1])
+        return not issues
 
     dropped = []
     for key in ("lede", "body", "why", "context", "next"):
         parts = [x for x in SENT_SPLIT.split(card.get(key) or "") if x.strip()]
-        dropped += [x for x in parts if not ok(x)]
-        card[key] = "".join(x for x in parts if ok(x)).strip()
+        keep = [ok(x) for x in parts]
+        dropped += [x for x, k in zip(parts, keep) if not k]
+        card[key] = "".join(x for x, k in zip(parts, keep) if k).strip()
     persp = card.get("perspectives") or []
     if isinstance(persp, list):
-        dropped += [x for x in persp if isinstance(x, str) and not ok(x)]
-        card["perspectives"] = [x for x in persp if not isinstance(x, str) or ok(x)]
+        keep_p = [not isinstance(x, str) or ok(x) for x in persp]
+        dropped += [x for x, k in zip(persp, keep_p) if not k]
+        card["perspectives"] = [x for x, k in zip(persp, keep_p) if k]
     for key in ("breaking", "upgrade"):
         if card.get(key) and not ok(card[key]):
             dropped.append(card[key])
@@ -459,17 +416,13 @@ def grounded(card: dict[str, Any], material: str) -> dict[str, Any]:
         card["_dropped_title"] = card["title_zh"]
         card["title_zh"] = ""  # build_digest falls back to the triage title, which comes from the source headline
     card["_dropped_facts"] = dropped
-    # quotes must be traceable: the English original (in parentheses) or the Chinese quote must occur in the material
-    q = card.get("quote") or ""
-    if q:
-        orig = re.findall(r"[（(]([A-Za-z][^）)]{8,})[）)]", q)
-        probe = orig[0] if orig else q
-        words = re.findall(r"[A-Za-z']+", probe)
-        mat_words = " ".join(re.findall(r"[A-Za-z']+", material)).lower()
-        ok_q = (" ".join(words[:5]).lower() in mat_words) if len(words) >= 5 else (probe[:12] in material)
-        if not ok_q:
-            card["_dropped_quote"] = q
-            card["quote"] = ""
+    card["_drop_reasons"] = reasons
+    # quotes must be traceable word for word, and the named speaker must be in the source
+    q, who = card.get("quote") or "", card.get("speaker") or ""
+    if q and not (quote_supported(q, mat) and speaker_supported(who, mat)):
+        card["_dropped_quote"] = q
+        card["quote"] = ""
+        card["speaker"] = ""
     return card
 
 
@@ -546,15 +499,17 @@ def wrap(settings: Settings, llm: LLM, plan: Plan, cards: dict[str, dict[str, An
     valid = set(ids)
     tldr = [t for t in _rows(r, "tldr") if str(t.get("id")) in valid][:5]
     ai_first = sorted(tldr, key=lambda t: by_id[str(t["id"])].section != "ai")  # stable: AI items lead
-    card_nums = {i: _numbers(" ".join(str(cards.get(i, {}).get(k) or "") for k in ("title_zh", "lede", "body", "why")))
-                 for i in ids}
-    all_nums = [n for v in card_nums.values() for n in v]
+    # the cover lines may only use numbers and names the (already grounded) cards state
+    card_text = {i: " ".join(str(cards.get(i, {}).get(k) or "") for k in ("title_zh", "lede", "body", "why", "context",
+                                                                          "next")) for i in ids}
+    card_nums = {i: Material(t) for i, t in card_text.items()}
+    all_nums = Material(" \n".join(card_text.values()))
 
-    def nums_ok(text: str, pool: list[tuple[str, float | None, str]]) -> bool:
-        return _numbers_ok(text, pool)
+    def nums_ok(text: str, pool: Material) -> bool:
+        return numbers_supported(text, pool) and not check_names(text, pool)
 
     plan.guide = [{"id": str(t["id"]), "judgment": line} for t in ai_first
-                  if nums_ok(line := clean_llm_text(t.get("line"), cap(settings, 100)), card_nums.get(str(t["id"]), []))]
+                  if nums_ok(line := clean_llm_text(t.get("line"), cap(settings, 100)), card_nums.get(str(t["id"]), Material("")))]
     if plan.guide:
         plan.headline = plan.guide[0]["id"]
     plan.theme = clean_llm_text(r.get("theme"), cap(settings, 80)) or plan.theme
@@ -567,7 +522,7 @@ def wrap(settings: Settings, llm: LLM, plan: Plan, cards: dict[str, dict[str, An
     nums = []
     for n in _rows(r, "numbers"):
         value = clean_llm_text(n.get("value"), 30)
-        if value and _numbers(value) and nums_ok(value, card_nums.get(str(n.get("id")), [])):
+        if value and numbers(value) and nums_ok(value, card_nums.get(str(n.get("id")), Material(""))):
             nums.append({"value": value, "what": clean_llm_text(n.get("what"), cap(settings, 40)), "id": str(n.get("id"))})
     plan.numbers = nums[:3]
     return plan

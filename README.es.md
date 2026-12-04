@@ -89,7 +89,7 @@ FactPack es un agente de boletines autoalojado que lee unas 400 fuentes durante 
 ## 💡 Qué puedes hacer con FactPack
 
 - **Recibe cada mañana un boletín que puedes comprobar.** `factpack daily --send` publica un boletín breve en Discord, Telegram o WhatsApp. Cada noticia enlaza a sus fuentes y cada cifra aparece en ellas.
-- **Verifica un resumen hecho con IA antes de publicarlo.** `factpack check draft.md -s <article-url>` marca cada frase cuyas cifras o citas no están en la fuente.
+- **Verifica un resumen hecho con IA antes de publicarlo.** `factpack check draft.md -s <article-url>` marca cada frase cuyas cifras, nombres o citas no respalda la fuente.
 - **Añade a tu agente un paso de verificación.** La skill de FactPack enseña a Claude Code, Codex y otros agentes a ejecutar la comprobación y a corregir lo que señale antes de responder.
 - **Mide un cambio de prompt o de modelo.** Vuelve a ejecutar cualquier día congelado con el pipeline modificado y puntúa el recall, una auditoría de frases y una comparación A/B a ciegas.
 
@@ -120,7 +120,7 @@ Mantenerse al día con las noticias suele implicar abrir decenas de pestañas y 
     <td width="33%" valign="top"><h3>▶️ Demo sin conexión en 2 segundos</h3>Sin clave de API: <code>uvx factpack demo</code> verifica las 6 salvaguardas con 12 artículos ficticios.</td>
   </tr>
   <tr>
-    <td width="33%" valign="top"><h3>🛡️ Salvaguardas factuales deterministas</h3>Comprueba las cifras por su valor, rastrea las citas hasta las fuentes y elimina el marcado para frenar la inyección de prompts.</td>
+    <td width="33%" valign="top"><h3>🛡️ Salvaguardas factuales deterministas</h3>Comprueba las cifras por valor, unidad y moneda, contrasta nombres y citas con las fuentes y elimina el marcado para frenar la inyección de prompts.</td>
     <td width="33%" valign="top"><h3>🧪 Verifica cualquier texto</h3>Las mismas salvaguardas como CLI y como función de Python, con resultados en JSON y códigos de salida para agentes y CI.</td>
     <td width="33%" valign="top"><h3>⏪ Evaluaciones reproducibles</h3>Congela la entrada de cada día para que puedas volver a ejecutar un cambio y puntuar el recall, una auditoría de frases y una comparación A/B a ciegas.</td>
   </tr>
@@ -147,7 +147,7 @@ uvx factpack demo --lang zh   # lo mismo, en chino simplificado
 </picture>
 
 > [!NOTE]
-> **Qué cubren hoy las salvaguardas.** Las cifras de todos los campos redactados (titular, entradilla, cuerpo, TL;DR, la valoración final) deben aparecer en el material citado, y se comparan por su valor, de modo que `$1.2bn` coincide con `1.2 billion` y con `12 亿`. Las citas deben poder rastrearse hasta la fuente. La salida del modelo es texto plano: sin menciones, enlaces, marcado ni código. El resto de afirmaciones todavía no se comprueba frase por frase: una causa invertida o una declaración atribuida a la empresa equivocada siguen pasando. Por eso la tasa de error publicada es del 4.9%, y no 0.
+> **Qué cubren hoy las salvaguardas.** Antes de publicar, código (no un modelo) comprueba cada frase que escribe un modelo contra sus fuentes. Las cifras deben coincidir en valor, tipo y moneda: `$1.2bn` coincide con `1.2 billion` y con `12 亿`, pero `48%` no es `48`, `2 puntos porcentuales` no son `2%` y `$1.2bn` no es `¥1.2bn`; también se leen los numerales chinos y los números escritos con palabras en inglés. Si la frase asocia una cifra a una métrica, una dirección o una empresa, la fuente no puede asociarla a otra distinta, y una cifra de víctimas exige que la fuente dé ese número para lo mismo. Los nombres en alfabeto latino, los nombres chinos conocidos, las citas (palabra por palabra) y la persona citada deben aparecer en las fuentes. La salida del modelo es texto plano: sin menciones, enlaces, marcado ni código. En 8 días de producción, las salvaguardas detectaron el 92.2% de 1.933 errores introducidos a propósito en frases publicadas (la versión anterior, el 29.6%) y eliminarían el 4.1% de las frases publicadas. Siguen sin detectar una causa invertida, una cifra que la fuente usa en otro lugar sin decir qué es y la mayoría de los cambios de empresa cuando la fuente no dice de quién es la cifra ([cómo se midió](eval/README.en.md#guards)).
 
 ## 🧪 Verifica cualquier texto
 
@@ -160,12 +160,14 @@ uv run factpack check draft.md -s https://example.com/article -s notes/source.tx
 ```text
 ✓ Arden Motors grew revenue 34% to $6.1bn last quarter.
 ✗ Net profit jumped 48%.
-    number not in any source: 48
+    48%: not in the sources
+✗ Operating profit also rose 34%.
+    34%: the sources give it for revenue, not profit
 ✓ Margin hit 7.5%, and deliveries should reach 210,000.
 ✗ The CFO said "we are seeing record demand for vans" and "prices will double next year".
     quote not found in the sources: prices will double next year
 
-2 of 4 sentences flagged · 0 with mentions/links/markup
+3 of 5 sentences flagged · 0 with mentions/links/markup
 ```
 
 <details>
@@ -181,11 +183,11 @@ uv run factpack check draft.md -s https://example.com/article --json
 from factpack.check import check_text
 
 report = check_text(draft, [source_text])
-report["flagged"]      # frases con una cifra o una cita sin respaldo
+report["flagged"]      # frases con una cifra, un nombre o una cita sin respaldo
 report["clean_text"]   # las frases respaldadas, ya saneadas
 ```
 
-Las URL de las fuentes se descargan igual que el pipeline descarga los artículos: un User-Agent honesto, respeto a robots.txt y solo hosts públicos. Las afirmaciones sin cifras ni citas no se evalúan.
+Las URL de las fuentes se descargan igual que el pipeline descarga los artículos: un User-Agent honesto, respeto a robots.txt y solo hosts públicos. Las afirmaciones sin cifras, nombres ni citas no se evalúan.
 
 </details>
 
@@ -218,7 +220,7 @@ Después, pídeselo con tus propias palabras: *"Comprueba este resumen con estos
 | Repeticiones entre días sin etiquetar | 0.6 / día | 0 |
 | Ediciones a tiempo | 44 / 47 | 47 / 47 |
 
-Medido en 47 días de producción (salida en chino simplificado), 8 días de referencia etiquetados a ciegas y una auditoría de frases sobre una muestra de 64 tarjetas, con el motor de producción anterior a esta versión. La comprobación de cifras, más estricta en esta versión, todavía no se ha vuelto a medir. Informe completo, con intervalos de confianza y tipos de error: [eval/BASELINE.en.md](eval/BASELINE.en.md).
+Medido en 47 días de producción (salida en chino simplificado), 8 días de referencia etiquetados a ciegas y una auditoría de frases sobre una muestra de 64 tarjetas, con el motor de producción anterior a esta versión. Las salvaguardas se rehicieron en la 0.3.0 y se midieron por separado (errores introducidos y frases eliminadas en 8 días de producción, ver arriba); la auditoría de frases aún no se ha repetido con ellas. Informe completo, con intervalos de confianza y tipos de error: [eval/BASELINE.en.md](eval/BASELINE.en.md).
 
 <details>
 <summary><b>Salvedades</b></summary>
@@ -335,7 +337,7 @@ DeepSeek por defecto: modelos flash para el triaje y las tarjetas, y un modelo p
 <details>
 <summary><b>¿Qué errores pueden seguir escapándose a las salvaguardas?</b></summary>
 
-Las cifras y las citas se comprueban de forma determinista. El resto de afirmaciones todavía no, así que una causa invertida o una declaración atribuida a la empresa equivocada pueden colarse. En la línea base, el 4.9% de las frases factuales no tenían respaldo en sus propias fuentes o las contradecían; el informe de evaluación enumera los tipos de error.
+Las cifras, los nombres y las citas se comprueban de forma determinista, y también a qué se refiere una cifra cuando la frase o la fuente lo dicen. Una afirmación sin nada de esto no se comprueba, ni tampoco una causa invertida. Una empresa equivocada también se cuela cuando la fuente no dice de quién es la cifra: las salvaguardas detectaron el 13% de esos cambios introducidos a propósito. En la línea base (anterior a la 0.3.0), el 4.9% de las frases factuales no tenían respaldo en sus propias fuentes o las contradecían; el informe de evaluación enumera los tipos de error.
 
 </details>
 

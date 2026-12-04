@@ -1,12 +1,14 @@
 """`factpack check`: run FactPack's guards on any AI-written text against the sources it claims to summarize.
 
-The same deterministic checks the pipeline applies to its own cards:
-- every number must appear in the sources, compared by value (12 亿 = 1.2 billion = $1.2bn); dates and lone digits
-  are not checked;
-- quoted passages must be traceable to a source;
+The same deterministic checks the pipeline applies to its own cards (grounding.py):
+- every number must appear in the sources with the same value, kind and currency (12 亿 = 1.2 billion = $1.2bn, but
+  48% is not 48 and $1.2bn is not ¥1.2bn), and where the sentence ties it to a metric, a direction or a company, the
+  sources must not tie it to a different one; dates, ranks and lone digits that count nothing are not checked;
+- names in Latin script, and well-known names in Chinese, must appear in the sources;
+- quoted passages must appear in a source word for word;
 - mentions, links and markup are reported (they would be stripped before publishing).
 
-It does not judge claims without numbers or quotes. Use it on a summary, a newsletter draft or an agent's answer.
+It does not judge claims without numbers, names or quotes. Use it on a summary, a newsletter draft or an agent's answer.
 """
 from __future__ import annotations
 
@@ -15,7 +17,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
-from .editorial import SENT_SPLIT, _numbers, _trivial, number_supported
+from .grounding import SENT_SPLIT, Material, check_names, check_numbers, quote_supported
 from .text import clean_llm_text
 
 QUOTE_RE = re.compile(r"[“\"「『]([^”\"」』]{12,})[”\"」』]")
@@ -29,14 +31,9 @@ class Sentence:
     ok: bool
     unsupported_numbers: list[str] = field(default_factory=list)
     untraced_quotes: list[str] = field(default_factory=list)
+    unsupported_names: list[str] = field(default_factory=list)
+    reasons: list[str] = field(default_factory=list)
     markup: list[str] = field(default_factory=list)
-
-
-def _quote_found(q: str, material: str, mat_words: str) -> bool:
-    words = re.findall(r"[A-Za-z']+", q)
-    if len(words) >= 5:
-        return " ".join(words[:5]).lower() in mat_words
-    return q.strip()[:12] in material
 
 
 def sentences(text: str) -> list[str]:
@@ -48,16 +45,17 @@ def sentences(text: str) -> list[str]:
 
 def check_text(text: str, sources: list[str]) -> dict[str, Any]:
     """Check `text` against the source texts. Returns {ok, checked, flagged, sentences: [...], clean_text}."""
-    material = "\n".join(sources)
-    mat = _numbers(material)
-    mat_words = " ".join(re.findall(r"[A-Za-z']+", material)).lower()
+    mat = Material("\n".join(sources))
     rows = []
     for s in sentences(text):
-        bad_nums = [tok + (" (scaled)" if val is not None else "") for tok, val, after in _numbers(s)
-                    if not _trivial(tok, val, after) and not number_supported(tok, val, mat)]
-        bad_quotes = [q for q in QUOTE_RE.findall(s) if not _quote_found(q, material, mat_words)]
+        quotes = QUOTE_RE.findall(s)
+        bare = QUOTE_RE.sub(" ", s)  # names and numbers inside a quote are checked by the quote match itself
+        num_issues, name_issues = check_numbers(bare, mat), check_names(bare, mat)
+        bad_quotes = [q for q in quotes if not quote_supported(q, mat)]
         markup = [label for label, rx in MARKUP if rx.search(s)]
-        rows.append(Sentence(s.strip(), not (bad_nums or bad_quotes), bad_nums, bad_quotes, markup))
+        reasons = [f"{i.item}: {i.why}" for i in num_issues + name_issues] + [f"quote: {q[:40]}" for q in bad_quotes]
+        rows.append(Sentence(s.strip(), not (num_issues or name_issues or bad_quotes), [i.item for i in num_issues],
+                             bad_quotes, [i.item for i in name_issues], reasons, markup))
     kept = " ".join(clean_llm_text(r.text) for r in rows if r.ok)
     return {"ok": all(r.ok and not r.markup for r in rows), "checked": len(rows),
             "flagged": sum(not r.ok for r in rows), "markup": sum(bool(r.markup) for r in rows),
@@ -83,8 +81,9 @@ def render(report: dict[str, Any], color: bool = False) -> str:
     for r in report["sentences"]:
         mark = c("32", "✓") if r["ok"] else c("31", "✗")
         out.append(f"{mark} {r['text']}")
-        if r["unsupported_numbers"]:
-            out.append(c("2", f"    number not in any source: {', '.join(r['unsupported_numbers'])}"))
+        for why in r.get("reasons", []):
+            if not why.startswith("quote: "):
+                out.append(c("2", f"    {why}"))
         if r["untraced_quotes"]:
             out.append(c("2", f"    quote not found in the sources: {'; '.join(q[:60] for q in r['untraced_quotes'])}"))
         if r["markup"]:

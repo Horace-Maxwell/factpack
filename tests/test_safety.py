@@ -358,7 +358,7 @@ def test_article_text_charset_sniffed_from_page(monkeypatch):
 
 
 def test_scale_word_after_hyphen():
-    out = grounded(_card(body="Orca-3 有 700 亿参数。"), "a 70-billion-parameter model")
+    out = grounded(_card(body="Orca-3 有 700 亿参数。"), "Orca-3, a 70-billion-parameter model")
     assert out["body"] == "Orca-3 有 700 亿参数。"
 
 
@@ -419,7 +419,7 @@ def test_check_flags_numbers_quotes_and_markup():
     def by(prefix):
         return next(r for r in rep["sentences"] if r["text"].startswith(prefix))
     assert by("Revenue grew")["ok"] and by('He said "we')["ok"] and by("订单 1.2")["ok"]  # 12 亿 = 1.2 billion
-    assert by("Profit jumped")["unsupported_numbers"] == ["48"]
+    assert by("Profit jumped")["unsupported_numbers"] == ["48%"]
     assert by('She said "prices')["untraced_quotes"] == ["prices will double next year"]
     assert rep["flagged"] == 2 and rep["markup"] == 1 and not rep["ok"]
     assert "48" not in rep["clean_text"] and "@everyone" not in rep["clean_text"]
@@ -434,7 +434,7 @@ def test_check_cli_exit_codes(tmp_path, capsys):
     capsys.readouterr()
     assert cli.main(["check", str(tmp_path / "bad.txt"), "-s", str(tmp_path / "src.txt"), "--json"]) == cli.EXIT_FINDINGS
     rep = json.loads(capsys.readouterr().out)
-    assert rep["flagged"] == 1 and rep["sentences"][0]["unsupported_numbers"] == ["9"]
+    assert rep["flagged"] == 1 and rep["sentences"][0]["unsupported_numbers"] == ["9%"]
     assert cli.main(["check", str(tmp_path / "bad.txt")]) == cli.EXIT_USAGE
 
 

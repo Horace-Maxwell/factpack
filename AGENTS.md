@@ -16,8 +16,9 @@ All three must pass before you call a change done.
 
 ## Layout
 
-- `src/factpack/`: the package. `pipeline.py` drives one edition; `editorial.py` holds triage, editor, card writing
-  and the grounding guards; `render.py` the chat and Markdown editions; `i18n.py` the output-language labels;
+- `src/factpack/`: the package. `pipeline.py` drives one edition; `editorial.py` holds triage, editor and card
+  writing; `grounding.py` the deterministic guards (numbers, names, quotes) every model sentence passes through;
+  `render.py` the chat and Markdown editions; `i18n.py` the output-language labels;
   `check.py` the standalone `factpack check`; `demo/` the offline demo and its fictional fixture; `run.py` the
   self-recovering daily run (`factpack run`, called every few minutes); `ops.py` `factpack doctor` and
   `factpack schedule`.
@@ -36,7 +37,9 @@ All three must pass before you call a change done.
 
 - Guards are deterministic code. Don't weaken a check to make a test pass; add a test for the case instead.
 - Model output is untrusted: it goes through `clean_llm_text` and the grounding checks before anything is published.
-- Changes to selection, prompts, clustering or grounding need an eval run (see CONTRIBUTING.md).
+- Changes to selection, prompts, clustering or grounding need an eval run (see CONTRIBUTING.md). For the guards,
+  `factpack eval guards` reports cuts on published cards and planted errors caught; a rule that cuts correct
+  sentences gets a test in `tests/test_grounding.py` along with the fix.
 - Network code uses `factpack.net` (public hosts only, robots.txt, per-host limits). Never send a credential to a
   host matched by substring.
 - No real collected news in this repository: no digests, cards or archive content. The demo uses fictional

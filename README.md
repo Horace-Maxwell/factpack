@@ -89,7 +89,7 @@ FactPack is a self-hosted briefing agent that reads ~400 sources overnight acros
 ## 💡 What you can do with it
 
 - **Get a morning brief you can check.** `factpack daily --send` posts one short brief to Discord, Telegram or WhatsApp. Every story links to its sources and every number is in them.
-- **Check an AI summary before you post it.** `factpack check draft.md -s <article-url>` flags each sentence whose numbers or quotes aren't in the source.
+- **Check an AI summary before you post it.** `factpack check draft.md -s <article-url>` flags each sentence whose numbers, names or quotes the source doesn't support.
 - **Give your agent a fact-check step.** The FactPack skill teaches Claude Code, Codex and other agents to run the check and fix what it flags before answering.
 - **Measure a prompt or model change.** Replay any frozen day through the changed pipeline and score recall, a sentence audit and a blind A/B.
 
@@ -101,7 +101,7 @@ Keeping up with the news usually means opening dozens of tabs and feeds before w
 |---|---|---|
 | **Sources** | a handful of feeds | 627 cataloged; dead feeds disabled and new publishers proposed automatically |
 | **Selection** | one prompt | LLM triage → LLM editor-in-chief → quotas, diversity and dedup enforced in code |
-| **Invented numbers** | invisible | the sentence is cut if its numbers aren't in the cited articles; the edition says how many |
+| **Invented numbers** | invisible | the sentence is cut if a number isn't in the cited articles, or is there for another metric, direction or company; the edition says how many |
 | **Prompt injection** | whatever the page says | article text is passed as data; mentions, links and markup are stripped from model output |
 | **Repeats** | frequent | cross-day dedup and explicit follow-up labels |
 | **Quality** | "trust us" | a [published evaluation](eval/BASELINE.en.md) with its misses, and a frozen input for every day |
@@ -120,7 +120,7 @@ Keeping up with the news usually means opening dozens of tabs and feeds before w
     <td width="33%" valign="top"><h3>▶️ 2-second offline demo</h3>No API key: <code>uvx factpack demo</code> verifies all 6 guards on 12 fictional articles.</td>
   </tr>
   <tr>
-    <td width="33%" valign="top"><h3>🛡️ Deterministic fact guards</h3>Checks numbers by value, traces quotes to sources, and strips markup against prompt injection.</td>
+    <td width="33%" valign="top"><h3>🛡️ Deterministic fact guards</h3>Checks numbers by value, unit and currency, names and quotes against the sources, and strips markup against prompt injection.</td>
     <td width="33%" valign="top"><h3>🧪 Check any text</h3>The same guards as a CLI and a Python function, with JSON output and exit codes for agents and CI.</td>
     <td width="33%" valign="top"><h3>⏪ Replayable frozen-input evals</h3>Freezes each day's input so you can replay a change and score recall, a sentence audit and a blind A/B.</td>
   </tr>
@@ -147,7 +147,7 @@ uvx factpack demo --lang zh   # the same, in Simplified Chinese
 </picture>
 
 > [!NOTE]
-> **What the guards cover today.** Numbers in every written field (headline, lede, body, TL;DR, the closing take) must appear in the cited material, compared by value, so `$1.2bn` matches `1.2 billion` and `12 亿`. Quotes must be traceable to the source. Model output is plain text: no mentions, links, markup or code. Other claims are not yet checked sentence by sentence: a reversed cause, or a statement pinned on the wrong company, still gets through. That is why the published error rate is 4.9%, not 0.
+> **What the guards cover today.** Code, not a model, checks every sentence a model writes against its sources before anything is published. Numbers must match by value, kind and currency, so `$1.2bn` matches `1.2 billion` and `12 亿`, but `48%` is not `48`, `2 percentage points` is not `2%`, and `$1.2bn` is not `¥1.2bn`; Chinese numerals and English number words are read too. A number the sentence ties to a metric, a direction or a company must not be tied to a different one in the source, and a casualty count needs the source to give that number for the same thing. Latin-script names, well-known Chinese names, quotes (word for word) and named speakers must appear in the sources. Model output is plain text: no mentions, links, markup or code. On 8 production days the guards caught 92.2% of 1,933 errors planted into published sentences (the previous version caught 29.6%) and would cut 4.1% of published sentences. They still miss a reversed cause, a number the source uses elsewhere without saying what it is, and most company swaps when the source doesn't say whose number it is ([how this was measured](eval/README.en.md#guards)).
 
 ## 🧪 Check any text
 
@@ -160,12 +160,14 @@ uv run factpack check draft.md -s https://example.com/article -s notes/source.tx
 ```text
 ✓ Arden Motors grew revenue 34% to $6.1bn last quarter.
 ✗ Net profit jumped 48%.
-    number not in any source: 48
+    48%: not in the sources
+✗ Operating profit also rose 34%.
+    34%: the sources give it for revenue, not profit
 ✓ Margin hit 7.5%, and deliveries should reach 210,000.
 ✗ The CFO said "we are seeing record demand for vans" and "prices will double next year".
     quote not found in the sources: prices will double next year
 
-2 of 4 sentences flagged · 0 with mentions/links/markup
+3 of 5 sentences flagged · 0 with mentions/links/markup
 ```
 
 <details>
@@ -181,11 +183,11 @@ uv run factpack check draft.md -s https://example.com/article --json
 from factpack.check import check_text
 
 report = check_text(draft, [source_text])
-report["flagged"]      # sentences with an unsupported number or quote
+report["flagged"]      # sentences with an unsupported number, name or quote
 report["clean_text"]   # the supported sentences, sanitized
 ```
 
-Source URLs are fetched the way the pipeline fetches articles: one honest User-Agent, robots.txt respected, public hosts only. Claims without numbers or quotes are not judged.
+Source URLs are fetched the way the pipeline fetches articles: one honest User-Agent, robots.txt respected, public hosts only. Claims without numbers, names or quotes are not judged.
 
 </details>
 
@@ -218,7 +220,7 @@ Then ask in plain words: *"Check this summary against these three links before I
 | Unlabelled cross-day repeats | 0.6 / day | 0 |
 | Editions on time | 44 / 47 | 47 / 47 |
 
-Measured on 47 production days (Simplified Chinese output), 8 blind-labelled golden days and a sentence audit of 64 sampled cards, on the production engine before this release. The stricter number check here hasn't been re-measured yet. Full report, with confidence intervals and error types: [eval/BASELINE.en.md](eval/BASELINE.en.md).
+Measured on 47 production days (Simplified Chinese output), 8 blind-labelled golden days and a sentence audit of 64 sampled cards, on the production engine before this release. The guards were rebuilt in 0.3.0 and measured on their own (planted errors and cuts on 8 production days, see above); the sentence audit hasn't been re-run on them yet. Full report, with confidence intervals and error types: [eval/BASELINE.en.md](eval/BASELINE.en.md).
 
 <details>
 <summary><b>Caveats</b></summary>
@@ -335,7 +337,7 @@ DeepSeek by default: flash models for triage and cards, a pro model for the edit
 <details>
 <summary><b>What mistakes can still slip past the guards?</b></summary>
 
-Numbers and quotes are checked deterministically. Other claims aren't yet, so a reversed cause or a statement pinned on the wrong company can get through. In the baseline, 4.9% of fact sentences were unsupported or contradicted by their own sources; the eval report lists the error types.
+Numbers, names and quotes are checked deterministically, and so is what a number describes when the sentence or the source says it. A claim with none of these in it isn't checked, and neither is a reversed cause. A wrong company also gets through when the source doesn't say whose number it is: the guards caught 13% of planted company swaps of that kind. In the baseline (before 0.3.0), 4.9% of fact sentences were unsupported or contradicted by their own sources; the eval report lists the error types.
 
 </details>
 

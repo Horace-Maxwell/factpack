@@ -4,7 +4,7 @@
 
 Goal: every change (new clustering, a prompt edit, new sources, a different model) gets numbers you can compare, not "it feels better".
 
-## Four kinds of metric
+## Five kinds of metric
 
 | Kind | Command | Needs | What it measures |
 |---|---|---|---|
@@ -12,9 +12,38 @@ Goal: every change (new clustering, a prompt edit, new sources, a different mode
 | Must-cover recall | `factpack eval recall` | blind labels in `eval/golden/*.json` | whether what really mattered that day was reported: must / should tiers, by section |
 | Claim audit | `factpack eval claims-prepare` → judge → `claims-score` | network access to fetch sources | whether each sentence on a card is supported by the sources that card cites |
 | Blinded A/B | `factpack eval pairwise-prepare` → judge → `pairwise-score` | two versions' briefs for the same day | which version is better overall; each pair is judged in both orders to cancel position bias |
+| Guards | `factpack eval guards` | network access to fetch sources | how many sentences the grounding guards would cut from published cards, and how many planted errors they catch |
 
 The "judge" step is done by a reviewer: a person, or subagents in a Claude Code session (no separate API key needed). The tools only generate self-contained task files and compute scores;
 reviewers write their answers to `results/`. `eval/runs/` holds fetched article text and private brief content. It is in `.gitignore`; **do not commit it**.
+
+<a name="guards"></a>
+## Guards: cuts and planted errors
+
+`factpack eval guards <digests> --out <dir>` measures the grounding guards (`src/factpack/grounding.py`) on real editions, with no model and no judge:
+
+- **Cuts on published cards.** Each card's sentences are checked against the card's lead source, re-fetched today. The report lists every sentence the guards would cut, with the reason, so a reader can tell real problems from correct sentences lost.
+- **Planted errors.** Sentences the guards accept get one change each: a number's value, its unit (`%` ↔ points), the currency, a casualty count, the metric or direction a number describes, a company (one the source names elsewhere, or one it never names), the end of a quote, the speaker. The report counts how many changed sentences the guards reject.
+
+Results for 0.3.0 on 8 production days (2026-11-26 to 2026-12-03, 465 cards, 326 with readable source text, 2,042 sentences, Simplified Chinese output):
+
+| Error planted | Sentences | Caught (0.3.0) | Caught (0.2.2) |
+|---|---|---|---|
+| number value changed | 583 | 96.0% | 94.7% |
+| unit changed (`%` ↔ points, bare ↔ `%`) | 230 | 99.6% | 2.2% |
+| currency changed | 98 | 84.7% | 0% |
+| casualty / incident count changed | 11 | 81.8% | 45.5% |
+| metric changed (revenue ↔ profit, users ↔ staff…) | 73 | 52.0% | 1.4% |
+| direction flipped (rose ↔ fell) | 47 | 61.7% | 4.3% |
+| company swapped for another one the source names | 37 | 13.5% | 5.4% |
+| company swapped for one the source never names | 802 | 96.9% | 0.6% |
+| end of a quote rewritten | 26 | 100% | 0% |
+| speaker's name changed | 26 | 100% | 0% |
+| **all** | **1,933** | **92.2%** | **29.6%** |
+
+The 0.2.2 column comes from running the previous checker on the same sentences (the same planted sentences, scored by the old checker in a private script). On the published cards, 0.3.0 would cut 4.1% of sentences and 0.2.2 cuts 3.1%. 29 sentences (1.4%) are cut by 0.3.0 only, and 9 that 0.2.2 cut are now kept (forms it could not read, such as "both", ranges and number words). Reading the 29: about a third are names the model added from its own knowledge (a "why it matters" line that brings in a chip maker the source never mentions; a sentence that credits a published technique to the wrong lab, which is a real error), and about half are names or numbers that are probably in the parts of the material we could not rebuild (feed summaries, other outlets' headlines, text past the first 2,500 characters). One is a casualty count that differs from today's version of a live-updated article (4 in the card, 5 in the article now). Sentences with something the guards can check (a number, a name or a quote) went from 31% to 66%.
+
+Limits: the planted errors are mechanical (one word or number changed), so these rates say how often each rule fires, not how often real model errors are caught; sources are re-fetched today; company swaps where the source does not say whose number it is mostly get through. A blind sentence audit with the new guards is the next measurement.
 
 ## Frozen input and replay
 

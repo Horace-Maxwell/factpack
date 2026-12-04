@@ -89,7 +89,7 @@ FactPack é um agente de boletins auto-hospedado que lê cerca de 400 fontes dur
 ## 💡 O que dá para fazer com ele
 
 - **Receber um boletim matinal que você consegue conferir.** `factpack daily --send` publica um boletim curto no Discord, no Telegram ou no WhatsApp. Cada notícia traz links para as fontes, e todo número está nelas.
-- **Conferir um resumo feito por IA antes de publicar.** `factpack check draft.md -s <article-url>` marca cada frase cujos números ou citações não estão na fonte.
+- **Conferir um resumo feito por IA antes de publicar.** `factpack check draft.md -s <article-url>` marca cada frase cujos números, nomes ou citações a fonte não sustenta.
 - **Dar ao seu agente uma etapa de checagem de fatos.** A skill do FactPack ensina o Claude Code, o Codex e outros agentes a rodar a verificação e corrigir o que ela apontar antes de responder.
 - **Medir uma mudança de prompt ou de modelo.** Reexecute qualquer dia congelado no pipeline alterado e avalie recall, uma auditoria de frases e um A/B cego.
 
@@ -120,7 +120,7 @@ Acompanhar as notícias costuma significar abrir dezenas de abas e feeds antes m
     <td width="33%" valign="top"><h3>▶️ Demo offline em 2 segundos</h3>Sem chave de API: <code>uvx factpack demo</code> testa as 6 verificações em 12 artigos fictícios.</td>
   </tr>
   <tr>
-    <td width="33%" valign="top"><h3>🛡️ Verificações determinísticas de fatos</h3>Confere números pelo valor, rastreia citações até as fontes e remove marcação para barrar injeção de prompt.</td>
+    <td width="33%" valign="top"><h3>🛡️ Verificações determinísticas de fatos</h3>Confere números por valor, unidade e moeda, confronta nomes e citações com as fontes e remove marcação para barrar injeção de prompt.</td>
     <td width="33%" valign="top"><h3>🧪 Verifique qualquer texto</h3>As mesmas verificações como CLI e como função Python, com saída em JSON e códigos de retorno para agentes e CI.</td>
     <td width="33%" valign="top"><h3>⏪ Avaliações reproduzíveis</h3>Congela a entrada de cada dia para você reexecutar uma mudança e avaliar recall, uma auditoria de frases e um A/B cego.</td>
   </tr>
@@ -147,7 +147,7 @@ uvx factpack demo --lang zh   # o mesmo, em chinês simplificado
 </picture>
 
 > [!NOTE]
-> **O que as verificações cobrem hoje.** Os números de todos os campos escritos (manchete, lide, corpo, TL;DR, comentário final) precisam aparecer no material citado, comparados pelo valor, então `$1.2bn` corresponde a `1.2 billion` e a `12 亿`. As citações precisam ser rastreáveis até a fonte. A saída do modelo é texto puro: sem menções, links, marcação ou código. As demais afirmações ainda não são verificadas frase a frase: uma relação de causa invertida, ou uma declaração atribuída à empresa errada, ainda passa. Por isso a taxa de erro publicada é 4.9%, e não 0.
+> **O que as verificações cobrem hoje.** Antes de qualquer publicação, código (não um modelo) confere cada frase escrita por um modelo com as fontes. Os números precisam bater em valor, tipo e moeda: `$1.2bn` corresponde a `1.2 billion` e a `12 亿`, mas `48%` não é `48`, `2 pontos percentuais` não são `2%` e `$1.2bn` não é `¥1.2bn`; numerais chineses e números escritos por extenso em inglês também são lidos. Se a frase liga um número a uma métrica, a uma direção ou a uma empresa, a fonte não pode ligá-lo a outra, e uma contagem de vítimas exige que a fonte dê esse número para a mesma coisa. Nomes em alfabeto latino, nomes chineses conhecidos, citações (palavra por palavra) e quem falou precisam aparecer nas fontes. A saída do modelo é texto puro: sem menções, links, marcação ou código. Em 8 dias de produção, as verificações pegaram 92.2% de 1.933 erros inseridos de propósito em frases publicadas (a versão anterior pegava 29.6%) e cortariam 4.1% das frases publicadas. Ainda passam uma relação de causa invertida, um número que a fonte usa em outro trecho sem dizer o que é e a maioria das trocas de empresa quando a fonte não diz de quem é o número ([como foi medido](eval/README.en.md#guards)).
 
 ## 🧪 Verifique qualquer texto
 
@@ -160,12 +160,14 @@ uv run factpack check draft.md -s https://example.com/article -s notes/source.tx
 ```text
 ✓ Arden Motors grew revenue 34% to $6.1bn last quarter.
 ✗ Net profit jumped 48%.
-    number not in any source: 48
+    48%: not in the sources
+✗ Operating profit also rose 34%.
+    34%: the sources give it for revenue, not profit
 ✓ Margin hit 7.5%, and deliveries should reach 210,000.
 ✗ The CFO said "we are seeing record demand for vans" and "prices will double next year".
     quote not found in the sources: prices will double next year
 
-2 of 4 sentences flagged · 0 with mentions/links/markup
+3 of 5 sentences flagged · 0 with mentions/links/markup
 ```
 
 <details>
@@ -181,11 +183,11 @@ uv run factpack check draft.md -s https://example.com/article --json
 from factpack.check import check_text
 
 report = check_text(draft, [source_text])
-report["flagged"]      # frases com número ou citação sem suporte
+report["flagged"]      # frases com número, nome ou citação sem suporte
 report["clean_text"]   # as frases com suporte, já sanitizadas
 ```
 
-As URLs das fontes são baixadas do mesmo jeito que o pipeline baixa artigos: um User-Agent honesto, robots.txt respeitado e só hosts públicos. Afirmações sem números nem citações não são avaliadas.
+As URLs das fontes são baixadas do mesmo jeito que o pipeline baixa artigos: um User-Agent honesto, robots.txt respeitado e só hosts públicos. Afirmações sem números, nomes nem citações não são avaliadas.
 
 </details>
 
@@ -218,7 +220,7 @@ Depois, é só pedir com suas palavras: *"Confira este resumo com estes três li
 | Repetições entre dias sem rótulo | 0.6 / dia | 0 |
 | Edições no horário | 44 / 47 | 47 / 47 |
 
-Medido em 47 dias de produção (saída em chinês simplificado), 8 dias de referência (golden days) rotulados às cegas e uma auditoria de frases em 64 cards amostrados, com o motor de produção anterior a esta versão. A checagem de números mais rigorosa desta versão ainda não foi medida de novo. Relatório completo, com intervalos de confiança e tipos de erro: [eval/BASELINE.en.md](eval/BASELINE.en.md).
+Medido em 47 dias de produção (saída em chinês simplificado), 8 dias de referência (golden days) rotulados às cegas e uma auditoria de frases em 64 cards amostrados, com o motor de produção anterior a esta versão. As verificações foram refeitas na 0.3.0 e medidas à parte (erros inseridos e frases cortadas em 8 dias de produção, veja acima); a auditoria de frases ainda não foi refeita com elas. Relatório completo, com intervalos de confiança e tipos de erro: [eval/BASELINE.en.md](eval/BASELINE.en.md).
 
 <details>
 <summary><b>Ressalvas</b></summary>
@@ -335,7 +337,7 @@ DeepSeek por padrão: modelos flash para a triagem e os cards, um modelo pro par
 <details>
 <summary><b>Que erros ainda podem passar pelas verificações?</b></summary>
 
-Números e citações são verificados de forma determinística. As demais afirmações ainda não, então uma relação de causa invertida ou uma declaração atribuída à empresa errada pode passar. Na baseline, 4.9% das frases factuais não tinham suporte nas próprias fontes ou eram contraditas por elas; o relatório de avaliação lista os tipos de erro.
+Números, nomes e citações são verificados de forma determinística, assim como o que um número descreve quando a frase ou a fonte diz. Uma afirmação sem nada disso não é verificada, nem uma relação de causa invertida. Uma empresa errada também passa quando a fonte não diz de quem é o número: as verificações pegaram 13% dessas trocas inseridas de propósito. Na baseline (anterior à 0.3.0), 4.9% das frases factuais não tinham suporte nas próprias fontes ou eram contraditas por elas; o relatório de avaliação lista os tipos de erro.
 
 </details>
 

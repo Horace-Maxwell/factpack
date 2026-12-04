@@ -89,7 +89,7 @@ FactPack은 직접 호스팅하는 브리핑 에이전트입니다. 뉴스, AI �
 ## 💡 할 수 있는 일
 
 - **검증할 수 있는 아침 브리핑 받기.** `factpack daily --send`는 짧은 브리핑 하나를 Discord, Telegram, WhatsApp으로 보냅니다. 모든 기사에 출처 링크가 달리고, 모든 숫자는 그 출처에 실제로 있습니다.
-- **AI 요약을 올리기 전에 검사하기.** `factpack check draft.md -s <article-url>`은 숫자나 인용이 출처에 없는 문장을 하나하나 표시합니다.
+- **AI 요약을 올리기 전에 검사하기.** `factpack check draft.md -s <article-url>`은 숫자, 이름, 인용이 출처로 뒷받침되지 않는 문장을 하나하나 표시합니다.
 - **에이전트에 팩트체크 단계 추가하기.** FactPack 스킬은 Claude Code, Codex 같은 에이전트가 답하기 전에 검사를 돌리고 지적된 부분을 고치도록 가르칩니다.
 - **프롬프트나 모델 변경 효과 측정하기.** 고정해 둔 아무 날이나 변경한 파이프라인으로 다시 돌려 재현율, 문장 감사, 블라인드 A/B로 점수를 매깁니다.
 
@@ -120,7 +120,7 @@ FactPack은 직접 호스팅하는 브리핑 에이전트입니다. 뉴스, AI �
     <td width="33%" valign="top"><h3>▶️ 2초 오프라인 데모</h3>API 키가 필요 없습니다. <code>uvx factpack demo</code>가 가상 기사 12건으로 가드 6개를 모두 검증합니다.</td>
   </tr>
   <tr>
-    <td width="33%" valign="top"><h3>🛡️ 결정론적 팩트 가드</h3>숫자는 값으로 비교하고, 인용은 출처까지 추적하며, 프롬프트 인젝션에 대비해 마크업을 제거합니다.</td>
+    <td width="33%" valign="top"><h3>🛡️ 결정론적 팩트 가드</h3>숫자는 값·단위·통화로 비교하고, 이름과 인용은 출처와 대조하며, 프롬프트 인젝션에 대비해 마크업을 제거합니다.</td>
     <td width="33%" valign="top"><h3>🧪 어떤 텍스트든 검사</h3>같은 가드를 CLI와 Python 함수로 제공합니다. 에이전트와 CI를 위해 JSON 출력과 종료 코드를 지원합니다.</td>
     <td width="33%" valign="top"><h3>⏪ 재현 가능한 고정 입력 평가</h3>매일의 입력을 고정해 두므로 변경 사항을 다시 돌려 재현율, 문장 감사, 블라인드 A/B로 점수를 매길 수 있습니다.</td>
   </tr>
@@ -147,7 +147,7 @@ uvx factpack demo --lang zh   # 같은 내용을 중국어 간체로
 </picture>
 
 > [!NOTE]
-> **현재 가드가 다루는 범위.** 작성되는 모든 필드(헤드라인, 리드, 본문, TL;DR, 마지막 코멘트)의 숫자는 인용된 자료에 있어야 합니다. 값으로 비교하므로 `$1.2bn`은 `1.2 billion`, `12 亿`과 일치합니다. 인용문은 출처까지 추적할 수 있어야 합니다. 모델 출력은 일반 텍스트이며 멘션, 링크, 마크업, 코드를 허용하지 않습니다. 그 밖의 주장은 아직 문장 단위로 검사하지 않습니다. 인과 관계가 뒤집혔거나 엉뚱한 회사에 갖다 붙인 진술은 여전히 통과합니다. 공개된 오류율이 0이 아니라 4.9%인 이유입니다.
+> **현재 가드가 다루는 범위.** 게시하기 전에 모델이 쓴 모든 문장을 (모델이 아닌) 코드가 출처와 대조합니다. 숫자는 값, 종류, 통화가 모두 맞아야 합니다. `$1.2bn`은 `1.2 billion`, `12 亿`과 일치하지만, `48%`는 `48`이 아니고, `2%포인트`는 `2%`가 아니며, `$1.2bn`은 `¥1.2bn`이 아닙니다. 중국어 한자 숫자(十二亿, 三成)와 영어 숫자 단어도 읽습니다. 문장이 숫자를 어떤 지표, 증감 방향, 회사에 연결하면 출처가 그 숫자를 다른 것에 연결하고 있어서는 안 되며, 사상자 수는 출처가 같은 대상에 대해 그 숫자를 제시해야 합니다. 로마자 이름, 잘 알려진 중국어 이름(英伟达 = Nvidia), 인용문(글자 그대로)과 발언자는 출처에 나와야 합니다. 모델 출력은 일반 텍스트이며 멘션, 링크, 마크업, 코드를 포함하지 않습니다. 프로덕션 8일치 데이터에서 이미 게시된 문장에 일부러 심은 오류 1,933건 중 92.2%를 잡아냈고(이전 버전은 29.6%), 게시된 문장의 4.1%를 삭제하게 됩니다. 인과 관계가 뒤집힌 경우, 출처가 다른 곳에서 의미를 밝히지 않고 쓴 숫자, 그리고 출처가 누구의 숫자인지 밝히지 않을 때의 회사 바꿔치기 대부분은 아직 잡지 못합니다([측정 방법](eval/README.en.md#guards)).
 
 ## 🧪 어떤 텍스트든 검사하기
 
@@ -160,12 +160,14 @@ uv run factpack check draft.md -s https://example.com/article -s notes/source.tx
 ```text
 ✓ Arden Motors grew revenue 34% to $6.1bn last quarter.
 ✗ Net profit jumped 48%.
-    number not in any source: 48
+    48%: not in the sources
+✗ Operating profit also rose 34%.
+    34%: the sources give it for revenue, not profit
 ✓ Margin hit 7.5%, and deliveries should reach 210,000.
 ✗ The CFO said "we are seeing record demand for vans" and "prices will double next year".
     quote not found in the sources: prices will double next year
 
-2 of 4 sentences flagged · 0 with mentions/links/markup
+3 of 5 sentences flagged · 0 with mentions/links/markup
 ```
 
 <details>
@@ -181,11 +183,11 @@ uv run factpack check draft.md -s https://example.com/article --json
 from factpack.check import check_text
 
 report = check_text(draft, [source_text])
-report["flagged"]      # 근거 없는 숫자나 인용이 들어 있는 문장
+report["flagged"]      # 근거 없는 숫자, 이름, 인용이 들어 있는 문장
 report["clean_text"]   # 근거가 확인된 문장만 정제해 모은 텍스트
 ```
 
-출처 URL은 파이프라인이 기사를 가져오는 방식 그대로 가져옵니다. 정직한 User-Agent 하나를 쓰고, robots.txt를 지키며, 공개 호스트에만 접근합니다. 숫자나 인용이 없는 주장은 판단하지 않습니다.
+출처 URL은 파이프라인이 기사를 가져오는 방식 그대로 가져옵니다. 정직한 User-Agent 하나를 쓰고, robots.txt를 지키며, 공개 호스트에만 접근합니다. 숫자, 이름, 인용이 없는 주장은 판단하지 않습니다.
 
 </details>
 
@@ -218,7 +220,7 @@ FactPack에는 [Agent Skill](skills/factpack/SKILL.md)이 들어 있습니다. �
 | 표시 없이 다른 날 반복된 기사 | 하루 0.6건 | 0 |
 | 정시 발행 | 44 / 47 | 47 / 47 |
 
-이번 릴리스 이전의 프로덕션 엔진으로 측정한 값입니다. 프로덕션 운영 47일(중국어 간체 출력), 블라인드로 라벨링한 골든 데이 8일, 표본 카드 64장에 대한 문장 감사를 기준으로 했습니다. 여기 포함된 더 엄격한 숫자 검사는 아직 다시 측정하지 않았습니다. 신뢰 구간과 오류 유형을 담은 전체 보고서: [eval/BASELINE.en.md](eval/BASELINE.en.md).
+이번 릴리스 이전의 프로덕션 엔진으로 측정한 값입니다. 프로덕션 운영 47일(중국어 간체 출력), 블라인드로 라벨링한 골든 데이 8일, 표본 카드 64장에 대한 문장 감사를 기준으로 했습니다. 가드는 0.3.0에서 새로 만들어 따로 측정했습니다(프로덕션 8일치 데이터에서 오류 심기 테스트와 삭제율, 위 참조). 문장 감사는 새 가드로 아직 다시 하지 않았습니다. 신뢰 구간과 오류 유형을 담은 전체 보고서: [eval/BASELINE.en.md](eval/BASELINE.en.md).
 
 <details>
 <summary><b>주의 사항</b></summary>
@@ -335,7 +337,7 @@ uv run factpack eval pairwise-prepare --a eval/runs/main --b eval/runs/my-idea -
 <details>
 <summary><b>아직 가드를 빠져나갈 수 있는 실수는 무엇인가요?</b></summary>
 
-숫자와 인용은 결정론적으로 검사합니다. 그 밖의 주장은 아직 검사하지 않으므로, 인과 관계가 뒤집혔거나 엉뚱한 회사에 갖다 붙인 진술은 통과할 수 있습니다. 베이스라인에서 사실 문장의 4.9%가 자기 출처로 뒷받침되지 않거나 출처와 모순됐습니다. 오류 유형은 평가 보고서에 정리되어 있습니다.
+숫자, 이름, 인용은 결정론적으로 검사하며, 문장이나 출처가 숫자의 의미를 밝힌 경우 그 점도 대조합니다. 이런 요소가 없는 주장은 검사하지 않고, 인과 관계가 뒤집힌 것도 잡지 못합니다. 출처가 누구의 숫자인지 밝히지 않으면 회사를 바꿔치기한 것도 통과할 수 있습니다. 일부러 심은 이런 바꿔치기 중 가드가 잡은 것은 13%였습니다. 0.3.0 이전 베이스라인에서 사실 문장의 4.9%가 자기 출처로 뒷받침되지 않거나 출처와 모순됐습니다. 오류 유형은 평가 보고서에 정리되어 있습니다.
 
 </details>
 

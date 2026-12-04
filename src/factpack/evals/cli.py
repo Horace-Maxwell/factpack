@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from ..config import ROOT
-from . import claims, pairwise, recall, report
+from . import claims, guards, pairwise, recall, report
 from .data import load_digests
 from .metrics import evaluate
 
@@ -52,6 +52,12 @@ def add_parser(sub: argparse._SubParsersAction) -> None:
     cr.add_argument("paths", nargs="+", help="the digests the tasks were built from")
     cs = es.add_parser("claims-score", help="score judged claim tasks")
     cs.add_argument("dir")
+
+    g = es.add_parser("guards", help="grounding guards: cuts on published cards and planted errors caught")
+    g.add_argument("paths", nargs="+")
+    g.add_argument("--days", help="comma-separated YYYY-MM-DD (default: all loaded)")
+    g.add_argument("--seed", type=int, default=7)
+    g.add_argument("--out", required=True, help="writes guards.json, guards.md and the fetched sources (keep private)")
 
     pp = es.add_parser("pairwise-prepare", help="blinded A/B tasks for two digest versions")
     pp.add_argument("--a", nargs="+", required=True)
@@ -122,6 +128,12 @@ def run(args: argparse.Namespace) -> int:
     if cmd == "claims-score":
         res = claims.score(Path(args.dir))
         _write(args.dir, "claims", res, report.claims_md(res))
+        return 0
+    if cmd == "guards":
+        digests = load_digests(args.paths)
+        _need(digests, args.paths)
+        res = guards.run(digests, _days(args.days) or sorted(digests), Path(args.out), args.seed)
+        _write(args.out, "guards", res, guards.report_md(res))
         return 0
     if cmd == "pairwise-prepare":
         a, b = load_digests(args.a), load_digests(args.b)

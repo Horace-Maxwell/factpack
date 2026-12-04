@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.3.0 — 2026-12-03
+
+The guards were rebuilt (`src/factpack/grounding.py`) so that "checked against its sources" covers more of what a
+sentence says, and measured on 8 production days: they caught 92.2% of 1,933 errors planted into published sentences,
+against 29.6% for 0.2.2, and would cut 4.1% of published sentences (0.2.2: 3.1%). Method and limits:
+[eval/README.en.md](eval/README.en.md#guards).
+
+- **Numbers agree on kind and currency, not only value.** `48%` no longer matches a bare `48`, `2 percentage points`
+  no longer matches `2%`, and `$1.2bn` no longer matches `¥1.2bn` (a currency on one side only still matches).
+  Basis points convert to points, 成 to percent, 翻倍 to +100%, and the first number of a range takes the second's
+  unit ("10-20%"). Chinese numerals (十二亿, 三成, 两倍) and English number words ("three", "tripled") are read.
+- **A number must be about the same thing.** When the sentence ties a number to a metric (revenue, profit, users,
+  deaths…), a direction (rose, fell) or a known company, the place in the source where that number appears must not
+  tie it to a different one. Casualty and incident counts need positive support: the source sentence must give that
+  number for the same thing. Single-digit counts are checked where a wrong count is serious (casualties, arrests,
+  ships, aircraft, incidents); elsewhere they usually summarize items the source names one by one.
+- **Names are checked.** Latin-script names (companies, products, people) and well-known names written in Chinese
+  (英伟达 = Nvidia) must appear in the source. Attributions ("据 BBC 报道", "according to Reuters") are skipped; an
+  acronym may match its spelled-out name; a run of names ("Ada Morrow") passes if its last part is found; names in an
+  English sentence written from a Chinese source are treated as translations and not checked.
+- **Quotes are matched word for word**, not by their first five words: one slip is allowed per twelve words, and
+  pieces joined by "…" or split around "she said" may be apart. The named speaker must appear in the source, or the
+  quote is dropped.
+- The cover lines (one-minute version, the take, what's next) may only use numbers and names the grounded cards state.
+- `factpack check` reports why a sentence failed (`reasons`) and the names it could not find (`unsupported_names`).
+  `unsupported_numbers` now shows the number as written, with its unit ("48%").
+- **New: `factpack eval guards`** measures the guards on real editions: cuts on published cards (each listed with its
+  reason) and planted errors caught, by error type. Fetched article text stays in the output directory.
+
 ## 0.2.2 — 2026-12-01
 
 - **Google News links resolve again when Google rate-limits.** Decoding a Google News link first reads the

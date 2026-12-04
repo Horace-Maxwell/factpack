@@ -89,7 +89,7 @@ FactPack est un agent de bulletin auto-hébergé qui lit environ 400 sources pen
 ## 💡 Ce que vous pouvez en faire
 
 - **Recevoir chaque matin un bulletin vérifiable.** `factpack daily --send` publie un bulletin court sur Discord, Telegram ou WhatsApp. Chaque sujet renvoie à ses sources, et chaque nombre y figure.
-- **Vérifier un résumé IA avant de le publier.** `factpack check draft.md -s <article-url>` signale chaque phrase dont les nombres ou les citations ne figurent pas dans la source.
+- **Vérifier un résumé IA avant de le publier.** `factpack check draft.md -s <article-url>` signale chaque phrase dont les nombres, les noms ou les citations ne sont pas étayés par la source.
 - **Ajouter une étape de vérification à votre agent.** Le skill FactPack apprend à Claude Code, Codex et d'autres agents à lancer la vérification et à corriger ce qu'elle signale avant de répondre.
 - **Mesurer l'effet d'un changement de prompt ou de modèle.** Rejouez n'importe quelle journée figée dans le pipeline modifié et évaluez le rappel, un audit des phrases et un A/B à l'aveugle.
 
@@ -120,7 +120,7 @@ Suivre l'actualité, c'est souvent ouvrir des dizaines d'onglets et de flux avan
     <td width="33%" valign="top"><h3>▶️ Démo hors ligne en 2 secondes</h3>Sans clé API : <code>uvx factpack demo</code> vérifie les 6 garde-fous sur 12 articles fictifs.</td>
   </tr>
   <tr>
-    <td width="33%" valign="top"><h3>🛡️ Garde-fous factuels déterministes</h3>Vérifie les nombres par leur valeur, rattache les citations à leurs sources et retire le balisage pour contrer l'injection de prompt.</td>
+    <td width="33%" valign="top"><h3>🛡️ Garde-fous factuels déterministes</h3>Vérifie les nombres par leur valeur, leur unité et leur devise, rapproche noms et citations des sources et retire le balisage pour contrer l'injection de prompt.</td>
     <td width="33%" valign="top"><h3>🧪 Vérifier n'importe quel texte</h3>Les mêmes garde-fous en CLI et en fonction Python, avec sortie JSON et codes de retour pour les agents et la CI.</td>
     <td width="33%" valign="top"><h3>⏪ Évaluations rejouables</h3>Fige les entrées de chaque jour pour rejouer une modification et évaluer le rappel, un audit des phrases et un A/B à l'aveugle.</td>
   </tr>
@@ -147,7 +147,7 @@ uvx factpack demo --lang zh   # idem, en chinois simplifié
 </picture>
 
 > [!NOTE]
-> **Ce que couvrent les garde-fous aujourd'hui.** Les nombres de chaque champ rédigé (titre, chapô, corps, TL;DR, commentaire final) doivent figurer dans les sources citées, comparés par valeur : `$1.2bn` correspond ainsi à `1.2 billion` et à `12 亿`. Les citations doivent pouvoir être rattachées à la source. La sortie des modèles est du texte brut : ni mentions, ni liens, ni balisage, ni code. Les autres affirmations ne sont pas encore vérifiées phrase par phrase : une causalité inversée, ou une déclaration attribuée à la mauvaise entreprise, passe encore. C'est pourquoi le taux d'erreur publié est de 4.9%, et non de 0.
+> **Ce que couvrent les garde-fous aujourd'hui.** Avant toute publication, du code (et non un modèle) vérifie chaque phrase écrite par un modèle par rapport à ses sources. Les nombres doivent concorder en valeur, en nature et en devise : `$1.2bn` correspond à `1.2 billion` et à `12 亿`, mais `48%` n'est pas `48`, `2 points de pourcentage` ne sont pas `2%`, et `$1.2bn` n'est pas `¥1.2bn` ; les numéraux chinois et les nombres écrits en toutes lettres en anglais sont aussi lus. Si la phrase rattache un nombre à un indicateur, à un sens de variation ou à une entreprise, la source ne doit pas le rattacher à un autre, et un bilan humain exige que la source donne ce nombre pour la même chose. Les noms en alphabet latin, les noms chinois connus, les citations (mot pour mot) et la personne citée doivent figurer dans les sources. La sortie des modèles est du texte brut : ni mentions, ni liens, ni balisage, ni code. Sur 8 jours de production, les garde-fous ont intercepté 92.2% des 1 933 erreurs introduites volontairement dans des phrases publiées (contre 29.6% pour la version précédente) et supprimeraient 4.1% des phrases publiées. Ils laissent encore passer une causalité inversée, un nombre que la source emploie ailleurs sans dire ce qu'il représente, et la plupart des changements d'entreprise quand la source ne dit pas à qui appartient le chiffre ([méthode de mesure](eval/README.en.md#guards)).
 
 ## 🧪 Vérifier n'importe quel texte
 
@@ -160,12 +160,14 @@ uv run factpack check draft.md -s https://example.com/article -s notes/source.tx
 ```text
 ✓ Arden Motors grew revenue 34% to $6.1bn last quarter.
 ✗ Net profit jumped 48%.
-    number not in any source: 48
+    48%: not in the sources
+✗ Operating profit also rose 34%.
+    34%: the sources give it for revenue, not profit
 ✓ Margin hit 7.5%, and deliveries should reach 210,000.
 ✗ The CFO said "we are seeing record demand for vans" and "prices will double next year".
     quote not found in the sources: prices will double next year
 
-2 of 4 sentences flagged · 0 with mentions/links/markup
+3 of 5 sentences flagged · 0 with mentions/links/markup
 ```
 
 <details>
@@ -181,11 +183,11 @@ uv run factpack check draft.md -s https://example.com/article --json
 from factpack.check import check_text
 
 report = check_text(draft, [source_text])
-report["flagged"]      # phrases contenant un nombre ou une citation non étayés
+report["flagged"]      # phrases contenant un nombre, un nom ou une citation non étayés
 report["clean_text"]   # les phrases étayées, nettoyées
 ```
 
-Les URL sources sont récupérées de la même manière que le pipeline récupère les articles : un seul User-Agent honnête, robots.txt respecté, hôtes publics uniquement. Les affirmations sans nombre ni citation ne sont pas évaluées.
+Les URL sources sont récupérées de la même manière que le pipeline récupère les articles : un seul User-Agent honnête, robots.txt respecté, hôtes publics uniquement. Les affirmations sans nombre, nom ni citation ne sont pas évaluées.
 
 </details>
 
@@ -218,7 +220,7 @@ Il suffit ensuite de demander, en langage courant : *« Vérifie ce résumé par
 | Répétitions d'un jour à l'autre non signalées | 0.6 / jour | 0 |
 | Éditions à l'heure | 44 / 47 | 47 / 47 |
 
-Mesuré sur 47 jours de production (sortie en chinois simplifié), 8 journées étalons annotées à l'aveugle et un audit des phrases portant sur 64 fiches échantillonnées, avec le moteur de production antérieur à cette version. La vérification des nombres, plus stricte dans cette version, n'a pas encore été remesurée. Rapport complet, avec intervalles de confiance et types d'erreurs : [eval/BASELINE.en.md](eval/BASELINE.en.md).
+Mesuré sur 47 jours de production (sortie en chinois simplifié), 8 journées étalons annotées à l'aveugle et un audit des phrases portant sur 64 fiches échantillonnées, avec le moteur de production antérieur à cette version. Les garde-fous ont été refaits dans la 0.3.0 et mesurés séparément (erreurs introduites et phrases supprimées sur 8 jours de production, voir plus haut) ; l'audit des phrases n'a pas encore été relancé avec eux. Rapport complet, avec intervalles de confiance et types d'erreurs : [eval/BASELINE.en.md](eval/BASELINE.en.md).
 
 <details>
 <summary><b>Réserves</b></summary>
@@ -335,7 +337,7 @@ DeepSeek par défaut : des modèles flash pour le tri et les fiches, un modèle 
 <details>
 <summary><b>Quelles erreurs peuvent encore échapper aux garde-fous ?</b></summary>
 
-Les nombres et les citations sont vérifiés de façon déterministe. Les autres affirmations ne le sont pas encore : une causalité inversée ou une déclaration attribuée à la mauvaise entreprise peut donc passer. Dans la mesure de référence, 4.9% des phrases factuelles n'étaient pas étayées, ou étaient contredites, par leurs propres sources ; le rapport d'évaluation détaille les types d'erreurs.
+Les nombres, les noms et les citations sont vérifiés de façon déterministe, de même que ce que représente un nombre quand la phrase ou la source le précise. Une affirmation qui ne contient rien de tout cela n'est pas vérifiée, pas plus qu'une causalité inversée. Une mauvaise entreprise passe aussi quand la source ne dit pas à qui appartient le chiffre : les garde-fous n'ont intercepté que 13% de ces substitutions introduites volontairement. Dans la mesure de référence (avant la 0.3.0), 4.9% des phrases factuelles n'étaient pas étayées, ou étaient contredites, par leurs propres sources ; le rapport d'évaluation détaille les types d'erreurs.
 
 </details>
 
