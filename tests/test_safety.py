@@ -563,3 +563,22 @@ def test_google_news_decoding_falls_back_between_article_pages(monkeypatch):
             assert gnews.resolve("https://news.google.com/rss/articles/CBMiXYZ?oc=5", client=c) == "https://publisher.example/story"
         assert seen[0] == "/rss/articles/CBMiXYZ"
         assert (seen[1] == "/articles/CBMiXYZ") is (not first_ok)
+
+
+def test_cut_label_names_the_reason():
+    from factpack.render import _card_md
+    src = "Kestrel revenue rose 34% to $6.1 billion."
+    num = grounded(_card(body="营收增长 34%。净利润增长 48%。"), src)
+    name = grounded(_card(body="营收增长 34%。Orca 也受益。"), src)
+    assert num["_drop_reasons"] == ["number: 48%"] and name["_drop_reasons"] == ["name: Orca"]
+
+    def label(card, why):
+        c = {"title": "t", "title_zh": "标题", "lede": "", "body": "b", "why": "", "context": "", "next": "",
+             "perspectives": [], "breaking": "", "upgrade": "", "sources": [{"name": "Wire", "url": "https://w.example/a"}],
+             "confidence": "single", "published": "2026-12-05T10:00:00+00:00", "quote": "", "speaker": "", "followup": "",
+             "dropped_facts": card["_dropped_facts"], **({"dropped_why": why} if why is not None else {})}
+        return "\n".join(_card_md(c, 3))
+
+    assert "数字在来源中找不到" in label(num, num["_drop_reasons"])
+    assert "来源中找不到依据" in label(name, name["_drop_reasons"])
+    assert "数字在来源中找不到" in label(name, None)  # an edition saved before 0.3.1 keeps its old label

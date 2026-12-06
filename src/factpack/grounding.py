@@ -35,10 +35,17 @@ _CLAUSE_SPLIT = re.compile(r"[。！？!?\n，；;：:、]|\.\s|(?<!\d),|,(?!\d{
 
 
 _CODE_BEFORE_DIGIT = re.compile(r"\b(USD|RMB|EUR|GBP|JPY|CNY|HKD|INR|KRW)(?=\d)")
+# list markers \u2460\u2013\u2473, \u2474, \u2488, \u2776, \u2780, \u278a, \u3251, \u32b1: NFKC would turn "\u2460Anthropic" into "1Anthropic", a number glued to a name
+_ENCLOSED_NUM = re.compile(r"[\u2460-\u249b\u24ea-\u24ff\u2776-\u2793\u3251-\u325f\u32b1-\u32bf]")
+# an exponent: "10\u00b2\u2076" means 10^26, not 1026
+_SUPERSCRIPT = str.maketrans("\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079\u207b", "0123456789-")
+_EXPONENT = re.compile(r"(?<=\d)[\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079\u207b]+")
 
 
 def norm(text: str | None) -> str:
-    out = unicodedata.normalize("NFKC", text or "").replace("\u2019", "'").replace("\u2018", "'")
+    out = _ENCLOSED_NUM.sub(" ", text or "")
+    out = _EXPONENT.sub(lambda m: "^" + m.group(0).translate(_SUPERSCRIPT), out)
+    out = unicodedata.normalize("NFKC", out).replace("\u2019", "'").replace("\u2018", "'")
     return _CODE_BEFORE_DIGIT.sub(r"\1 ", out)  # "RMB3 billion" reads like "RMB 3 billion"
 
 
@@ -109,7 +116,8 @@ _TIMES_WORD = {"twice": 2, "doubled": 2, "doubles": 2, "double": 2, "doubling": 
                "翻一番": 2, "翻了一番": 2, "翻两番": 4, "翻了两番": 4}
 _WORD_RE = re.compile(r"(?<![A-Za-z-])((?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:-(?:one|two|three|four|"
                       r"five|six|seven|eight|nine))?|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|"
-                      r"fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|a hundred|hundred|a dozen)"
+                      r"fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|a hundred|hundred|a dozen|"
+                      r"(?:one|a|an)(?=\s+(?:hundred|thousand|million|billion|trillion)\b))"  # "one million", "a billion"
                       r"(?:\s+(hundred))?(?:\s+(thousand|million|billion|trillion))?(?![A-Za-z])", re.I)
 _ONES = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9}
 _ZH_DIGIT = {"零": 0, "〇": 0, "一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
@@ -200,7 +208,13 @@ def numbers(text: str, claim: bool = True) -> list[Num]:
         num = {"a": 1, "one": 1, "two": 2, "three": 3}[m.group(1).lower()]
         den = {"half": 2, "third": 3, "thirds": 3, "quarter": 4, "quarters": 4, "fifth": 5, "fifths": 5}[m.group(2).lower()]
         out.append(Num(m.group(0), num / den, False, "frac", "", m.start(), m.end()))
+    powers = []
+    for m in _POWER.finditer(text):  # 10^26 (norm turns 10²⁶ into this): one number, not 10 and 26
+        out.append(_finish(text, m.group(0), float(m.group(1)) ** int(m.group(2)), True, m.start(), m.end())[0])
+        powers.append((m.start(), m.end()))
     for m in NUM_RE.finditer(text):
+        if any(s <= m.start() < e for s, e in powers):
+            continue
         whole, frac, unit = m.group(1).replace(",", ""), m.group(2), m.group(3) or m.group(4)
         if unit == "m" and not _CUR_BEFORE.search(text[max(0, m.start() - 5):m.start()]):
             unit = None  # "5m" is a million only after a currency sign ("$350m"); otherwise it may be metres
@@ -242,7 +256,9 @@ def numbers(text: str, claim: bool = True) -> list[Num]:
         out.append(n)
     for m in _WORD_RE.finditer(text):
         word, hundred, scale = m.group(1).lower(), m.group(2), (m.group(3) or "").lower()
-        if word in _WORD_NUM:
+        if word in ("one", "a", "an"):
+            base = 1
+        elif word in _WORD_NUM:
             base = _WORD_NUM[word]
         else:
             tens, _, ones = word.partition("-")
@@ -270,6 +286,7 @@ def numbers(text: str, claim: bool = True) -> list[Num]:
     return _ranges(text, sorted(out, key=lambda n: n.start))
 
 
+_POWER = re.compile(r"(?<![A-Za-z0-9.])(10|2)\s?\^\s?(-?\d{1,3})(?!\d)")
 _RANGE_GAP = re.compile(r"\s?(?:-|–|—|~|to|至|到)\s?$")
 _FRACTION = re.compile(r"([一二两三四五六七八九十百]+)分之([一二两三四五六七八九十]+)")
 _FRACTION_EN = re.compile(r"(?<![A-Za-z-])(a|one|two|three)[-\s](half|thirds?|quarters?|fifths?)(?![A-Za-z])", re.I)
@@ -687,7 +704,10 @@ class Material:
         # letters and digits may be joined or split ("GPT-5" / "GPT 5" / "gpt5"); a plural or possessive may follow
         body = r"[-.\s'&+]?".join(pieces)
         body = re.sub(r"(?<=[a-z])(?=\\?\d)|(?<=\d)(?=[a-z])", r"[-\\s]?", body)
-        return re.search(rf"(?<![a-z0-9]){body}(?:'?s)?(?![a-z0-9])", self.lower) is not None
+        # a name may follow a digit with no space ("低于10^26FLOPs", "5GW"); a form that starts with a digit may not
+        # ("3M" is not in "13M")
+        before = r"(?<![a-z0-9])" if pieces[0][0].isdigit() else r"(?<![a-z])"
+        return re.search(rf"{before}{body}(?:'?s)?(?![a-z0-9])", self.lower) is not None
 
     @lru_cache(maxsize=4096)  # noqa: B019 - one Material per card, short-lived
     def names_near(self, n: Num) -> set[str]:

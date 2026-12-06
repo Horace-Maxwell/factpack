@@ -172,3 +172,29 @@ def test_review_many_repeats_stay_fast():
     t = time.perf_counter()
     check_sentence("利润增长 5%。", src)
     assert time.perf_counter() - t < 2.0
+
+
+# false alarms on the 2026-12-05 production edition, the first built with 0.3.0 (fictional names here)
+@pytest.mark.parametrize("sentence, source, kept", [
+    # a list marker ① before a name: NFKC turned "①Kestrel" into "1Kestrel"
+    ("Kestrel 称训练算力较低。", "快讯丨①Kestrel称今年训练算力较低", True),
+    # an exponent: 10²⁶ is 10^26, not 1026, and a name may follow it with no space
+    ("Kestrel 称训练算力低于 10²⁶ FLOPs。", "①Kestrel称训练算力低于10²⁶FLOPs", True),
+    ("Kestrel 称训练算力低于 10²⁶ FLOPs。", "training compute below 10^26 FLOPs, Kestrel said", True),
+    ("Kestrel 称训练算力低于 10²⁶ FLOPs。", "training compute below 10^25 FLOPs, Kestrel said", False),
+    # "one million" / "a billion" are numbers
+    ("上下文窗口 100 万 token。", "It has a context window of one million tokens.", True),
+    ("上下文窗口 200 万 token。", "It has a context window of one million tokens.", False),
+    ("融资 10 亿美元。", "It raised a billion dollars.", True),
+    ("100 人死亡。", "One hundred people were killed.", True),
+    # a name glued to a number ("5GW") is still found; a form that starts with a digit is not found inside a number
+    ("Orca 建设的项目容量为 5GW。", "容量达到5GW，由Orca建设", True),
+    ("3M 营收增长。", "Revenue was 13M yuan.", False),
+])
+def test_production_false_alarms_2026_12_05(sentence, source, kept):
+    assert ok(sentence, source) is kept
+
+
+def test_one_alone_is_not_a_number():
+    assert numbers("This is one of the best models", claim=False) == []
+    assert [n.value for n in numbers("a million users")] == [1e6]

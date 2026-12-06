@@ -390,29 +390,35 @@ def grounded(card: dict[str, Any], material: str) -> dict[str, Any]:
     """Drop every sentence the source material does not support (see grounding.py: numbers by value, kind, currency
     and what they describe; names; quotes word for word; the speaker)."""
     mat = Material(material)
-    reasons: list[str] = []
 
-    def ok(sentence: str) -> bool:
+    def why_not(sentence: str) -> str:
+        """"" when the sources support the sentence, else the first problem as "kind: item" ("name: Acme")."""
         issues = check_sentence(sentence, mat)
-        reasons.extend(f"{i.item}: {i.why}" for i in issues[:1])
-        return not issues
+        return f"{issues[0].what}: {issues[0].item}" if issues else ""
 
-    dropped = []
+    dropped: list[str] = []
+    reasons: list[str] = []  # one per dropped sentence, same order
+
+    def keep(parts: list[str]) -> list[bool]:
+        out = []
+        for x in parts:
+            w = why_not(x) if isinstance(x, str) else ""
+            if w:
+                dropped.append(x)
+                reasons.append(w)
+            out.append(not w)
+        return out
+
     for key in ("lede", "body", "why", "context", "next"):
         parts = [x for x in SENT_SPLIT.split(card.get(key) or "") if x.strip()]
-        keep = [ok(x) for x in parts]
-        dropped += [x for x, k in zip(parts, keep) if not k]
-        card[key] = "".join(x for x, k in zip(parts, keep) if k).strip()
+        card[key] = "".join(x for x, k in zip(parts, keep(parts)) if k).strip()
     persp = card.get("perspectives") or []
     if isinstance(persp, list):
-        keep_p = [not isinstance(x, str) or ok(x) for x in persp]
-        dropped += [x for x, k in zip(persp, keep_p) if not k]
-        card["perspectives"] = [x for x, k in zip(persp, keep_p) if k]
+        card["perspectives"] = [x for x, k in zip(persp, keep(persp)) if k]
     for key in ("breaking", "upgrade"):
-        if card.get(key) and not ok(card[key]):
-            dropped.append(card[key])
+        if card.get(key) and not keep([card[key]])[0]:
             card[key] = ""
-    if card.get("title_zh") and not ok(card["title_zh"]):
+    if card.get("title_zh") and why_not(card["title_zh"]):
         card["_dropped_title"] = card["title_zh"]
         card["title_zh"] = ""  # build_digest falls back to the triage title, which comes from the source headline
     card["_dropped_facts"] = dropped

@@ -63,6 +63,7 @@ def build_digest(settings: Settings, day: str, plan: Plan, by_id: dict[str, Clus
             "sources": srcs[:6], "quality": "llm" if card else "triage_only",
             "quote": t(card.get("quote")), "speaker": t(card.get("speaker"), 40),
             "dropped_facts": card.get("_dropped_facts", []),
+            "dropped_why": card.get("_drop_reasons", []),  # "number: 12%", "name: Acme", one per dropped sentence
         })
     return {
         "schema": "factpack.digest/v3", "date": day, "theme": t(plan.theme, 80), "ai_theme": t(plan.ai_theme, 80),
@@ -374,7 +375,10 @@ def _card_md(c: dict[str, Any], level: int, lang: str = "zh") -> list[str]:
         out += ["  \n".join(lines), ""]
     src = " · ".join(f"[{short_name(s['name'])}]({u})" if (u := safe_url(s.get("url", ""))) else short_name(s["name"])
                      for s in c["sources"][:4])
-    checked = t(lang, "cut", n=len(c["dropped_facts"])) if c.get("dropped_facts") else ""
+    checked = ""
+    if c.get("dropped_facts"):  # say "number" only when every cut was a number (editions before 0.3.1 have no reasons)
+        numbers_only = all(w.startswith("number:") for w in c.get("dropped_why") or ["number:"])
+        checked = t(lang, "cut" if numbers_only else "cut_any", n=len(c["dropped_facts"]))
     out.append(f"<sub>{src} · {_trust(c, lang)} · {month_day(lang, c['published'][:10])}{checked}</sub>")
     return out
 

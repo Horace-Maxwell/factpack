@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.1 — 2026-12-06
+
+Fixes from the first production edition built with 0.3.0 (2026-12-05), where 10 sentences were cut instead of the
+usual 3. Two were false alarms, fixed here; the other eight named things or gave numbers that the article text
+FactPack could read does not contain. The 8-day guards evaluation is unchanged (92.2% of planted errors caught, 4.1% of sentences cut).
+
+- **List markers and exponents.** A circled list number before a name ("①Kestrel称…") no longer hides the name, and
+  `10²⁶` is read as 10^26 instead of 1026. A name may follow a number with no space ("10²⁶FLOPs", "5GW").
+- **"one million", "a billion", "one hundred"** are read as numbers, so "100 万 token" matches "one million tokens".
+- **The cut note gives the right reason.** It said "number not in any source" for every cut sentence; now it says so
+  only when every cut was a number, and "not supported by the sources" otherwise. Each card in the digest JSON has a
+  new `dropped_why` list, one reason per dropped sentence ("number: 48%", "name: Acme").
+
 ## 0.3.0 — 2026-12-03
 
 The guards were rebuilt (`src/factpack/grounding.py`) so that "checked against its sources" covers more of what a
