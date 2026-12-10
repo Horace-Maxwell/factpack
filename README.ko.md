@@ -276,8 +276,15 @@ docker compose run --rm factpack daily --send     # 생성 + 전송
 ## 🧭 작동 방식
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/pipeline-dark.png">
-  <img alt="파이프라인: 수집(627개 소스, 최신성 확인과 날짜 간 중복 제거, 고정된 일일 풀) → 선정(클러스터링, LLM 1차 선별, LLM 편집장, 코드로 강제하는 할당량) → 작성(기사 전문, LLM 카드 작성, 숫자·인용·마크업 가드, 커버 문구와 코멘트) → 발행(digest.json, 채팅 전송, Markdown, git 아카이브, RSS). 평가 루프는 고정해 둔 아무 날이나 변경한 파이프라인으로 다시 돌려 점수를 매긴다." src="docs/assets/pipeline-light.png" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/arch-overview-dark.png">
+  <img alt="FactPack 아키텍처: 내 컴퓨터나 CI에서 5분마다 호출되는 일일 실행이 발행 파이프라인을 돌린다. 파이프라인은 627개 소스를 가져오고, OpenAI 호환 LLM API에 프롬프트를 보내 JSON을 받으며, 모든 초안을 가드(숫자·이름·인용)에 넘긴다. 무엇을 채팅, Markdown, RSS로 발행할지는 가드가 정한다. 날마다 고정한 입력과 전송 기록은 로컬에 저장되어 다시 돌려 볼 수 있다. 에이전트는 factpack check를 실행할 수 있고, 같은 가드 코드를 쓴다." src="docs/assets/arch-overview-light.png" width="100%">
+</picture>
+
+한 호 안에서는 모델과 코드가 번갈아 일합니다:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/arch-edition-dark.png">
+  <img alt="한 호를 두 개의 레인으로 나타낸 그림. 코드가 그날의 소스를 모아 고정하고, 모델이 클러스터를 1차 선별해 라인업을 고르고, 코드가 할당량과 중복 제거를 적용하고, 모델이 기사 전문으로 카드를 쓰고, 코드의 가드가 소스에 없는 숫자·이름·인용을 잘라낸 뒤 발행한다. 날마다 입력을 고정해 두므로 변경 사항을 그 위에서 다시 돌려 볼 수 있다." src="docs/assets/arch-edition-light.png" width="100%">
 </picture>
 
 고르고 쓰는 일은 모델이 하고, 무엇을 발행해도 되는지는 코드가 정합니다. 할당량, 다양성, 중복 제거는 편집장 모델이 답한 뒤에 강제되며, 모델이 쓰는 모든 내용에 가드가 적용됩니다. 자세한 내용: [docs/architecture.md](docs/architecture.md).
@@ -289,6 +296,11 @@ docker compose run --rm factpack daily --send     # 생성 + 전송
 - **자체 유지 관리:** `factpack evolve`는 죽은 피드를 끄고, 새로 발견한 매체를 검토 대기열에 올립니다.
 - **서버 불필요:** 저장소를 fork하고 키를 등록하면 GitHub Actions가 매일 아침 브리핑을 만들어 보냅니다([docs/github-actions.md](docs/github-actions.md)).
 - **배포:** `factpack schedule install`(launchd 또는 systemd), Docker Compose, GitHub Actions. 재부팅·절전·네트워크 장애로 놓친 실행은 자동으로 다시 하고, `factpack doctor`가 머신 설정을 점검합니다([docs/deployment.md](docs/deployment.md)).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/arch-daily-run-dark.png">
+  <img alt="factpack run의 생명주기: 대기(prepare_at 이전) → 생성 → 보류(send_at까지) → 전송(중복 전송 없음) → 전달 완료. 생성이나 전송에 실패하면 원인에 따라 0~60분 기다렸다가 같은 단계를 다시 시도한다. give_up_at이 지나면 그날은 포기하고 채팅에 한 번 알리며 하트비트에 실패를 보낸다. 재부팅이나 네트워크 장애는 호출 몇 번을 놓칠 뿐이며, 다음 호출이 디스크의 파일에서 이어서 진행한다." src="docs/assets/arch-daily-run-light.png" width="100%">
+</picture>
 
 설정, 전송 대상, evolve 상태는 이 저장소 바깥의 비공개 인스턴스 디렉터리에 둡니다.
 
@@ -388,7 +400,7 @@ uv run factpack eval pairwise-prepare --a eval/runs/main --b eval/runs/my-idea -
 
 ## 🙏 감사의 말
 
-FactPack은 [RSSHub](https://github.com/DIYgod/RSSHub), [trafilatura](https://github.com/adbar/trafilatura), [feedparser](https://github.com/kurtmckee/feedparser), [httpx](https://github.com/encode/httpx), 그리고 지금도 RSS를 제공하는 매체들 덕분에 만들어졌습니다.
+FactPack은 [RSSHub](https://github.com/DIYgod/RSSHub), [trafilatura](https://github.com/adbar/trafilatura), [feedparser](https://github.com/kurtmckee/feedparser), [httpx](https://github.com/encode/httpx), 그리고 지금도 RSS를 제공하는 매체들 덕분에 만들어졌습니다. 아키텍처 다이어그램은 [diagram-design](https://github.com/cathrynlavery/diagram-design)으로 그렸습니다.
 
 ## 📄 라이선스
 

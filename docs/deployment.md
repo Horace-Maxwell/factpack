@@ -12,6 +12,11 @@ not, takes the next step:
 | delivered | nothing (and the after-delivery tasks, once) |
 | after `schedule.give_up_at` | stop for the day, say so once; tomorrow starts fresh |
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/arch-daily-run-dark.png">
+  <img alt="Lifecycle of factpack run: Wait → Build → Hold → Send → Delivered; a failed build or send backs off by cause and retries the same step; past give_up_at the day ends as Gave up, with an alert." src="assets/arch-daily-run-light.png" width="100%">
+</picture>
+
 A call with nothing to do returns in about a second. So nothing special happens after a reboot, a long sleep or a
 network outage: the first call once the machine and the network are back finishes the day. A brief that goes out more
 than 30 minutes after `send_at` says so at the top, with the reason ("⏰ 2h 15m late today (network outage)").

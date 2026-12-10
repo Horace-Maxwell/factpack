@@ -276,8 +276,15 @@ Defina nas configurações da sua instância (`output: {language: en}`). As font
 ## 🧭 Como funciona
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/pipeline-dark.png">
-  <img alt="Pipeline: coletar (627 fontes, filtro de atualidade e deduplicação entre dias, pool diário congelado) → selecionar (clustering, triagem por LLM, editor-chefe LLM, cotas impostas em código) → escrever (texto completo, redatores de cards LLM, verificações de números, citações e marcação, capa e comentário) → publicar (digest.json, entrega no chat, Markdown, acervo em git, RSS). Um loop de avaliação reexecuta qualquer dia congelado em um pipeline alterado e dá uma nota." src="docs/assets/pipeline-light.png" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/arch-overview-dark.png">
+  <img alt="Arquitetura do FactPack: na sua máquina ou no CI, uma execução diária chamada a cada 5 minutos aciona o pipeline da edição. O pipeline coleta 627 fontes, envia prompts a uma API de LLM compatível com OpenAI e recebe JSON, e passa cada rascunho pelas verificações (números, nomes, citações), que decidem o que é publicado no chat, em Markdown e em RSS. A entrada congelada de cada dia e o registro de envios ficam salvos localmente para serem reexecutados. Seu agente pode rodar factpack check, que usa o mesmo código de verificação." src="docs/assets/arch-overview-light.png" width="100%">
+</picture>
+
+Dentro de uma edição, o modelo e o código se revezam:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/arch-edition-dark.png">
+  <img alt="Uma edição em duas raias. O código coleta as fontes do dia e as congela; o modelo faz a triagem dos agrupamentos e escolhe as matérias; o código aplica cotas e deduplicação; o modelo escreve os cards a partir dos textos completos; as verificações do código cortam qualquer número, nome ou citação que não esteja nas fontes e então publica. A entrada de cada dia fica congelada, então uma mudança pode ser reexecutada sobre ela." src="docs/assets/arch-edition-light.png" width="100%">
 </picture>
 
 Os modelos escolhem e escrevem; o código decide o que pode ser publicado. Cotas, diversidade e deduplicação são impostas depois que o modelo editor responde, e as verificações rodam sobre tudo o que um modelo escreve. Detalhes: [docs/architecture.md](docs/architecture.md).
@@ -289,6 +296,11 @@ Os modelos escolhem e escrevem; o código decide o que pode ser publicado. Cotas
 - **Automanutenção:** `factpack evolve` desativa feeds mortos e coloca os veículos recém-descobertos numa fila para você revisar.
 - **Sem servidor:** faça um fork, adicione suas chaves e o GitHub Actions gera e envia o boletim toda manhã ([docs/github-actions.md](docs/github-actions.md)).
 - **Deploy** com `factpack schedule install` (launchd ou systemd), Docker Compose ou GitHub Actions. Uma execução perdida por reinício, suspensão ou queda de rede é retomada sozinha, e `factpack doctor` verifica a máquina ([docs/deployment.md](docs/deployment.md)).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/arch-daily-run-dark.png">
+  <img alt="Ciclo de vida do factpack run: Aguardar (antes de prepare_at) → Gerar → Segurar (até send_at) → Enviar (nunca duas vezes) → Entregue. Se a geração ou o envio falhar, espera de 0 a 60 minutos conforme a causa e tenta de novo a mesma etapa. Depois de give_up_at, o dia termina em desistência, com um alerta no chat e um heartbeat de falha. Uma reinicialização ou queda de rede é só uma chamada perdida: a próxima continua a partir dos arquivos em disco." src="docs/assets/arch-daily-run-light.png" width="100%">
+</picture>
 
 Suas configurações, destinos de entrega e o estado do evolve ficam em um diretório de instância privado, fora deste repositório:
 
@@ -388,7 +400,7 @@ Dê uma estrela no repositório para acompanhar o suporte a mais idiomas e os pr
 
 ## 🙏 Agradecimentos
 
-O FactPack se apoia no [RSSHub](https://github.com/DIYgod/RSSHub), no [trafilatura](https://github.com/adbar/trafilatura), no [feedparser](https://github.com/kurtmckee/feedparser) e no [httpx](https://github.com/encode/httpx), e nos veículos que ainda oferecem RSS.
+O FactPack se apoia no [RSSHub](https://github.com/DIYgod/RSSHub), no [trafilatura](https://github.com/adbar/trafilatura), no [feedparser](https://github.com/kurtmckee/feedparser) e no [httpx](https://github.com/encode/httpx), e nos veículos que ainda oferecem RSS. Os diagramas de arquitetura foram feitos com [diagram-design](https://github.com/cathrynlavery/diagram-design).
 
 ## 📄 Licença
 

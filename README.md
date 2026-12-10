@@ -276,8 +276,15 @@ Set it in your instance settings (`output: {language: en}`). Sources can be in a
 ## 🧭 How it works
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/pipeline-dark.png">
-  <img alt="Pipeline: collect (627 sources, freshness and cross-day dedup, frozen daily pool) → select (clustering, LLM triage, LLM editor-in-chief, quotas enforced in code) → write (full text, LLM card writers, guards for numbers, quotes and markup, cover and take) → ship (digest.json, chat delivery, Markdown, git archive, RSS). An eval loop replays any frozen day through a changed pipeline and scores it." src="docs/assets/pipeline-light.png" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/arch-overview-dark.png">
+  <img alt="FactPack architecture: on your machine or in CI, a daily run called every 5 minutes drives the edition pipeline. The pipeline fetches 627 sources, prompts an OpenAI-compatible LLM API and gets JSON back, and passes every draft to the guards (numbers, names, quotes), which decide what is published to chat, Markdown and RSS. Each day's frozen input and delivery ledger are saved locally for replay. Your agent can run factpack check, which uses the same guard code." src="docs/assets/arch-overview-light.png" width="100%">
+</picture>
+
+Within an edition, the model and the code take turns:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/arch-edition-dark.png">
+  <img alt="One edition in two lanes. Code collects the day's sources and freezes them; the model triages the clusters and picks the lineup; code enforces quotas and dedup; the model writes the cards from the full articles; code's guards cut any number, name or quote the sources lack, then publish. Each day's input is frozen, so a change can be replayed on it." src="docs/assets/arch-edition-light.png" width="100%">
 </picture>
 
 Models choose and write; code decides what may be published. Quotas, diversity and dedup are enforced after the editor model answers, and the guards run on everything a model writes. Details: [docs/architecture.md](docs/architecture.md).
@@ -289,6 +296,11 @@ Models choose and write; code decides what may be published. Quotas, diversity a
 - **Self-maintenance:** `factpack evolve` disables dead feeds and queues newly discovered publishers for your review.
 - **No server needed:** fork the repo, add your keys, and GitHub Actions builds and sends the brief every morning ([docs/github-actions.md](docs/github-actions.md)).
 - **Deploy** with `factpack schedule install` (launchd or systemd), Docker Compose or GitHub Actions. A run missed to a reboot, sleep or a network outage is caught up automatically, and `factpack doctor` checks the machine ([docs/deployment.md](docs/deployment.md)).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/arch-daily-run-dark.png">
+  <img alt="Lifecycle of factpack run: Wait (before prepare_at) → Build → Hold (until send_at) → Send (never twice) → Delivered. A failed build or send backs off 0 to 60 minutes depending on the cause, then retries the same step. Past give_up_at the day ends as Gave up, with a chat alert and a failed heartbeat. A reboot or an outage is only a missed call: the next one picks up from the files on disk." src="docs/assets/arch-daily-run-light.png" width="100%">
+</picture>
 
 Your settings, delivery targets and evolve state live in a private instance directory, outside this repo:
 
@@ -388,7 +400,7 @@ Star the repo to track multi-language support and future error-rate reports.
 
 ## 🙏 Acknowledgements
 
-FactPack builds on [RSSHub](https://github.com/DIYgod/RSSHub), [trafilatura](https://github.com/adbar/trafilatura), [feedparser](https://github.com/kurtmckee/feedparser) and [httpx](https://github.com/encode/httpx), and on the publishers who still offer RSS.
+FactPack builds on [RSSHub](https://github.com/DIYgod/RSSHub), [trafilatura](https://github.com/adbar/trafilatura), [feedparser](https://github.com/kurtmckee/feedparser) and [httpx](https://github.com/encode/httpx), and on the publishers who still offer RSS. The architecture diagrams are drawn with [diagram-design](https://github.com/cathrynlavery/diagram-design).
 
 ## 📄 License
 

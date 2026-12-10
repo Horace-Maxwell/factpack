@@ -1,5 +1,17 @@
 # Architecture
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/arch-overview-dark.png">
+  <img alt="FactPack architecture: a daily run called every 5 minutes drives the edition pipeline, which fetches 627 sources, prompts an OpenAI-compatible LLM API and passes every draft to the guards before anything is published. Each day is saved locally for replay, and factpack check gives agents the same guards." src="assets/arch-overview-light.png" width="100%">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/arch-edition-dark.png">
+  <img alt="One edition in two lanes: code collects and freezes the day's input, the model triages and picks the lineup, code enforces quotas and dedup, the model writes the cards, and code's guards cut what the sources don't support before publishing." src="assets/arch-edition-light.png" width="100%">
+</picture>
+
+The diagrams are drawn with [diagram-design](https://github.com/cathrynlavery/diagram-design); their source is [`assets/src/diagrams.py`](assets/src/diagrams.py). The daily run's lifecycle is in [deployment.md](deployment.md).
+
 ```
 fetch (defaults/sources*.yaml) ─► fresh_items ─► pool.json.gz ─► cluster ─► triage_pool ─► LLM triage ─► merge_events
    └ cache/<day>/        (freshness,      (frozen input)  (CJK-aware   (heuristic    (section,     (slug, URL,

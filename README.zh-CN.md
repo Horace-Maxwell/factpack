@@ -276,8 +276,15 @@ docker compose run --rm factpack daily --send     # 生成并投递
 ## 🧭 工作原理
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/pipeline-dark.png">
-  <img alt="流水线：收集（627 个信源、新鲜度和跨天去重、冻结当日输入）→ 选稿（聚类、模型初筛、模型总编、代码强制配额）→ 成稿（抓全文、模型写卡片、数字/引语/标记核验、封面和点评）→ 发布（digest.json、聊天投递、Markdown、git 存档、RSS）。评测回路可以把任意一天的冻结输入用改过的流水线重跑并打分。" src="docs/assets/pipeline-light.png" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/arch-overview-dark.png">
+  <img alt="FactPack 架构：在你的机器或 CI 上，每 5 分钟调用一次的每日运行驱动出刊流水线。流水线抓取 627 个信源，向兼容 OpenAI 接口的模型 API 发提示词并取回 JSON，每份草稿都交给核验（数字、人名、引语），由核验决定哪些内容发到聊天、Markdown 和 RSS。每天的冻结输入和投递记录保存在本地，可以重跑。你的 agent 可以运行 factpack check，用的是同一套核验代码。" src="docs/assets/arch-overview-light.png" width="100%">
+</picture>
+
+在一期早报里，模型和代码轮流干活：
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/arch-edition-dark.png">
+  <img alt="一期早报分成两条泳道。代码收集当天的信源并冻结输入；模型对聚类做初筛、选出版面；代码执行配额和去重；模型根据全文写卡片；代码的核验删掉信源里找不到的数字、人名或引语，然后发布。每天的输入都冻结保存，改动可以在上面重跑。" src="docs/assets/arch-edition-light.png" width="100%">
 </picture>
 
 模型负责挑选和写作，能不能发由代码决定：总编模型给出版面之后，配额、多样性和去重再由代码执行一遍；模型写的所有内容都要过核验。细节见 [docs/architecture.md](docs/architecture.md)。
@@ -289,6 +296,11 @@ docker compose run --rm factpack daily --send     # 生成并投递
 - **自我维护**：`factpack evolve` 停用失效的源，把新发现的媒体排进待审队列。
 - **不用服务器**：fork 仓库、填好 key，GitHub Actions 每天早上替你生成并发送简报（[docs/github-actions.zh-CN.md](docs/github-actions.zh-CN.md)）。
 - **部署**：`factpack schedule install`（launchd 或 systemd）、Docker Compose 或 GitHub Actions。重启、休眠或断网错过的运行会自动补上，`factpack doctor` 会检查机器设置（[docs/deployment.md](docs/deployment.md)）。
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/arch-daily-run-dark.png">
+  <img alt="factpack run 的生命周期：等待（prepare_at 之前）→ 生成 → 待发（等到 send_at）→ 发送（不会重复发）→ 已送达。生成或发送失败时，按原因等 0 到 60 分钟，再重试同一步。过了 give_up_at 当天就放弃，在聊天里提醒一次，心跳报失败。重启或断网只是错过了几次调用：下一次调用会从磁盘上的文件接着做。" src="docs/assets/arch-daily-run-light.png" width="100%">
+</picture>
 
 你的设置、投递目标和 evolve 状态放在私有的实例目录里，不在这个仓库：
 
@@ -388,7 +400,7 @@ Star 这个仓库，关注多语言支持和之后的错误率报告。
 
 ## 🙏 致谢
 
-FactPack 建立在 [RSSHub](https://github.com/DIYgod/RSSHub)、[trafilatura](https://github.com/adbar/trafilatura)、[feedparser](https://github.com/kurtmckee/feedparser)、[httpx](https://github.com/encode/httpx) 之上，也感谢仍在提供 RSS 的媒体。
+FactPack 建立在 [RSSHub](https://github.com/DIYgod/RSSHub)、[trafilatura](https://github.com/adbar/trafilatura)、[feedparser](https://github.com/kurtmckee/feedparser)、[httpx](https://github.com/encode/httpx) 之上，也感谢仍在提供 RSS 的媒体。架构图用 [diagram-design](https://github.com/cathrynlavery/diagram-design) 绘制。
 
 ## 📄 许可证
 

@@ -276,8 +276,15 @@ docker compose run --rm factpack daily --send     # 生成して配信
 ## 🧭 仕組み
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/pipeline-dark.png">
-  <img alt="パイプライン：収集（627 ソース、鮮度チェックと日をまたいだ重複排除、毎日の凍結プール）→ 選定（クラスタリング、LLM トリアージ、LLM 編集長、コードで強制するクォータ）→ 執筆（全文取得、LLM カードライター、数値・引用・マークアップのガード、冒頭の一行と締めのコメント）→ 配信（digest.json、チャット配信、Markdown、git アーカイブ、RSS）。評価ループでは、凍結した任意の日を変更後のパイプラインでリプレイして採点する。" src="docs/assets/pipeline-light.png" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/arch-overview-dark.png">
+  <img alt="FactPack のアーキテクチャ：自分のマシンまたは CI 上で、5 分ごとに呼ばれる日次実行が編集パイプラインを動かす。パイプラインは 627 のソースを取得し、OpenAI 互換の LLM API にプロンプトを送って JSON を受け取り、すべての下書きをガード（数値・人名・引用）に渡す。チャット、Markdown、RSS に何を公開するかはガードが決める。毎日の凍結した入力と配信台帳はローカルに保存され、リプレイできる。エージェントは factpack check を実行でき、同じガードのコードが使われる。" src="docs/assets/arch-overview-light.png" width="100%">
+</picture>
+
+1 回の号の中では、モデルとコードが交互に動きます：
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/arch-edition-dark.png">
+  <img alt="1 回の号を 2 本のレーンで示した図。コードがその日のソースを集めて凍結し、モデルがクラスタをトリアージしてラインナップを選び、コードがクォータと重複排除を適用し、モデルが記事全文からカードを書き、コードのガードがソースにない数値・人名・引用を削ってから公開する。毎日の入力は凍結されるので、変更をその上でリプレイできる。" src="docs/assets/arch-edition-light.png" width="100%">
 </picture>
 
 モデルが選んで書き、何を公開してよいかはコードが決めます。クォータ、多様性、重複排除は編集長モデルが回答したあとに適用され、ガードはモデルが書いたものすべてに対して実行されます。詳細：[docs/architecture.md](docs/architecture.md)
@@ -289,6 +296,11 @@ docker compose run --rm factpack daily --send     # 生成して配信
 - **自己メンテナンス**：`factpack evolve` は停止したフィードを無効化し、新たに見つかった発行元をレビュー待ちのキューに入れます。
 - **サーバー不要**：リポジトリを fork してキーを登録すれば、GitHub Actions が毎朝ブリーフを作って送ります（[docs/github-actions.md](docs/github-actions.md)）。
 - **デプロイ**：`factpack schedule install`（launchd または systemd）、Docker Compose、GitHub Actions に対応。再起動・スリープ・ネットワーク断で逃した実行は自動で取り戻し、`factpack doctor` がマシンの設定を確認します（[docs/deployment.md](docs/deployment.md)）。
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/arch-daily-run-dark.png">
+  <img alt="factpack run のライフサイクル：待機（prepare_at 前）→ 生成 → 保留（send_at まで）→ 送信（二重送信なし）→ 配信済み。生成や送信が失敗すると、原因に応じて 0〜60 分待ってから同じステップを再試行する。give_up_at を過ぎるとその日は断念し、チャットに一度だけ知らせてハートビートに失敗を送る。再起動やネットワーク障害は呼び出しを取りこぼすだけで、次の呼び出しがディスク上のファイルから続きを行う。" src="docs/assets/arch-daily-run-light.png" width="100%">
+</picture>
 
 設定、配信先、evolve の状態は、このリポジトリの外にある非公開のインスタンスディレクトリに置きます。
 
@@ -388,7 +400,7 @@ Issue や PR を歓迎します。[CONTRIBUTING.md](CONTRIBUTING.md) を、コ�
 
 ## 🙏 謝辞
 
-FactPack は [RSSHub](https://github.com/DIYgod/RSSHub)、[trafilatura](https://github.com/adbar/trafilatura)、[feedparser](https://github.com/kurtmckee/feedparser)、[httpx](https://github.com/encode/httpx)、そして今も RSS を提供している発行元に支えられています。
+FactPack は [RSSHub](https://github.com/DIYgod/RSSHub)、[trafilatura](https://github.com/adbar/trafilatura)、[feedparser](https://github.com/kurtmckee/feedparser)、[httpx](https://github.com/encode/httpx)、そして今も RSS を提供している発行元に支えられています。アーキテクチャ図は [diagram-design](https://github.com/cathrynlavery/diagram-design) で描いています。
 
 ## 📄 ライセンス
 
