@@ -198,3 +198,49 @@ def test_production_false_alarms_2026_12_05(sentence, source, kept):
 def test_one_alone_is_not_a_number():
     assert numbers("This is one of the best models", claim=False) == []
     assert [n.value for n in numbers("a million users")] == [1e6]
+
+
+# ---------------------------------------------------------------- causes and attributions (fact fields)
+
+CAUSE_SRC = ("Vexa Q3 results\nVexa Blog: Q3 results\nVexa revenue rose 34% to $6.1 billion on strong data-center demand. "
+             "Orrin shares fell 5% after the report. Mira Castell said demand is strong. Orrin declined to comment.")
+
+
+@pytest.mark.parametrize("sentence, kept", [
+    ("Vexa 营收增长 34%，因为数据中心需求强劲。", True),     # the source states a cause for the same number
+    ("Orrin 股价下跌 5%，原因是 Vexa 的财报导致市场担忧。", True),  # "after the report"
+    ("Orrin shares fell 5% because of weak guidance.", True),  # a cause is stated; which one is for the semantic check
+    ("Mira Castell 称需求强劲。", True),
+    ("Vexa 称营收增长 34%。", True),                           # the source is Vexa's own blog
+    ("Orrin 称需求疲软。", False),                              # Orrin is never quoted
+])
+def test_cause_and_attribution(sentence, kept):
+    assert ok(sentence, CAUSE_SRC) is kept
+
+
+def test_cause_needs_a_causal_source_sentence():
+    src = "Vexa revenue rose 34% to $6.1 billion. The company also hired 200 engineers."
+    assert not ok("Vexa 营收增长 34%，因为数据中心需求强劲。", src)
+    assert ok("Vexa 营收增长 34%。", src)
+
+
+def test_judgment_fields_skip_cause_and_attribution():
+    from factpack.editorial import grounded
+    card = {"title_zh": "", "lede": "Orrin 称这会拖累行业。", "body": "Vexa 营收增长 34%，因为需求强劲。",
+            "why": "这说明需求因为 AI 而扩张。", "context": "", "next": ""}
+    out = grounded(card, "Vexa revenue rose 34% to $6.1 billion. Orrin was not mentioned otherwise.")
+    assert out["why"] == "这说明需求因为 AI 而扩张。" and out["lede"] == "Orrin 称这会拖累行业。"
+    assert out["body"] == "" and out["_drop_reasons"] == ["cause: 因为"]
+
+
+@pytest.mark.parametrize("sentence, source", [
+    ("Vexa is due to report results on Nov. 20.", "Vexa reports on November 20."),          # "due to" = scheduled
+    ("Vexa 股价下跌 5%，因为投资者担忧需求。", "Vexa shares fell 5% as investors worried about demand."),
+    ("Vexa shares fell 5% because of fears of weak demand.", "Vexa shares fell 5% on fears of weak demand."),
+    ("Vexa 营收下降 5%，由于芯片供应不足。", "Vexa 营收下降 5%，原因是芯片供应不足。"),
+    ("Vexa 营收下降 5%，因为芯片短缺。", "Vexa 营收下降 5%，因芯片短缺而减产。"),
+    ("Vexa revenue fell 5% due to slowing ad growth.", "Vexa revenue fell 5%, citing slowing ad growth."),
+    ("Vexa shares rose 5% because demand was strong.", "Vexa shares rose 5%. The gain came on strong demand."),
+])
+def test_review_cause_phrasings(sentence, source):
+    assert ok(sentence, source)

@@ -115,7 +115,7 @@ def chat_html(text: str) -> str:
 
 
 def edition_html(md: str) -> str:
-    body = markdown.markdown(md, extensions=["tables"])
+    body = markdown.markdown(md, extensions=["tables", "md_in_html"])
     return re.sub(r'<a href="(https?://[^"]+\.example[^"]*)">([^<]+)</a>', r'<span class="src" title="\1 (fictional)">\2</span>', body)
 
 

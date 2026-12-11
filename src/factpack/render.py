@@ -29,6 +29,8 @@ def _title(card: dict[str, Any], c: Cluster) -> str:
     source headline itself."""
     if card.get("title_zh"):
         return clean_llm_text(card["title_zh"], 120)
+    if card.get("_title_cut_by_meaning"):  # the triage title states the same claim the semantic check rejected
+        return clean_llm_text(c.lead.title, 200)
     src = Material(f"{c.lead.title}\n{c.lead.summary or ''}")
     if c.title_zh and numbers_supported(c.title_zh, src) and not check_names(c.title_zh, src):
         return clean_llm_text(c.title_zh, 120)
@@ -64,6 +66,9 @@ def build_digest(settings: Settings, day: str, plan: Plan, by_id: dict[str, Clus
             "quote": t(card.get("quote")), "speaker": t(card.get("speaker"), 40),
             "dropped_facts": card.get("_dropped_facts", []),
             "dropped_why": card.get("_drop_reasons", []),  # "number: 12%", "name: Acme", one per dropped sentence
+            # receipts: each fact sentence with the source sentence that supports it
+            "evidence": [{"sentence": t(e.get("sentence"), 300), "source": t(e.get("source"), 240)}
+                         for e in card.get("_evidence") or []],
         })
     return {
         "schema": "factpack.digest/v3", "date": day, "theme": t(plan.theme, 80), "ai_theme": t(plan.ai_theme, 80),
@@ -380,7 +385,17 @@ def _card_md(c: dict[str, Any], level: int, lang: str = "zh") -> list[str]:
         numbers_only = all(w.startswith("number:") for w in c.get("dropped_why") or ["number:"])
         checked = t(lang, "cut" if numbers_only else "cut_any", n=len(c["dropped_facts"]))
     out.append(f"<sub>{src} · {_trust(c, lang)} · {month_day(lang, c['published'][:10])}{checked}</sub>")
+    ev = [e for e in c.get("evidence") or [] if e.get("source")]
+    if ev:
+        items = "\n".join(f"- {_md_plain(e['sentence'])}\n  > {_md_plain(e['source'])}" for e in ev)
+        out += ["", f"<details markdown=\"1\"><summary>{t(lang, 'evidence', n=len(ev))}</summary>", "", items, "", "</details>"]
     return out
+
+
+def _md_plain(text: str) -> str:
+    """Source text shown as a quote: no Markdown or HTML of its own."""
+    text = re.sub(r"[<>*_`\[\]#|~\\]", " ", text).strip()
+    return re.sub(r"^(\d+)\.(\s)|^([+-])(\s)", lambda m: f"{m.group(1)}\\.{m.group(2)}" if m.group(1) else f"\\{m.group(3)}{m.group(4)}", text)
 
 
 # ------------------------------------------------------------------ WhatsApp

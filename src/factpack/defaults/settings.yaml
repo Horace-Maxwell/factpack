@@ -93,6 +93,7 @@ llm:
   card_model: deepseek-v4-flash
   editor_model: deepseek-v4-pro
   critic_model: deepseek-v4-pro
+  verify_model: deepseek-v4-flash   # the optional semantic re-check (verify.mode: llm)
   fallback_model: deepseek-v4-flash
   thinking: disabled
   timeout: 90
@@ -100,6 +101,14 @@ llm:
   triage_batch: 70
   card_batch: 5
   workers: 6
+
+verify:
+  # Second pass after the rules: a model judges the risky sentences (negations, done vs planned, causes, who said it,
+  # sentences with nothing to anchor them) against the source excerpt and must quote it word for word. Off by default;
+  # "llm" uses llm.verify_model (any OpenAI-compatible endpoint, including a local one). Costs a few cents a day.
+  mode: off            # off | llm
+  max_sentences: 300   # per edition (about 70% of fact sentences are routed; a few cents a day)
+  batch: 20
 
 selection:
   triage_pool: {ai: 420, paper: 60, global: 140, finance: 90, tech: 70}   # pre-rank cap per section before LLM triage

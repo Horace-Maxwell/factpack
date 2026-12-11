@@ -27,13 +27,18 @@ from .data import Card, Digest
 
 FIELDS = ("title_zh", "lede", "body", "why", "context", "next")
 TYPES = ("value", "unit", "currency", "casualty_count", "metric", "direction", "company_in_source",
-         "company_not_in_source", "quote_end", "speaker")
+         "company_not_in_source", "cause_added", "cause_reversed", "attribution_swapped", "negated", "tense_changed",
+         "quote_end", "speaker")
 LABELS = {"value": "number value changed", "unit": "unit changed (% ↔ points, bare ↔ %)",
           "currency": "currency changed", "casualty_count": "casualty / incident count changed",
           "metric": "metric changed (revenue ↔ profit, users ↔ staff…)", "direction": "direction flipped (rose ↔ fell)",
           "company_in_source": "company swapped for another one the source names",
           "company_not_in_source": "company swapped for one the source never names",
+          "cause_added": "a cause the source never gives added", "cause_reversed": "cause and effect swapped",
+          "attribution_swapped": "statement put in another party's mouth", "negated": "statement negated",
+          "tense_changed": "done ↔ planned swapped (已 ↔ 将)",
           "quote_end": "end of a quote rewritten", "speaker": "speaker's name changed"}
+JUDGMENT_FIELDS = ("lede", "why")  # the pipeline checks causes and attributions only in fact fields
 
 
 def material(card: Card, text: str) -> str:
@@ -116,6 +121,32 @@ def plant(kind: str, s: str, src: str, rng: random.Random) -> str | None:
             return None
         fake = next((f for f in _FAKE_COMPANIES if f.lower() not in src.lower()), None)
         return s[:m.start(1)] + fake + s[m.end(1):] if fake else None
+    if kind == "cause_added":
+        if not _checked(s) or re.search(r"因为|由于|导致|because|due to", s):
+            return None
+        if re.search(r"[\u4e00-\u9fff]", s):
+            return re.sub(r"[。！？]?$", "，主要因为市场需求意外回暖。", s.rstrip(), count=1)
+        return s.rstrip().rstrip(".") + ", because demand unexpectedly recovered."
+    if kind == "cause_reversed":
+        m = re.search(r"([^，,。；]{2,30})(导致|使得|致使)([^，,。；]{2,30})", s)
+        return s[:m.start()] + m.group(3) + m.group(2) + m.group(1) + s[m.end():] if m else None
+    if kind == "attribution_swapped":
+        m = re.search(r"([\u4e00-\u9fff]{2,6}|[A-Z][A-Za-z0-9]+)\s?(称|表示|宣布|透露|指出)", s)
+        if not m:
+            return None
+        present = [n for n in _ZH_NAMES if n in src and n not in s]
+        return s[:m.start(1)] + present[0] + s[m.end(1):] if present else None
+    if kind == "negated":
+        for a, b in (("已经", "尚未"), ("已", "未"), ("宣布", "否认"), ("推出", "撤回"), ("将", "不会"), ("will ", "will not "),
+                     ("has ", "has not "), ("announced", "denied")):
+            if a in s:
+                return s.replace(a, b, 1)
+        return None
+    if kind == "tense_changed":
+        for a, b in (("已经", "将"), ("已", "将"), ("将", "已"), ("计划", "已经")):
+            if a in s:
+                return s.replace(a, b, 1)
+        return None
     return None
 
 
@@ -172,7 +203,8 @@ def run(digests: dict[str, Digest], days: list[str], out_dir: Path, seed: int = 
         mat = Material(src)
         for field, s in card_sentences(c):
             sent += 1
-            issues = check_sentence(s, mat)
+            facts = field not in JUDGMENT_FIELDS
+            issues = check_sentence(s, mat, facts=facts)
             if issues:
                 cut += 1
                 reasons[issues[0].what] += 1
@@ -183,7 +215,7 @@ def run(digests: dict[str, Digest], days: list[str], out_dir: Path, seed: int = 
                 bad = plant(kind, s, src, rng)
                 if bad and bad != s:
                     planted[kind][0] += 1
-                    planted[kind][1] += bool(check_sentence(bad, mat))
+                    planted[kind][1] += bool(check_sentence(bad, mat, facts=facts))
         q, who = c.get("quote") or "", c.get("speaker") or ""
         if q and quote_supported(q, mat) and speaker_supported(who, mat):
             bad_q = _quote_end(q)
@@ -220,3 +252,82 @@ def report_md(res: dict[str, Any]) -> str:
         lines.append(f"| **all** | {a['n']} | **{a['rate']:.1%}** |")
     lines += ["", "Read `cuts` in guards.json to tell real problems from correct sentences lost."]
     return "\n".join(lines) + "\n"
+
+
+
+# ---------------------------------------------------------------- the semantic check (verify.mode: llm), judged offline
+
+SEMANTIC_TYPES = ("negated", "tense_changed", "cause_reversed", "attribution_swapped", "company_in_source",
+                  "cause_added", "metric", "direction")
+
+
+def semantic_prepare(digests: dict[str, Digest], days: list[str], out_dir: Path, real_n: int = 140,
+                     per_type: int = 35, seed: int = 5, fetch: Callable[[str], str] = default_fetch) -> dict[str, Any]:
+    """Tasks for the second pass, in the exact prompt the production model gets: real sentences the rules pass and
+    route to the model, plus planted errors of the kinds the rules cannot see. A judge (a person, or a model run by
+    hand) writes results/batch-NN.json; semantic_score() reads them."""
+    from ..verify import Item, _excerpt, prompt, risky
+    cards = [(day, c) for day in days for c in digests.get(day, {}).get("cards", []) if c.get("sources")]
+    texts = fetch_sources(cards, out_dir / "sources.json", fetch)
+    rng = random.Random(seed)
+    real: list[Any] = []
+    planted: dict[str, list[Any]] = {k: [] for k in SEMANTIC_TYPES}
+    for day, c in cards:
+        text = texts.get(c["sources"][0]["url"], "")
+        if len(text) < 300:
+            continue
+        src = material(c, text)
+        mat = Material(src)
+        for field, s in card_sentences(c):
+            if field not in ("title_zh", "body", "context", "next") or check_sentence(s, mat):
+                continue
+            cid = f"{day}/{c.get('id')}"
+            if risky(s, mat):
+                real.append(Item(cid, field, s, _excerpt(s, mat)))
+            for k in SEMANTIC_TYPES:
+                bad = plant(k, s, src, rng)
+                if bad and bad != s and not check_sentence(bad, mat) and risky(bad, mat):
+                    planted[k].append(Item(cid, field, bad, _excerpt(bad, mat)))
+    pick = random.Random(seed + 4)
+    items = [("real", x) for x in pick.sample(real, min(real_n, len(real)))]
+    for k, v in planted.items():
+        items += [(k, x) for x in pick.sample(v, min(per_type, len(v)))]
+    pick.shuffle(items)
+    key = {}
+    for i, (kind, it) in enumerate(items):
+        it.id, key[f"v{i}"] = f"v{i}", kind
+    by_card: dict[str, list[Any]] = {}
+    for _, it in items:
+        by_card.setdefault(it.cid, []).append(it)
+    batches, cur = [], []
+    for group in by_card.values():
+        cur += group
+        if len(cur) >= 18:
+            batches.append(cur)
+            cur = []
+    if cur:
+        batches.append(cur)
+    (out_dir / "tasks").mkdir(parents=True, exist_ok=True)
+    (out_dir / "results").mkdir(exist_ok=True)
+    for i, b in enumerate(batches):
+        (out_dir / "tasks" / f"batch-{i:02d}.txt").write_text(prompt(b))
+    (out_dir / "key.json").write_text(json.dumps(key))
+    return {"items": len(items), "batches": len(batches), "real_routed": len(real),
+            "planted_routed": {k: len(v) for k, v in planted.items()}}
+
+
+def semantic_score(out_dir: Path) -> dict[str, Any]:
+    key = json.loads((out_dir / "key.json").read_text())
+    res: dict[str, dict[str, Any]] = {}
+    for f in sorted((out_dir / "results").glob("*.json")):
+        for r in json.loads(f.read_text()).get("results", []):
+            res[str(r.get("id"))] = r
+    by: dict[str, Counter[str]] = defaultdict(Counter)
+    for vid, kind in key.items():
+        by[kind][str(res.get(vid, {}).get("verdict", "missing"))] += 1
+    out = {}
+    for kind, c in by.items():
+        n = sum(c.values())
+        cut = c["contradicted"] + c["unsupported"]
+        out[kind] = {"n": n, "cut": cut, "rate": round(cut / n, 4) if n else None, "verdicts": dict(c)}
+    return out

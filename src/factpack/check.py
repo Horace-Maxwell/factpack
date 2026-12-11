@@ -17,7 +17,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
-from .grounding import SENT_SPLIT, Material, check_names, check_numbers, quote_supported
+from .grounding import SENT_SPLIT, Material, check_attribution, check_causal, check_names, check_numbers, evidence, quote_supported
 from .text import clean_llm_text
 
 QUOTE_RE = re.compile(r"[“\"「『]([^”\"」』]{12,})[”\"」』]")
@@ -34,6 +34,7 @@ class Sentence:
     unsupported_names: list[str] = field(default_factory=list)
     reasons: list[str] = field(default_factory=list)
     markup: list[str] = field(default_factory=list)
+    evidence: str = ""  # the source sentence that supports it, for a sentence that passed
 
 
 def sentences(text: str) -> list[str]:
@@ -51,11 +52,15 @@ def check_text(text: str, sources: list[str]) -> dict[str, Any]:
         quotes = QUOTE_RE.findall(s)
         bare = QUOTE_RE.sub(" ", s)  # names and numbers inside a quote are checked by the quote match itself
         num_issues, name_issues = check_numbers(bare, mat), check_names(bare, mat)
+        if not (num_issues or name_issues):
+            name_issues = check_attribution(bare, mat) + check_causal(bare, mat)
         bad_quotes = [q for q in quotes if not quote_supported(q, mat)]
         markup = [label for label, rx in MARKUP if rx.search(s)]
         reasons = [f"{i.item}: {i.why}" for i in num_issues + name_issues] + [f"quote: {q[:40]}" for q in bad_quotes]
-        rows.append(Sentence(s.strip(), not (num_issues or name_issues or bad_quotes), [i.item for i in num_issues],
-                             bad_quotes, [i.item for i in name_issues], reasons, markup))
+        ok = not (num_issues or name_issues or bad_quotes)
+        ev = evidence(bare, mat) if ok else None
+        rows.append(Sentence(s.strip(), ok, [i.item for i in num_issues], bad_quotes,
+                             [i.item for i in name_issues if i.what == "name"], reasons, markup, ev.text if ev else ""))
     kept = " ".join(clean_llm_text(r.text) for r in rows if r.ok)
     return {"ok": all(r.ok and not r.markup for r in rows), "checked": len(rows),
             "flagged": sum(not r.ok for r in rows), "markup": sum(bool(r.markup) for r in rows),

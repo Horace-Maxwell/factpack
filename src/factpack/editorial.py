@@ -12,9 +12,10 @@ import trafilatura
 
 from .config import DEFAULTS_DIR, Settings
 from .llm import LLM, LLMError, LLMFatal
+from .verify import verify_cards
 from .process import Cluster
 from .net import DEFAULT_UA, ROBOTS, safe_get
-from .grounding import SENT_SPLIT, Material, check_names, check_sentence, numbers, numbers_supported, quote_supported, speaker_supported
+from .grounding import SENT_SPLIT, Material, check_names, check_sentence, evidence, numbers, numbers_supported, quote_supported, speaker_supported
 from .text import canonical_url, clean_llm_text, has_cjk, title_sim
 
 log = logging.getLogger(__name__)
@@ -386,23 +387,26 @@ def enrich(settings: Settings, clusters: list[Cluster], cache: dict[str, Any] | 
 
 # ------------------------------------------------------------------ cards
 
+JUDGMENT_FIELDS = ("lede", "why")  # the editor's reading of the news; checked for numbers and names, not for causes
+
+
 def grounded(card: dict[str, Any], material: str) -> dict[str, Any]:
     """Drop every sentence the source material does not support (see grounding.py: numbers by value, kind, currency
     and what they describe; names; quotes word for word; the speaker)."""
     mat = Material(material)
 
-    def why_not(sentence: str) -> str:
+    def why_not(sentence: str, facts: bool = True) -> str:
         """"" when the sources support the sentence, else the first problem as "kind: item" ("name: Acme")."""
-        issues = check_sentence(sentence, mat)
+        issues = check_sentence(sentence, mat, facts=facts)
         return f"{issues[0].what}: {issues[0].item}" if issues else ""
 
     dropped: list[str] = []
     reasons: list[str] = []  # one per dropped sentence, same order
 
-    def keep(parts: list[str]) -> list[bool]:
+    def keep(parts: list[str], facts: bool = True) -> list[bool]:
         out = []
         for x in parts:
-            w = why_not(x) if isinstance(x, str) else ""
+            w = why_not(x, facts) if isinstance(x, str) else ""
             if w:
                 dropped.append(x)
                 reasons.append(w)
@@ -411,7 +415,7 @@ def grounded(card: dict[str, Any], material: str) -> dict[str, Any]:
 
     for key in ("lede", "body", "why", "context", "next"):
         parts = [x for x in SENT_SPLIT.split(card.get(key) or "") if x.strip()]
-        card[key] = "".join(x for x, k in zip(parts, keep(parts)) if k).strip()
+        card[key] = "".join(x for x, k in zip(parts, keep(parts, facts=key not in JUDGMENT_FIELDS)) if k).strip()
     persp = card.get("perspectives") or []
     if isinstance(persp, list):
         card["perspectives"] = [x for x, k in zip(persp, keep(persp)) if k]
@@ -429,7 +433,29 @@ def grounded(card: dict[str, Any], material: str) -> dict[str, Any]:
         card["_dropped_quote"] = q
         card["quote"] = ""
         card["speaker"] = ""
+    card["_evidence"] = card_evidence(card, mat)
     return card
+
+
+EVIDENCE_FIELDS = ("title_zh", "body", "context", "next")  # statements of fact; why and lede are the editor's reading
+
+
+def card_evidence(card: dict[str, Any], mat: Material) -> list[dict[str, str]]:
+    """For each fact sentence left on the card, the source sentence that supports it (shown to readers as receipts)."""
+    out = []
+    parts: list[str] = []
+    for key in EVIDENCE_FIELDS:
+        v = card.get(key) or ""
+        parts += [v] if key == "title_zh" else [x.strip() for x in SENT_SPLIT.split(v) if x.strip()]
+    parts += [p for p in card.get("perspectives") or [] if isinstance(p, str)]
+    if card.get("quote"):
+        parts.append(card["quote"])
+    title = card.get("title_zh") or ""
+    for sentence in parts:
+        ev = evidence(sentence, mat, headline=sentence == title)
+        if ev:
+            out.append({"sentence": sentence, "source": ev.text})
+    return out
 
 
 # Every model-written field is plain text: no links, markup, mentions or code, and a hard length cap.
@@ -482,6 +508,10 @@ def write_cards(settings: Settings, llm: LLM, clusters: list[Cluster], texts: di
         cid = str(card.get("id"))
         if cid in mats:
             out[cid] = grounded(sanitize_card(card, _k(settings)), mats[cid][1])
+    # optional second pass: a model re-checks the sentences the rules cannot judge (verify.mode: llm)
+    counts = verify_cards(settings, llm, out, {cid: Material(mats[cid][1]) for cid in out}, system_prompt(settings))
+    if counts:
+        llm.stats.add(**{f"verify_{k}": v for k, v in counts.items()})
     return out
 
 

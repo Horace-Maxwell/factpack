@@ -30,7 +30,7 @@ class LLMStats:
     def add(self, **kw: float) -> None:
         with self._lock:
             for k, v in kw.items():
-                setattr(self, k, getattr(self, k) + v)
+                setattr(self, k, getattr(self, k, 0) + v)  # new counters (verify_cut…) start at 0
 
     def as_dict(self) -> dict[str, Any]:
         return {k: v for k, v in self.__dict__.items() if not k.startswith("_")}

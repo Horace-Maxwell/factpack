@@ -853,8 +853,131 @@ def check_names(sentence: str, mat: Material) -> list[Issue]:
     return [Issue("name", w, "not in the sources") for w in dict.fromkeys(missing)]
 
 
-def check_sentence(sentence: str, mat: Material, bind: bool = True) -> list[Issue]:
-    return check_numbers(sentence, mat, bind) + check_names(sentence, mat)
+# ------------------------------------------------------------------ causes and attributions (fact fields only)
+
+# a cause the sentence states: only unambiguous connectives (English "after" or "since" are usually about time)
+_CAUSAL = re.compile(r"因为|由于|因此|所以|导致|致使|使得|从而|以致|归因于|源于|得益于|受[^，,。]{1,8}影响|"
+                     r"(?i:\b(?:because|due to(?!\s+(?:report|release|launch|announce|begin|start|open|close|meet|hold|"
+                     r"publish|arrive|take|be|go|come|end|expire|visit|speak|testify|vote)\b)|caused|led to|leading to|"
+                     r"resulted in|as a result|owing to|thanks to|driven by|blamed|on the back of|therefore|hence)\b)")
+# a source may state the same cause more loosely ("shares fell after the report", "amid weak demand")
+_CAUSAL_LOOSE = re.compile(_CAUSAL.pattern + r"|原因是|原因在于|主要原因|因[^，,。]{1,12}而|(?i:\b(?:due to|citing|cited|traced to|"
+                           r"as (?:investors|traders|analysts|demand|sales|prices|costs|rates|markets|concerns|fears|"
+                           r"worries|consumers|buyers|customers|companies|the company|supply|inventories)|"
+                           r"on (?:fears|concerns|worries|hopes|news|reports|expectations|data|optimism|pessimism)|"
+                           r"after|following|amid|since|boosted by|helped by|hurt by|"
+                           r"fueled by|fuelled by|weighed by|on (?:strong|weak|higher|lower|rising|falling|robust|soft|"
+                           r"solid|record|surging|slowing)|allowing|enabling|letting|lets|so that|which means|making it|"
+                           r"thereby|in turn|triggered|triggering|sparked|prompted|forcing|forced)\b)|之后|随着|"
+                           r"在[^，,。]{1,10}下|带动|拖累|推动|让|使|令|引发|引起|触发")
+# who said it: the sentence uses a reporting verb right after a name ("X 称", "X said"); the source may show the same
+# attribution with any of a wider set of words ("posted", "in a blog", "in a report")
+_SAY_ZH = r"称|表示|说|指出|透露|宣布|声明|认为|强调|承认|否认|回应|坦言|写道|警告|预计"
+_SAY_ZH_SOURCE = _SAY_ZH + r"|介绍|发文|公告|发布|博客|报告|论文|文章|采访|演讲|帖子"
+_SAY_EN_CLAIM = r"said|says|told|announced|stated|claimed|claims|denied|confirmed|warned|argued|insisted|insists"
+_SAY_EN = (r"said|says|say|told|tells|announced|announces|stated|wrote|writes|claimed|claims|added|noted|confirmed|"
+           r"denied|warned|argued|believes|expects|estimated|reported|according to|posted|published|publishes|"
+           r"detailed|explained|explains|revealed|shared|disclosed|unveiled|launched|introduced|released|tweeted|"
+           r"responded|commented|insists|insisted|agreed|identified|found|observed|concluded|recommended|"
+           r"in an? (?:statement|blog|blog post|post|report|paper|study|interview|filing|letter|thread|video|podcast|"
+           r"keynote|presentation|update|advisory|announcement|press release)")
+_SAYS_AFTER_NAME = re.compile(rf"\s?(?:在[^，,。]{{0,12}}中)?\s?(?:{_SAY_ZH})|\s(?:{_SAY_EN_CLAIM})\b", re.I)
+_SAY_ANY = re.compile(rf"{_SAY_ZH_SOURCE}|(?i:\b(?:{_SAY_EN})\b)|[\"“”「」]")
+_NOT_SPEAKERS = {"arxiv", "github", "hugging", "huggingface", "reddit", "x", "youtube", "news", "research", "blog",
+                 "hacker", "openreview", "medium", "substack", "chatgpt"}
+_SENT_RX = re.compile(r"[。！？!?\n]|\.\s")
+
+
+def _sentences(text: str) -> list[tuple[int, int]]:
+    starts, ends = _bounds(text, _SENT_RX)
+    edges = [0, *ends]
+    stops = [*starts, len(text)]
+    return [(a, b) for a, b in zip(edges, stops) if text[a:b].strip()]
+
+
+def _anchors(sentence: str, mat: Material) -> tuple[list[Num], set[str]]:
+    nums = [n for n in numbers(sentence) if n.checked]
+    keys = {k for k in _claim_names(sentence, mat)[1]}
+    return nums, keys
+
+
+def _shares_anchor(seg: str, nums: list[Num], keys: set[str]) -> bool:
+    if any(same_number(n, m) for m in numbers(seg, claim=False) for n in nums):
+        return True
+    low = seg.lower()
+    for k in keys:
+        forms = ALIASES.get(k, (k,))
+        if any((f in seg) if re.search(r"[\u4e00-\u9fff]", f) else (f.lower() in low or _compact(f) in _compact(low))
+               for f in forms):
+            return True
+    return False
+
+
+def check_causal(sentence: str, mat: Material) -> list[Issue]:
+    """A cause stated in the sentence ("因为", "导致", "due to") must be stated in the sources too: some source sentence
+    that shares a number or a name with it must also use a causal connective. A sentence with nothing to anchor it
+    (no number or name the source has) cannot be checked here and passes."""
+    text = norm(sentence)
+    m = next((m for m in _CAUSAL.finditer(text)
+              if not re.search(r"(?:未|不|没有|并非|并未|not|n't)\s?$", text[max(0, m.start() - 4):m.start()], re.I)), None)
+    if not m:
+        return []  # no cause stated ("未归因于特定攻击者" states that none was named)
+    nums, keys = _anchors(text, mat)
+    if not nums and not keys:
+        return []
+    spans = _sentences(mat.text)
+    for i, (a, b) in enumerate(spans):
+        if not _shares_anchor(mat.text[a:b], nums, keys):
+            continue
+        # the cause may sit in the sentence itself or the one right after ("…rose 5%. The gain came on strong demand")
+        nxt = mat.text[spans[i + 1][0]:spans[i + 1][1]] if i + 1 < len(spans) else ""
+        if _CAUSAL_LOOSE.search(mat.text[a:b]) or _CAUSAL_LOOSE.search(nxt):
+            return []
+    return [Issue("cause", m.group(0), "the sources do not state this cause")]
+
+
+def check_attribution(sentence: str, mat: Material) -> list[Issue]:
+    """"X 称…", "X said…": the sources must have X saying something (a source sentence with X and a reporting verb or
+    a quote mark), or be X's own publication (X named in the headline or the outlet lines). Only names the checker can
+    resolve are tested; outlets in an attribution ("据路透报道") are left alone."""
+    text = norm(sentence)
+    issues = []
+    lines = mat.text.split("\n")
+    # the headline, then "Outlet: headline" lines: is the source X's own blog, release or post?
+    head = " ".join([lines[0], *(ln.split(": ", 1)[0] for ln in lines[1:7] if len(ln) < 160)]).lower()
+    for w, pos in _latin_names(text) + [(m.group(0), m.start()) for m in _zh_aliases(text)]:
+        end = pos + len(w)
+        if not _SAYS_AFTER_NAME.match(text, end) or w.lower() in _MEDIA or w.lower() in _NOT_SPEAKERS:
+            continue
+        key = ALIAS_INDEX.get(w.lower(), _compact(w))
+        forms = ALIASES.get(key, (w,))
+        if not any(mat._has_form(f) for f in forms):
+            continue  # a missing name is reported by check_names
+        if any((f in head) if re.search(r"[\u4e00-\u9fff]", f) else f.lower() in head for f in forms):
+            continue  # the source is X's own blog, release or post
+        spans = _sentences(mat.text)
+        if not any(_shares_anchor(mat.text[a:b], [], {key}) for a, b in spans):
+            continue  # matched only as an acronym or in another form: cannot locate the speaker, so not tested
+        said = False
+        for i, (a, b) in enumerate(spans):  # X with a reporting word or a quote in its sentence, or a quote right after
+            seg = mat.text[a:b]
+            nxt = mat.text[spans[i + 1][0]:spans[i + 1][1]].lstrip() if i + 1 < len(spans) else ""
+            if _shares_anchor(seg, [], {key}) and (_SAY_ANY.search(seg) or nxt[:1] in "\"“「") \
+                    and not re.search(r"(?i)declined to comment|拒绝置评", seg):
+                said = True
+                break
+        if not said:
+            issues.append(Issue("attribution", w, "the sources do not quote or cite this speaker"))
+    return issues
+
+
+def check_sentence(sentence: str, mat: Material, bind: bool = True, facts: bool = True) -> list[Issue]:
+    """All checks. facts=False for editorial judgment (why it matters, the lede): causes and attributions are the
+    writer's analysis there, not claims about what the sources say."""
+    issues = check_numbers(sentence, mat, bind) + check_names(sentence, mat)
+    if facts and not issues:
+        issues += check_attribution(sentence, mat) + check_causal(sentence, mat)
+    return issues
 
 
 def numbers_supported(text: str, mat: Material, bind: bool = False) -> bool:
@@ -918,3 +1041,56 @@ def speaker_supported(speaker: str, mat: Material) -> bool:
     with no known form cannot be checked and passes."""
     missing, _ = _claim_names(norm(speaker), mat, strict=True)
     return not missing
+
+
+# ------------------------------------------------------------------ evidence: which source sentence supports this one
+
+_EN_STOP = {"the", "a", "an", "of", "to", "in", "on", "for", "and", "or", "is", "are", "was", "were", "it", "its", "that",
+            "this", "with", "by", "as", "at", "from", "be", "has", "have", "had", "will", "would", "said", "says", "new"}
+
+
+def _grams(text: str) -> set[str]:
+    """Content units for overlap: Chinese character pairs and English words, lowercased."""
+    t = text.lower()
+    out = {w for w in re.findall(r"[a-z][a-z0-9'-]+", t) if w not in _EN_STOP and len(w) > 2}
+    for run in re.findall(r"[一-鿿]+", t):
+        out |= {run[i:i + 2] for i in range(len(run) - 1)}
+    return out
+
+
+@dataclass
+class Evidence:
+    text: str     # the source sentence, trimmed
+    start: int    # offsets in the normalized material text
+    end: int
+    score: float
+
+
+def evidence(sentence: str, mat: Material, limit: int = 220, headline: bool = False) -> Evidence | None:
+    """The source sentence that best supports `sentence`: shared numbers (by value) weigh most, then names, then word
+    overlap. A sentence with a number is only matched to a source sentence with that number. None when nothing scores
+    at least 2.5 (on 80 judged pairs from real editions, 89% of the pairs above that support the sentence fully or in
+    part). `headline` is kept for callers; every source line may serve as evidence."""
+    text = norm(sentence)
+    nums = [n for n in numbers(text) if n.checked]
+    keys = {k for k in _claim_names(text, mat)[1]}
+    grams = _grams(text)
+    best: Evidence | None = None
+    for a, b in _sentences(mat.text):
+        seg = mat.text[a:b].strip()
+        if len(seg) < 12:
+            continue
+        snums = numbers(seg, claim=False)
+        hits = sum(any(same_number(n, m) for m in snums) for n in nums)
+        if nums and not hits:
+            continue  # "46%" is not supported by a sentence about 95.5%
+        score = 3.0 * hits
+        low = seg.lower()
+        score += 2.0 * sum(any((f in seg) if re.search(r"[一-鿿]", f) else f.lower() in low
+                               for f in ALIASES.get(k, (k,))) for k in keys)
+        sg = _grams(seg)
+        if grams and sg:
+            score += 4.0 * len(grams & sg) / len(grams)
+        if score >= 2.5 and (best is None or score > best.score):
+            best = Evidence(seg if len(seg) <= limit else seg[:limit].rstrip() + "…", a, b, round(score, 2))
+    return best

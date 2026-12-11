@@ -59,6 +59,13 @@ def add_parser(sub: argparse._SubParsersAction) -> None:
     g.add_argument("--seed", type=int, default=7)
     g.add_argument("--out", required=True, help="writes guards.json, guards.md and the fetched sources (keep private)")
 
+    sp = es.add_parser("guards-semantic-prepare", help="tasks for the optional semantic check, in its production prompt")
+    sp.add_argument("paths", nargs="+")
+    sp.add_argument("--days")
+    sp.add_argument("--out", required=True)
+    ss = es.add_parser("guards-semantic-score", help="score judged semantic-check tasks")
+    ss.add_argument("dir")
+
     pp = es.add_parser("pairwise-prepare", help="blinded A/B tasks for two digest versions")
     pp.add_argument("--a", nargs="+", required=True)
     pp.add_argument("--b", nargs="+", required=True)
@@ -134,6 +141,14 @@ def run(args: argparse.Namespace) -> int:
         _need(digests, args.paths)
         res = guards.run(digests, _days(args.days) or sorted(digests), Path(args.out), args.seed)
         _write(args.out, "guards", res, guards.report_md(res))
+        return 0
+    if cmd == "guards-semantic-prepare":
+        digests = load_digests(args.paths)
+        _need(digests, args.paths)
+        print(json.dumps(guards.semantic_prepare(digests, _days(args.days) or sorted(digests), Path(args.out))))
+        return 0
+    if cmd == "guards-semantic-score":
+        print(json.dumps(guards.semantic_score(Path(args.dir)), ensure_ascii=False, indent=1))
         return 0
     if cmd == "pairwise-prepare":
         a, b = load_digests(args.a), load_digests(args.b)

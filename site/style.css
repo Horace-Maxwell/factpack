@@ -108,3 +108,8 @@ pre { margin: 0 0 16px; background: var(--card); border: 1px solid var(--line); 
 
 footer { max-width: 1120px; margin: 72px auto 0; padding: 28px 20px 48px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-3); }
 footer p { margin: 4px 0; }
+.doc details { margin: 6px 0 14px; font-size: 13px; color: var(--muted, #8b8f98); }
+.doc details summary { cursor: pointer; }
+.doc details ul { margin: 6px 0 0; padding-left: 18px; }
+.doc details li { margin: 6px 0; color: inherit; }
+.doc details blockquote { margin: 4px 0 0; font-size: 12.5px; background: transparent; }

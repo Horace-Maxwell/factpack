@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.4.0 — 2026-12-11
+
+Receipts, two new guards and an optional semantic check. Measured on the same 8 production days as 0.3 (method and
+limits: [eval/README.en.md](eval/README.en.md#guards)).
+
+- **Every fact sentence shows its source.** Each sentence left on a card (headline, body, context, what's next,
+  perspectives, the quote) is stored with the source sentence that supports it (`evidence` in the digest) and shown
+  under the card in the Markdown edition and on the site. A sentence with a number is only matched to a source
+  sentence with the same number. 71% of fact sentences get one; on 80 judged pairs, 79 support the sentence fully or
+  in part. `factpack check` returns it too (`evidence` per sentence).
+- **Causes and attributions are checked in fact fields.** "因为 / 导致 / due to" needs a source sentence that shares a
+  number or a name with the sentence and also states a cause; "X 称 / X said" needs a source sentence where X says
+  something, or X's own publication. Not applied to the editor's lines (why it matters, the lede). On published cards
+  these cut 5 of 2,009 sentences.
+- **Optional semantic check** (`verify.mode: llm`, off by default). Sentences the rules cannot judge (negations, done
+  vs planned, causes, who said it, sentences with nothing to anchor them) go to a model with the card's whole source.
+  It must quote the source word for word, and code checks the quote; a sentence is cut only on "contradicted" or
+  "unsupported", and a failed call changes nothing. With a model judge on 291 sentences, it caught 77–100% of the
+  planted errors the rules miss (negation, done ↔ planned, a swapped speaker, an added cause) and cut 4.3% of the real
+  sentences it was sent, some of them real mistakes. These rates come from that judge, not yet from DeepSeek.
+- **Five new kinds of planted error** in `factpack eval guards`: an added cause, cause and effect swapped, a statement
+  put in another party's mouth, a negation, done ↔ planned. The rules catch 92.4% of the 10 earlier kinds (0.3: 92.2%)
+  and 23.9% of the new ones, 65.4% of all 2,914; with the semantic check, an estimated 86%.
+- New: `factpack eval guards-semantic-prepare` / `guards-semantic-score` build the semantic check's tasks in its
+  production prompt and score a judge's answers.
+
 ## 0.3.1 — 2026-12-06
 
 Fixes from the first production edition built with 0.3.0 (2026-12-05), where 10 sentences were cut instead of the

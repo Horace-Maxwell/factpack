@@ -140,6 +140,29 @@ has not been measured on production days. Sources can be in any language; number
 | `quality_gate.*` | — | Minimum written stories and maximum source-failure ratio; gated days are not delivered. |
 | `archive.*` | off until `archive.repo` is set | Commits daily Markdown/JSON, an RSS feed, indexes and weekly/monthly reports into a git repo; an Obsidian vault is optional. `commit_trailer`, `add_paths` and `run_verify` (run the repo's own verifier, off by default) are configurable. |
 
+## Checking against the sources
+
+The rules in `src/factpack/grounding.py` always run on every sentence a model writes: numbers (value, unit,
+currency, what they describe), names, quotes, and in fact fields (headline, body, context, what's next) causes and
+who said what. Each fact sentence that survives is stored with the source sentence that supports it (`evidence` in
+the digest) and shown under the card in the Markdown edition and on the site.
+
+An optional second pass sends the sentences the rules cannot judge (negations, "already happened" vs "planned",
+causes, who said it, sentences with nothing to anchor them) to a model, with the card's whole source:
+
+```yaml
+verify:
+  mode: llm            # off (default) | llm
+  max_sentences: 300   # per edition
+  batch: 20
+llm:
+  verify_model: deepseek-v4-flash   # any OpenAI-compatible model, including a local one
+```
+
+The model must answer supported / contradicted / unsupported / unclear and quote the source word for word; code
+checks the quote. A sentence is cut only on contradicted or unsupported. If the call fails, the edition goes out with
+the rule-checked cards unchanged. Measured results are in [eval/README.en.md](../eval/README.en.md#guards).
+
 ## Schedule and monitoring
 
 `factpack run`, called every few minutes by a scheduler, decides what to do from these (all times in `timezone`).

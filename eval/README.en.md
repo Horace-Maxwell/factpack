@@ -45,6 +45,48 @@ The 0.2.2 column comes from running the previous checker on the same sentences (
 
 Limits: the planted errors are mechanical (one word or number changed), so these rates say how often each rule fires, not how often real model errors are caught; sources are re-fetched today; company swaps where the source does not say whose number it is mostly get through. A blind sentence audit with the new guards is the next measurement.
 
+### 0.4.0: receipts, causes and attributions, the semantic check
+
+Same 8 days; sources re-fetched on 2026-12-10, so 329 cards had readable text (0.3: 326).
+
+**Rules, 15 kinds of planted error** (`factpack eval guards`):
+
+| Error planted | Sentences | Caught |
+|---|---|---|
+| number value changed | 540 | 95.9% |
+| unit changed | 215 | 99.5% |
+| currency changed | 92 | 88.0% |
+| casualty / incident count changed | 11 | 81.8% |
+| metric changed | 57 | 49.1% |
+| direction flipped | 45 | 60.0% |
+| company swapped for another one the source names | 27 | 18.5% |
+| company swapped for one the source never names | 729 | 96.0% |
+| a cause the source never gives added (new) | 553 | 47.6% |
+| cause and effect swapped (new) | 2 | 0% |
+| statement put in another party's mouth (new) | 36 | 30.6% |
+| statement negated (new) | 279 | 0% |
+| done ↔ planned swapped (new) | 277 | 0% |
+| end of a quote rewritten | 29 | 100% |
+| speaker's name changed | 22 | 100% |
+| **all** | **2,914** | **65.4%** |
+
+The 10 kinds measured since 0.3 are at 92.4% (0.3: 92.2%). On published cards the rules cut 4.7% of sentences; the
+cause and attribution guards account for 5 of the 2,009.
+
+**Receipts.** 71% of the fact sentences left on cards get a source sentence. Two independent samples of 80 pairs were
+judged (by a model run by hand, told to be strict): the first, before requiring a matching number and a minimum
+score, had 65 that support the sentence fully or in part; the second, after, had 79 (30 fully, 49 in part).
+
+**Semantic check** (`verify.mode: llm`). `factpack eval guards-semantic-prepare` routes sentences exactly as
+production does and writes the production prompt; a judge answers; `guards-semantic-score` counts. The judge here was
+a Claude model run by hand on 291 sentences (140 real, 151 planted the rules missed), each block with the card's whole
+source. Cut rate on the real sentences: 4.3% (6), of which at least two are real mistakes (a statement attributed to
+the Pentagon that came from a news report; a blog post that was a post on X). Planted errors cut: added cause 100%,
+negation 100%, swapped company 100%, swapped speaker 92%, done ↔ planned 83%, metric 57%. An earlier round that sent
+only a 900-character window cut 15% of real sentences, mostly because the support was elsewhere in the article.
+Combining the two layers on the planted set gives an estimated 86% across all 15 kinds. Not yet measured with
+DeepSeek, the production model; turn it on for a week and compare before relying on these rates.
+
 ## Frozen input and replay
 
 - After the deterministic filters, `factpack daily` saves the day's input as `data/out/<day>/pool.json.gz` and the extracted article text as `texts.json.gz`.
