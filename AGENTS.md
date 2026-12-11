@@ -18,6 +18,7 @@ All three must pass before you call a change done.
 
 - `src/factpack/`: the package. `pipeline.py` drives one edition; `editorial.py` holds triage, editor and card
   writing; `grounding.py` the deterministic guards (numbers, names, quotes) every model sentence passes through;
+  `polish.py` the last pass over a built edition (repeats, hollow cards, field hygiene, the one-minute version);
   `render.py` the chat and Markdown editions; `i18n.py` the output-language labels;
   `check.py` the standalone `factpack check`; `demo/` the offline demo and its fictional fixture; `run.py` the
   self-recovering daily run (`factpack run`, called every few minutes); `ops.py` `factpack doctor` and

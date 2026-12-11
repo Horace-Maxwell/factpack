@@ -2,7 +2,10 @@
 replay measures exactly the code that ships."""
 from __future__ import annotations
 
+import copy
 import json
+import logging
+import re
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable
@@ -12,8 +15,12 @@ from .config import Settings
 from .editorial import editor, enrich, merge_events, triage, wrap, write_cards
 from .llm import LLM
 from .pool import Pool
-from .process import cluster, triage_pool
+from .i18n import lang_of
+from .polish import polish
+from .process import cluster, recent_editions, triage_pool
 from .render import build_digest
+
+log = logging.getLogger(__name__)
 
 
 def edit(settings: Settings, pool: Pool, llm: LLM, out_dir: Path, lap: Callable[[str], None],
@@ -66,4 +73,15 @@ def edit(settings: Settings, pool: Pool, llm: LLM, out_dir: Path, lap: Callable[
         "selected": len(chosen), "cards_llm": len(cards), "editor_fallback": plan.used_fallback,
         "llm": llm.stats.as_dict(), "timings_s": timings,
     }
-    return build_digest(settings, pool.day, plan, by_id, cards, meta)
+    digest = build_digest(settings, pool.day, plan, by_id, cards, meta)
+    # last pass over what the reader sees: hollow cards, repeats, empty fields, the one-minute version, spacing
+    try:
+        recent = recent_editions(settings, pool.day, 7)
+        recent_cards = [(day, c) for day, d in recent for c in d.get("cards", [])]
+        recent_numbers = {re.sub(r"\s+", "", str(n.get("value", ""))) for _, d in recent[:3]
+                          for n in (d.get("wrap") or {}).get("numbers", [])}
+        return polish(copy.deepcopy(digest), recent_cards, recent_numbers, lang_of(settings))
+    except Exception as e:  # noqa: BLE001 - a bug in the last pass must never stop the edition
+        log.warning("polish pass skipped: %s", e)
+        digest.setdefault("meta", {})["polish"] = {"error": str(e)[:200]}
+        return digest

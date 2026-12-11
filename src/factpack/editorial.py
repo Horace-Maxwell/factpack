@@ -252,7 +252,41 @@ def editor(settings: Settings, llm: LLM, events: list[Cluster], recent: list[str
     heads = [re.sub(r"^\[[0-9-]+\]\s*", "", h) for h in recent]
     plan.followups = {k: v for k, v in plan.followups.items()
                       if k in by_id and heads and max(title_sim(by_id[k].title_zh or by_id[k].lead.title, h) for h in heads) >= 0.3}
-    return enforce(settings, plan, by_id), [c for c in events if c.id not in merged]
+    from .i18n import lang_of
+    plan = enforce(settings, plan, by_id)
+    label_repeats(plan, by_id, heads, lang_of(settings))
+    return plan, [c for c in events if c.id not in merged]
+
+
+REPEAT_SIM = 0.5  # same threshold as the eval's cross-day repeat metric (char-bigram Jaccard of the headlines)
+
+
+def _bigrams(s: str) -> set[str]:
+    s = re.sub(r"\s+", "", (s or "").lower())
+    return {s[i:i + 2] for i in range(len(s) - 1)}
+
+
+def label_repeats(plan: Plan, by_id: dict[str, Cluster], heads: list[str], lang: str = "zh") -> None:
+    """A selected story that matches a headline delivered in the last days is a follow-up, whether or not the editor
+    said so: label it, naming the earlier headline, so the reader never gets yesterday's news as new."""
+    from .i18n import t
+    if not heads:
+        return
+    hb = [(h, _bigrams(h)) for h in heads]
+    for cid in plan.ordered_ids():
+        if cid in plan.followups or cid not in by_id:
+            continue
+        c = by_id[cid]
+        title = c.title_zh or c.lead.title
+        tb = _bigrams(title)
+        best, score = "", 0.0
+        for h, b in hb:
+            sim = len(tb & b) / len(tb | b) if tb and b else 0.0
+            sim = max(sim, title_sim(title, h))
+            if sim > score:
+                best, score = h, sim
+        if score >= REPEAT_SIM:
+            plan.followups[cid] = t(lang, "followup_auto", h=best[:60])
 
 
 def fallback_plan(settings: Settings, events: list[Cluster]) -> Plan:
@@ -523,7 +557,8 @@ def wrap(settings: Settings, llm: LLM, plan: Plan, cards: dict[str, dict[str, An
     rows = "\n".join(json.dumps({"id": i, "section": by_id[i].section, "subsection": by_id[i].subsection,
                                  "title": cards.get(i, {}).get("title_zh") or by_id[i].title_zh,
                                  "body": cards.get(i, {}).get("body", ""), "why": cards.get(i, {}).get("why", ""),
-                                 "next": cards.get(i, {}).get("next", "")}, ensure_ascii=False) for i in ids)
+                                 "next": cards.get(i, {}).get("next", ""), "importance": by_id[i].importance,
+                                 "followup": plan.followups.get(i, "")}, ensure_ascii=False) for i in ids)
     try:
         r = llm.json("editor", system_prompt(settings), prompt("wrap", cards=rows), max_tokens=3000)
     except LLMFatal:

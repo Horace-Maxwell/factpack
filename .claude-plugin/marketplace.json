@@ -11,7 +11,7 @@
     {
       "name": "factpack",
       "description": "Personal daily news briefing agent that checks its numbers and quotes against the sources, plus a checker for any AI-written text.",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "author": {
         "name": "Horace Maxwell",
         "url": "https://github.com/Horace-Maxwell"

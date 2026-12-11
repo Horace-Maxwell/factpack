@@ -135,6 +135,27 @@ def recent_digests(settings: Settings, today: str) -> tuple[set[str], list[str]]
     return urls, heads
 
 
+def recent_editions(settings: Settings, today: str, days: int = 7) -> list[tuple[str, dict]]:
+    """(day, digest) for the editions delivered in the last `days` days (newest first), for the follow-up labels and
+    the repeat checks of the polish pass. Same delivery rule as recent_digests."""
+    from .deliver import targets
+    try:
+        local_only = not targets(settings)
+    except Exception:
+        local_only = False
+    d0 = datetime.strptime(today, "%Y-%m-%d")
+    out = []
+    for k in range(1, days + 1):
+        day = (d0 - timedelta(days=k)).strftime("%Y-%m-%d")
+        p = settings.data_dir / "out" / day / "digest.json"
+        if p.exists() and (local_only or (p.parent / "delivered.ok").exists()):
+            try:
+                out.append((day, json.loads(p.read_text())))
+            except ValueError:
+                continue
+    return out
+
+
 # ------------------------------------------------------------- pipeline steps
 
 def fresh_items(settings: Settings, items: list[Item], seen: Seen, today: str, recent_urls: set[str],

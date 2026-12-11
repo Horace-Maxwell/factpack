@@ -582,3 +582,23 @@ def test_cut_label_names_the_reason():
     assert "数字在来源中找不到" in label(num, num["_drop_reasons"])
     assert "来源中找不到依据" in label(name, name["_drop_reasons"])
     assert "数字在来源中找不到" in label(name, None)  # an edition saved before 0.3.1 keeps its old label
+
+
+def test_repeats_are_labelled_even_when_the_editor_misses_them():
+    from types import SimpleNamespace
+    from factpack.editorial import label_repeats
+
+    class P:
+        def __init__(self):
+            self.followups = {"b": "延续：编辑写的说明"}
+
+        def ordered_ids(self):
+            return ["a", "b", "c"]
+    lead = SimpleNamespace(title="")
+    by_id = {"a": SimpleNamespace(title_zh="瓦尔多利亚称3艘油轮在海峡触雷起火", lead=lead),
+             "b": SimpleNamespace(title_zh="瓦尔多利亚央行维持利率不变", lead=lead),
+             "c": SimpleNamespace(title_zh="Kestrel 发布新芯片", lead=lead)}
+    plan = P()
+    label_repeats(plan, by_id, ["瓦尔多利亚称3艘油轮在海峡触雷起火爆炸", "瓦尔多利亚央行维持利率"], "zh")
+    assert plan.followups["a"].startswith("延续：此前已报道「瓦尔多利亚称3艘油轮")
+    assert plan.followups["b"] == "延续：编辑写的说明" and "c" not in plan.followups

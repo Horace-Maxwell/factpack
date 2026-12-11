@@ -142,7 +142,8 @@ class FakeLLM:
         if role == "editor" and "lineup" in user:
             return {"headline": ids[0], "lineup": {"ai": {"llm": ids}, "global": [], "finance": [], "tech": []}}
         if role == "card":
-            return {"cards": [{"id": i, "title_zh": f"标题{i}", "lede": "l", "body": "正文。", "why": "w"} for i in ids]}
+            return {"cards": [{"id": i, "title_zh": f"标题{i}", "lede": "l", "why": "w",
+                               "body": "这家公司今天发布了新的模型，并说明了它的用途和已知的限制。"} for i in ids]}
         return {"tldr": [], "theme": "主题"}
 
 
@@ -210,3 +211,20 @@ def test_llm_provider_prefers_environment(monkeypatch, tmp_path):
     import pytest
     with pytest.raises(config.ConfigError):
         config.llm_provider("deepseek")
+
+
+def test_a_polish_failure_never_stops_the_edition(monkeypatch, tmp_path):
+    from factpack import config
+    from factpack import pipeline
+    monkeypatch.setattr(editorial, "extract_text", lambda url, *a: ("text", ""))
+
+    def boom(*a, **k):
+        raise RuntimeError("bug in the last pass")
+    monkeypatch.setattr(pipeline, "polish", boom)
+    now = datetime(2026, 11, 26, 13, 0, tzinfo=UTC)
+    pool = Pool(day="2026-11-26", now=now, items=[_item("OpenAI ships a new reasoning model", "https://x0.com/a", 1, now)],
+                recent_heads=[], fetch_meta={})
+    timings: dict = {}
+    d = pipeline.edit(config.load(), pool, FakeLLM(), tmp_path, lambda n: timings.setdefault(n, 0.0), timings, {},
+                      generated_at=now)
+    assert d["cards"] and d["meta"]["polish"]["error"].startswith("bug in the last pass")

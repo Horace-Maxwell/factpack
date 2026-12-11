@@ -119,7 +119,7 @@ Merge rule: B wins ≥ 60% of the A/B comparisons (ties excluded), and must-cove
 - **Cross-day repeat**: a card whose `title_zh` has a Chinese character-bigram Jaccard ≥ 0.5 with any card from the previous 3 calendar days; counted separately depending on whether it is labelled "follow-up" (延续).
 - **Same-day duplicate pairs**: the number of card pairs on the same day with pairwise Jaccard ≥ 0.5.
 - **Writing-rule violations**: length limits come from `prompts/card.md` (title 30, lede 50, body 120, why 60, context 50, next 40 characters;
-  a Chinese character counts 1, any other character 0.5). Also counted: banned stock phrases, page leftovers (URLs, "skip to main content" and the like), and the mistranslations "代币" and "特工" (crypto token and spy, used for "token" and "agent") in the AI section.
+  a Chinese character counts 1, any other character 0.5, spaces not counted). Also counted: banned stock phrases, page leftovers (URLs, "skip to main content" and the like), and the mistranslations "代币" and "特工" (crypto token and spy, used for "token" and "agent") in the AI section.
 - **Late**: `generated_at` is after 09:00 local time, or not on the day itself.
 - **Must-cover recall**: the share of blind-labelled events that a card on day D covers. A hit only on D-1 or D+1 is a "boundary hit" and reported separately.
 - **Unsupported-sentence rate**: the share of fact sentences (title, body, context, next) judged unsupported or contradicted. Cards whose source text can't be retrieved are excluded.

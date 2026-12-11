@@ -30,7 +30,7 @@ DEFAULT_QUOTAS = {"ai": 44, "global": 10, "finance": 5, "tech": 5}
 
 
 def zh_len(s: str) -> float:
-    s = s or ""
+    s = "".join((s or "").split())  # spaces are not counted (0.5.0 puts one between Chinese and Latin text)
     n_cjk = len(CJK.findall(s))
     return n_cjk + (len(s) - n_cjk) / 2
 

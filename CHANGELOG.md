@@ -1,5 +1,44 @@
 # Changelog
 
+## 0.5.0 — 2026-12-11
+
+The details a reader notices. A week of real editions (12-04 to 12-10) was read section by section, as a reader
+would; what kept coming up is now fixed in code by a last pass over the built edition (`src/factpack/polish.py`), and
+the rest is asked of the writer and editor in the prompts. Replayed on that week, the polish pass changes:
+
+| | Before | After |
+|---|---|---|
+| Stories repeated from the last days without "延续" (per day) | 0.86 | 0 |
+| Same-day duplicate pairs (per day) | 0.14 | 0 |
+| Days with a full five-line one-minute version | 71% | 100% |
+
+- **Repeats.** A selected story that matches one delivered in the last 7 days (same headline, or the same versioned
+  model or product) is labelled "延续：MM-DD 已报道「…」", whether or not the editor said so; a near-identical
+  headline within 3 days with no new number is not sent again. The editor now also labels repeats it misses.
+- **Same day.** Two cards about the same versioned model or product, or with near-identical headlines: the less
+  important one goes.
+- **Hollow cards** (the guards cut most of the body, or it starts mid-thought) are dropped; writer chatter ("材料未提供
+  正文") is removed; a Chinese edition's card that fell back to an English headline uses its Chinese lede instead.
+- **Fields that mean nothing are removed**: "破坏性变更" outside the tech radar or without an upgrade step,
+  "不同说法" that only repeat the body, "接下来" that repeats the body, quotes the body already carries or with no
+  speaker, duplicate outlet names. A speaker whose role was cut off keeps the quote under the name alone.
+- **The one-minute version** skips follow-ups, includes a world or markets story when the edition has one, and is
+  filled to five lines from the most important cards; the headline is never a follow-up.
+- **Calendar** keeps dated items from today on, in date order ("本周五" and "月底" are dropped; months, next year's
+  dates and English dates are kept); **今日数字**
+  does not repeat a number from the last 3 days; a cover line cut off with "…" is not shown.
+- **Spacing and names** (Chinese edition): one space between Chinese and Latin text; "谷歌" → "Google" and
+  "Token" → "token", as the writer's rules already asked.
+- If the polish pass itself fails, the edition goes out unpolished and the error is recorded in `meta.polish`.
+- **Prompts**: the editor skips repeats without a new number or decision and events older than 3 days, keeps the tech
+  radar to platform changes, deprecations, CVEs and supply-chain events, keeps non-AI stories out of the AI section,
+  and allows at most 2 cards per company a day. The writer names the subject in the first sentence (and says in six
+  characters what an unknown company is), gives finance cards a level and a change, writes "不同说法" only for real
+  disagreements, and upgrades as "action + target + version". The cover picks the one-minute version from the whole
+  edition, must include central-bank decisions and major data, bans "从……转向……" in the take, and dates every
+  calendar item.
+- `factpack eval metrics` no longer counts spaces in the writing-length rule.
+
 ## 0.4.0 — 2026-12-11
 
 Receipts, two new guards and an optional semantic check. Measured on the same 8 production days as 0.3 (method and

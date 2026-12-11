@@ -31,7 +31,9 @@ fetch (defaults/sources*.yaml) ─► fresh_items ─► pool.json.gz ─► clu
 | `fetch.py` | Source adapters (RSS/Atom, HN Algolia, Hugging Face papers/models/spaces, GitHub search, sitemaps, HTML lists, WordPress JSON, alphaXiv…), per-day raw cache, filters |
 | `process.py` | Seen store (first-seen dates for undated items, delivered URLs), freshness window, near-duplicate clustering, heuristic pre-score |
 | `pool.py` | The frozen daily input; rebuild a past day from the raw cache |
-| `editorial.py` | LLM triage, event merge, editor-in-chief with code-enforced quotas, full-text enrichment, card writing, grounding checks, cover/wrap-up |
+| `editorial.py` | LLM triage, event merge, editor-in-chief with code-enforced quotas, full-text enrichment, card writing, cover/wrap-up |
+| `grounding.py`, `verify.py` | The guards: numbers, names, quotes, causes and speakers checked against the sources, with a receipt per fact sentence; the optional semantic re-check |
+| `polish.py` | Last pass over the built edition: hollow cards, same-day duplicates, follow-up labels against the last 7 days, empty or meaningless fields, the one-minute version, calendar dates, spacing |
 | `pipeline.py` | Pool → digest; shared by `daily` and `replay` so replays measure the shipping code |
 | `llm.py` | OpenAI-compatible JSON calls, retries, same-provider fallback, usage stats |
 | `render.py`, `deliver.py`, `reports.py` | Markdown and chat rendering; delivery to Discord webhooks, Telegram, or Discord/WhatsApp via OpenClaw, with a per-message ledger (retries never double-send); weekly and monthly reports |
@@ -41,7 +43,7 @@ fetch (defaults/sources*.yaml) ─► fresh_items ─► pool.json.gz ─► clu
 | `check.py` | `factpack check`: the grounding guards on any text against given sources, as a CLI (`--json`) and a function |
 | `demo/` | `factpack demo`: fictional fixture plus a scripted model, run through the real pipeline, guards verified |
 | `net.py` | Safe fetching of third-party pages: http(s) only, public hosts only (re-checked on redirects), size caps, robots.txt, one honest User-Agent |
-| `evals/` | Metrics, recall against golden days, claim audit, blinded A/B |
+| `evals/` | Metrics, recall against golden days, claim audit, blinded A/B, guards (planted errors) |
 
 ## Design rules
 
