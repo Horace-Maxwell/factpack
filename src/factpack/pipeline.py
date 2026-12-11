@@ -45,8 +45,9 @@ def edit(settings: Settings, pool: Pool, llm: LLM, out_dir: Path, lap: Callable[
     kept = [c for c in triaged if c.importance >= settings["selection"]["min_importance"]]
     lap("triage")
 
-    events = merge_events(kept)
-    plan, events = editor(settings, llm, events, pool.recent_heads)
+    rejected: list[list[str]] = []
+    events = merge_events(kept, rejected)
+    plan, events = editor(settings, llm, events, pool.recent_heads, rejected)
     by_id = {c.id: c for c in events}
     chosen = [by_id[i] for i in plan.ordered_ids()]
     lap("editor")
@@ -71,7 +72,7 @@ def edit(settings: Settings, pool: Pool, llm: LLM, out_dir: Path, lap: Callable[
         "items_fetched": fm.get("items_fetched"), "items_fresh": len(pool.items), "filter": fm.get("filter", {}),
         "clusters": len(clusters), "triage_pool": len(pool_), "triage_kept": len(kept), "events": len(events),
         "selected": len(chosen), "cards_llm": len(cards), "editor_fallback": plan.used_fallback,
-        "llm": llm.stats.as_dict(), "timings_s": timings,
+        "llm": llm.stats.as_dict(), "timings_s": timings, "merge_rejected": rejected[:50],
     }
     digest = build_digest(settings, pool.day, plan, by_id, cards, meta)
     # last pass over what the reader sees: hollow cards, repeats, empty fields, the one-minute version, spacing

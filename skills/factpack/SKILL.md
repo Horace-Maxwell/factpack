@@ -1,6 +1,6 @@
 ---
 name: factpack
-version: "0.5.0"
+version: "0.6.0"
 description: "Fact-check any AI-written text's numbers, names and quotes against its sources, or build FactPack's self-checking daily AI news brief. Use when the user asks to verify a summary, newsletter, report or answer against the articles it cites, or to run the FactPack demo or brief."
 argument-hint: 'factpack check my summary against these links | factpack demo | factpack daily brief'
 allowed-tools: Bash, Read, Write

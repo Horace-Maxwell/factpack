@@ -12,16 +12,17 @@ Found by reading a week of real editions:
 from __future__ import annotations
 
 import re
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Any
 
 from .grounding import numbers
 
-TEXT_FIELDS = ("title_zh", "lede", "body", "why", "context", "next", "followup", "upgrade")
+TEXT_FIELDS = ("title_zh", "lede", "body", "why", "context", "next", "followup", "upgrade", "quote", "speaker")
 _SENT = re.compile(r"(?<=[。！？；])|(?<=[.!?])(?=\s+[A-Z0-9“\"(\[])")
-# the writer talking about its inputs instead of the news
-# the writer talking about its inputs instead of the news (not "法庭材料显示", not "materials science")
-_CHATTER = re.compile(r"材料(?:中)?(?:未|没有)(?:提供|提及|说明|给出)|未提供正文|正文未|原文未(?:说明|提及|给出)|(?:同一份|这份)?速递(?:中|里)?(?:提到|显示)|"
+# the writer talking about its inputs instead of the news (not "法庭材料显示", not "materials science"), and a
+# digest column's other items ("同一栏目还提到…") that have nothing to do with the card
+_CHATTER = re.compile(r"材料(?:中)?(?:未|没有)(?:提供|提及|说明|给出|披露|公布|透露)|未提供正文|正文未|原文未(?:说明|提及|给出|披露)|"
+                      r"(?:同一份|这份)?速递(?:中|里)?(?:提到|显示)|^标题(?:强调|称|显示|写道)|(?:同一|该)(?:栏目|期|篇快讯)还?(?:提到|称|显示)|"
                       r"尚未在材料|(?i:(?:the )?provided material|the excerpt (?:does not|doesn't)|not (?:stated|given) in the (?:material|excerpt))")
 _DANGLING = re.compile(r"^(?:此举|同一份|报道称此举|此外|另外|同时|而且|并且|不过|但是|但|而|与此同时|Meanwhile|Also|However)")
 _CONTRAST = re.compile(r"否认|反驳|质疑|不同|相反|却|但|而非|不认同|分歧|下调|上调|低于|高于|反对|谎言|斥|不一致|归因|不代表|出入|矛盾|"
@@ -31,8 +32,13 @@ _CJK = r"[一-鿿]"
 
 
 def bigrams(s: str) -> set[str]:
-    s = re.sub(r"\s+", "", (s or "").lower())
-    return {s[i:i + 2] for i in range(len(s) - 1)}
+    """Character pairs for Chinese (and mixed) text; whole words for text that is mostly English, where character
+    pairs would make any two texts look alike."""
+    low = (s or "").lower()
+    if len(re.findall(r"[一-鿿]", low)) * 5 < len(re.findall(r"[a-z]", low)):
+        return set(re.findall(r"[a-z0-9][a-z0-9.+\-]*[a-z0-9]|[a-z0-9]", low))
+    low = re.sub(r"\s+", "", low)
+    return {low[i:i + 2] for i in range(len(low) - 1)}
 
 
 def jaccard(a: str, b: str) -> float:
@@ -47,7 +53,7 @@ def contained(part: str, whole: str) -> float:
 
 
 # one name per company, as the writer's own rules ask (company names stay in English; token in lower case)
-_NAMES = [(re.compile(r"谷歌(?=[A-Za-z0-9])"), "Google "), (re.compile(r"谷歌"), "Google"), (re.compile(r"(?<![A-Za-z])Token(?![A-Za-z])"), "token")]
+_NAMES = [(re.compile(r"谷歌(?=[A-Za-z0-9])"), "Google "), (re.compile(r"谷歌"), "Google"), (re.compile(r"(?<![A-Za-z])Token(?![A-Za-z0-9]| [A-Z])"), "token")]
 
 
 def named(text: str) -> str:
@@ -181,16 +187,27 @@ def _remove(d: dict[str, Any], cid: str) -> None:
 
 
 def same_day_duplicates(cards: list[dict[str, Any]]) -> list[str]:
-    """Ids to drop: a later, less important card about the same model/product, or with a near-identical headline."""
-    drop: list[str] = []
+    return [drop for drop, _ in same_day_pairs(cards)]
+
+
+def same_day_pairs(cards: list[dict[str, Any]]) -> list[tuple[str, str]]:
+    """Ids to drop: a later, less important card about the same model/product, with a near-identical headline, or
+    whose body tells the same event (char-bigram Jaccard ≥ 0.2; on a week of real editions every such pair was one)."""
+    """(id to drop, id of the card it duplicates)."""
+    drop: list[tuple[str, str]] = []
     order = sorted(cards, key=lambda c: (-(c.get("importance") or 0), c.get("rank") or 0))
     kept: list[dict[str, Any]] = []
     for c in order:
         t = c.get("title_zh") or ""
-        dup = any(jaccard(t, k.get("title_zh") or "") >= 0.5 or
-                  (_models(t) & _models(k.get("title_zh") or "") and jaccard(t, k.get("title_zh") or "") >= 0.3)
-                  for k in kept)
-        (drop if dup else kept).append(str(c["id"]) if dup else c)
+        body = c.get("body") or ""
+        twin = next((k for k in kept if jaccard(t, k.get("title_zh") or "") >= 0.5 or
+                     (_models(t) & _models(k.get("title_zh") or "") and jaccard(t, k.get("title_zh") or "") >= 0.3) or
+                     (len(body) >= 40 and jaccard(body, k.get("body") or "") >= 0.2)),  # two write-ups of one event
+                    None)
+        if twin is None:
+            kept.append(c)
+        else:
+            drop.append((str(c["id"]), str(twin["id"])))
     return drop
 
 
@@ -203,8 +220,10 @@ def follow_up(c: dict[str, Any], recent: list[tuple[str, dict[str, Any]]], lang:
     for day, old in recent:
         ot = str(old.get("title_zh") or old.get("title") or "")
         sim = jaccard(title, ot)
-        if _models(title) & _models(ot):
-            sim = max(sim, 0.5 if sim >= 0.25 else sim)
+        if _models(title) & _models(ot):  # the same versioned model in both headlines, and more in common
+            sim = max(sim, 0.5 if sim >= 0.3 else sim)
+        if sim < 0.5 and sim >= 0.15 and jaccard(str(c.get("body") or ""), str(old.get("body") or "")) >= 0.2:
+            sim = 0.5  # told in other words: the bodies share the story
         if sim >= 0.5 and (best is None or sim > best[0]):
             best = (sim, day, old)
     if not best:
@@ -222,13 +241,40 @@ def follow_up(c: dict[str, Any], recent: list[tuple[str, dict[str, Any]]], lang:
     return "label", t(lang, "followup_dated", day=day[5:], h=(old.get("title_zh") or old.get("title") or "")[:60])
 
 
-_RELATIVE = re.compile(r"本周|下周|周[一二三四五六日天]|月底|月初|月中|近期|即将|近日|明天|今天|今晚|稍后|年内|年底|"
-                       r"(?i:this week|next week|later|soon|monday|tuesday|wednesday|thursday|friday|saturday|sunday|"
-                       r"end of (?:the )?month|tomorrow|today)")
+_WEEKDAY = "一二三四五六日"
+
+
+def _relative(when: str, today: date) -> date | None:
+    """"本周六", "下周三", "周日", "明天" against the edition's date; None for anything vaguer ("月底", "近期")."""
+    w = when.replace("星期", "周").replace("礼拜", "周").replace("周天", "周日")
+    if re.fullmatch(r"明天|明日", w):
+        return today + timedelta(days=1)
+    m = re.fullmatch(r"(本|这|下)?周([一二三四五六日])", w)
+    if not m:
+        return None
+    target = _WEEKDAY.index(m.group(2))
+    monday = today - timedelta(days=today.weekday())
+    d = monday + timedelta(days=target + (7 if m.group(1) == "下" else 0))
+    return d if m.group(1) or d >= today else d + timedelta(days=7)
 
 
 def _when(when: str, today: date) -> tuple[date, str] | None:
-    """(the date, how to show it): a full date shows as MM-DD (or YYYY-MM-DD in another year), a month as YYYY-MM."""
+    """(the date, how to show it): a full date shows as MM-DD (or YYYY-MM-DD in another year), a month as YYYY-MM.
+    A range ("12-13 至 12-16") shows both ends and counts from its first day."""
+    if not re.search(r"[A-Za-z]", when):
+        when = re.sub(r"\s+", "", when)  # "2027 年 4 月 1 日"
+        parts = re.split(r"至|到|[–—~～]|(?<=\d)-(?=\d{1,2}[-/.月]\d)", when, maxsplit=1)
+        if len(parts) == 2 and parts[0] and parts[1]:
+            a, b = _when(parts[0], today), _when(parts[1] if re.search(r"[-/.月]", parts[1]) else
+                                                   re.sub(r"\d+日?$", parts[1], parts[0]), today)
+            if a and b and b[0] >= a[0]:
+                return a[0], f"{a[1]} 至 {b[1]}"
+        rel = _relative(when, today)
+        if rel:
+            return _dated(rel.year, rel.month, rel.day, today)
+        nm = re.fullmatch(r"(明年|今年)(\d{1,2})月(?:底|初|中|上旬|中旬|下旬)?", when)
+        if nm:
+            when = f"{today.year + (nm.group(1) == '明年')}-{int(nm.group(2))}"
     m = re.search(r"(20\d\d)[-/.年](\d{1,2})[-/.月](\d{1,2})", when) or None
     if m:
         return _dated(int(m.group(1)), int(m.group(2)), int(m.group(3)), today)
@@ -302,8 +348,15 @@ def polish(d: dict[str, Any], recent: list[tuple[str, dict[str, Any]]] | None = 
         if hollow(c, lang):
             log["hollow"].append(c.get("title_zh", "")[:40])
             _remove(d, str(c["id"]))
-    for cid in same_day_duplicates(d["cards"]):
+    for cid, twin in same_day_pairs(d["cards"]):
         log["same_day"].append(next((c.get("title_zh", "")[:40] for c in d["cards"] if str(c["id"]) == cid), cid))
+        # the card that stays takes the removed one's place in the one-minute version and as headline
+        if not any(str(g.get("id")) == twin for g in d.get("guide") or []):
+            for g in d.get("guide") or []:
+                if str(g.get("id")) == cid:
+                    g["id"] = twin
+        if str(d.get("headline")) == cid:
+            d["headline"] = twin
         _remove(d, cid)
     if recent:
         for c in list(d["cards"]):
@@ -369,8 +422,19 @@ def _fix_guide(d: dict[str, Any], log: dict[str, Any], want: int) -> None:
             guide.append({"id": str(c["id"]), "judgment": c.get("lede") or ""})
             used.add(str(c["id"]))
             log["guide"].append("filled")
+    for g in guide:
+        g["judgment"] = _not_the_title(g.get("judgment") or "", cards[str(g["id"])].get("title_zh") or "")
     d["guide"] = guide
     head = str(d.get("headline") or "")
     if guide and (head not in cards or cards[head].get("followup") or head not in {str(g["id"]) for g in guide}):
         d["headline"] = str(guide[0]["id"])  # the headline is today's first story, never a follow-up
         log["guide"].append("headline moved")
+
+
+def _not_the_title(line: str, title: str) -> str:
+    """"DeepSeek 目标估值 2500 亿美元，市场要检验…" under a headline that already says so: keep what comes after the
+    first comma, the part that says why it matters."""
+    first, sep, rest = line.partition("，")
+    if sep and len(rest) >= 12 and contained(first, title) >= 0.6:
+        return rest
+    return line

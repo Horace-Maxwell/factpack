@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+from urllib.parse import urlparse
 from typing import Any
 
 from .config import Settings
@@ -18,10 +19,57 @@ def edition_filename(settings: Settings, day: str, preview: bool = False) -> str
     return t(lang_of(settings), "edition_preview" if preview else "edition_file", day=day)
 
 
-def confidence(c: Cluster) -> str:
-    if len(c.domains) >= 2 or c.lead.tier == "official":
+def confidence(c: Cluster, lead_tier: str | None = None) -> str:
+    tier = lead_tier or c.lead.tier
+    if len(c.domains) >= 2 or tier == "official":
         return "H"
-    return "M" if c.lead.tier in ("editorial", "aggregator") else "L"
+    return "M" if tier in ("editorial", "aggregator") else "L"
+
+
+# hosts many people publish on: an official source there is a path ("github.com/vllm-project"), not the host
+_SHARED_HOSTS = {"github.com", "huggingface.co", "medium.com", "substack.com", "youtube.com", "www.youtube.com", "x.com",
+                 "twitter.com", "arxiv.org", "reddit.com", "www.reddit.com", "news.google.com", "rsshub.app",
+                 "feeds.feedburner.com", "blogspot.com", "wordpress.com", "github.io", "dev.to", "linkedin.com",
+                 "www.linkedin.com", "news.ycombinator.com", "lobste.rs", "www.alphaxiv.org", "alphaxiv.org"}
+
+
+def official_places(settings: Settings) -> list[tuple[str, str]]:
+    """(host or host/path prefix, source name) for every official source: where that organization publishes."""
+    out = []
+    for src in settings.sources:
+        if src.tier != "official" or not src.url:
+            continue
+        u = urlparse(src.url)
+        host = (u.hostname or "").lower()
+        if not host:
+            continue
+        segs = [x for x in u.path.split("/") if x and "." not in x]
+        if host in _SHARED_HOSTS or any(host.endswith("." + h) for h in _SHARED_HOSTS if "." in h):
+            # Hugging Face's blog also hosts community articles under the same path: never promoted
+            if not segs or "rsshub" in host or "feedburner" in host or "news.google" in host or host == "huggingface.co":
+                continue
+            out.append((f"{host}/{segs[0].lower()}", src.name))
+        else:
+            out.append((host.removeprefix("www."), src.name))
+    return sorted(out, key=lambda p: -len(p[0]))
+
+
+def official_name(url: str, places: list[tuple[str, str]]) -> str | None:
+    """The official source whose place `url` is in, if any (a Hacker News item that links to anthropic.com/news)."""
+    try:
+        u = urlparse(url or "")
+        host = (u.hostname or "").lower().removeprefix("www.")
+    except ValueError:
+        return None
+    first = next((x.lower() for x in u.path.split("/") if x), "")
+    for place, who in places:
+        if "/" in place:
+            h, seg = place.split("/", 1)
+            if h.removeprefix("www.") == host and seg == first:
+                return who
+        elif host == place or host.endswith("." + place):
+            return who
+    return None
 
 
 def _title(card: dict[str, Any], c: Cluster) -> str:
@@ -43,6 +91,7 @@ def build_digest(settings: Settings, day: str, plan: Plan, by_id: dict[str, Clus
     t = clean_llm_text
     subname = {s["key"]: s for s in settings.subsections("ai")}
     out_cards = []
+    places = official_places(settings)
     for rank, cid in enumerate(plan.ordered_ids(), 1):
         c, card = by_id[cid], cards.get(cid, {})
         srcs, seen = [], set()
@@ -50,7 +99,11 @@ def build_digest(settings: Settings, day: str, plan: Plan, by_id: dict[str, Clus
             u = canonical_url(i.url)
             if u not in seen:
                 seen.add(u)
-                srcs.append({"name": t(i.source_name, 80), "url": i.url, "tier": i.tier})
+                name_, tier = t(i.source_name, 80), i.tier
+                if tier != "official" and (off := official_name(i.url, places)):
+                    name_, tier = off, "official"  # reached through an aggregator, but published by the organization
+                srcs.append({"name": name_ or (urlparse(i.url).hostname or "").removeprefix("www."), "url": i.url,
+                             "tier": tier, "title": t(i.title, 200)})
         out_cards.append({
             "id": cid, "rank": rank, "section": c.section, "subsection": c.subsection,
             "subsection_name": name(lang_of(settings), subname.get(c.subsection, {})) or None if c.subsection else None,
@@ -60,7 +113,7 @@ def build_digest(settings: Settings, day: str, plan: Plan, by_id: dict[str, Clus
             "perspectives": [{"source": t(p.get("source"), 40), "view": t(p.get("view"), 150)} if isinstance(p, dict)
                              else {"source": "", "view": t(p, 150)} for p in card.get("perspectives") or []],
             "breaking": t(card.get("breaking")), "upgrade": t(card.get("upgrade")),
-            "followup": t(plan.followups.get(cid), 120), "importance": c.importance, "confidence": confidence(c),
+            "followup": t(plan.followups.get(cid), 120), "importance": c.importance, "confidence": confidence(c, srcs[0]["tier"] if srcs else None),
             "n_domains": len(c.domains), "engagement": c.engagement, "published": c.published.isoformat(),
             "sources": srcs[:6], "quality": "llm" if card else "triage_only",
             "quote": t(card.get("quote")), "speaker": t(card.get("speaker"), 40),

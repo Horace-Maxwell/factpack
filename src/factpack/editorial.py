@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+from functools import lru_cache
 import logging
 import re
 from concurrent.futures import ThreadPoolExecutor
@@ -147,12 +148,65 @@ def _same_event(a: Cluster, b: Cluster) -> bool:
     return bool(a.title_zh and b.title_zh and title_sim(a.title_zh, b.title_zh) >= 0.45)
 
 
-def merge_events(clusters: list[Cluster]) -> list[Cluster]:
-    """Union same-event clusters (LLM slug, fuzzy slug, same lead URL, similar Chinese title). Cross-language safe."""
+@lru_cache(maxsize=1)
+def _entity_matcher():
+    from .site import load_entities
+    return load_entities()[0]
+
+
+def _subjects(c: Cluster) -> set[str]:
+    """Who the story is about, as entity-table names (aliases in any language), plus the triage entity itself."""
+    m = _entity_matcher()
+    text = f"{c.title_zh} {c.lead.title} {c.entity}"
+    found = {name for name, pat in m.patterns if pat.search(text)}
+    e = (c.entity or "").strip().lower()
+    if e and not found:
+        found.add(m.canon.get(e, e))
+    return found
+
+
+_STOP = {"the", "and", "for", "with", "from", "that", "this", "into", "after", "over", "says", "said", "will", "have",
+         "more", "than", "about", "what", "why", "how", "new", "its", "his", "her", "their", "amid", "video", "news"}
+
+
+def _words(title: str) -> set[str]:
+    return {w for w in re.findall(r"[a-z][a-z0-9]{2,}", (title or "").lower()) if w not in _STOP}
+
+
+def compatible(a: Cluster, b: Cluster) -> bool:
+    """A merge is refused when the two stories are plainly about different subjects (one startup's funding round is
+    not another's; an Iran tanker strike is not a Russian lab explosion). Unknown subjects never block a merge, and
+    neither does an error here."""
+    try:
+        return _compatible(a, b)
+    except Exception:  # noqa: BLE001 - a bug in this check must never stop the edition
+        log.warning("merge check failed", exc_info=True)
+        return True
+
+
+def _compatible(a: Cluster, b: Cluster) -> bool:
+    if canonical_url(a.lead.url) == canonical_url(b.lead.url):
+        return True
+    if a.title_zh and b.title_zh and title_sim(a.title_zh, b.title_zh) >= 0.3:
+        return True
+    wa, wb = _words(a.lead.title), _words(b.lead.title)
+    if len(wa & wb) >= 2 and len(wa & wb) / min(len(wa), len(wb)) >= 0.3:  # the English headlines share the story
+        return True
+    sa, sb = _subjects(a), _subjects(b)
+    return not (sa and sb and not (sa & sb))
+
+
+def merge_events(clusters: list[Cluster], rejected: list[list[str]] | None = None) -> list[Cluster]:
+    """Union same-event clusters (LLM slug, fuzzy slug, same lead URL, similar Chinese title). Cross-language safe.
+    Merges between stories about different subjects are refused and listed in `rejected`."""
     clusters = sorted(clusters, key=lambda c: (c.importance, len(c.domains)), reverse=True)
     out: list[Cluster] = []
     for c in clusters:
         head = next((h for h in out if _same_event(h, c)), None)
+        if head is not None and not compatible(head, c):
+            if rejected is not None:
+                rejected.append([head.title_zh or head.lead.title, c.title_zh or c.lead.title])
+            head = None
         if head is None:
             out.append(c)
         else:
@@ -194,7 +248,8 @@ class Plan:
         return ids
 
 
-def editor(settings: Settings, llm: LLM, events: list[Cluster], recent: list[str]) -> tuple[Plan, list[Cluster]]:
+def editor(settings: Settings, llm: LLM, events: list[Cluster], recent: list[str],
+           rejected: list[list[str]] | None = None) -> tuple[Plan, list[Cluster]]:
     ranked = sorted(events, key=final_score, reverse=True)
     top = ranked[: settings["selection"]["editor_pool"]]
     # reserve slots so small sections (papers, tech) always reach the editor
@@ -240,6 +295,11 @@ def editor(settings: Settings, llm: LLM, events: list[Cluster], recent: list[str
             for oid in grp[1:]:
                 o = by_id.get(str(oid))
                 if keep and o and o is not keep:
+                    if not compatible(keep, o):  # the editor merged two different stories: keep the first alone
+                        if rejected is not None:
+                            rejected.append([keep.title_zh or keep.lead.title, o.title_zh or o.lead.title])
+                        merged.add(o.id)
+                        continue
                     keep.items.extend(o.items)
                     merged.add(o.id)
     except LLMFatal:

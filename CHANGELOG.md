@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.6.0 — 2026-12-11
+
+Sources a card cites, and the details 0.5.0 still missed on a real edition (12-11, read in full).
+
+- **A card no longer cites another story.** The event merge (triage slugs, fuzzy slugs and the editor's own merges)
+  now refuses to join stories about plainly different subjects, judged by the entity table in all its languages.
+  In a week of real editions such merges had attached five articles about one company's CEO to another company's
+  leadership card, and one startup's funding round to another's, each one inflating "N 家来源印证". Simulated on
+  that week's cards, the check refuses 11 of 294 extra sources, 9 of them clearly wrong. Each refusal is recorded in
+  `meta.merge_rejected`.
+- **Official is official, however it arrived.** A Hacker News or Lobsters item that links into an organization's own
+  site (from the 211 official sources: their host, or their account path on GitHub and similar) is named after that
+  organization and labelled "官方发布", not "社区信源，待核实". Unnamed sources show their host. Sources now carry
+  their headline in the digest.
+- **Same event, other words.** Two cards whose bodies tell the same event (Chinese character-pair Jaccard ≥ 0.2) are
+  duplicates, and the card that stays takes the other's place in the one-minute version and as headline; across
+  days, such a card is labelled "延续" when the headlines also overlap. A shared model name now needs more in common
+  before it counts (two different benchmarks of one open model are not one story).
+- **Calendar** reads "本周六", "下周三", "明天", "明年 1 月", "2027 年 4 月 1 日" against the edition's date and shows ranges
+  ("12-13 至 12-16"): 12-11 kept 5 dated items instead of 1.
+- **One-minute lines** that open by repeating their headline keep only the part that says why it matters.
+- **Writer chatter** also covers "材料未披露", "标题强调…" and digest columns' unrelated items ("同一栏目还提到…");
+  quotes and speakers get the same spacing as the rest; a proper name that starts with "Token" keeps its capital.
+- **English text** is compared by words, not character pairs, in every similarity check of the polish pass.
+- **Prompts**: no "从……转向／变成／走向……" in any cover line; one card, one event (a roundup column yields only
+  the item its headline is about); the editor picks a roundup only when its main event has no other candidate.
+
+Replayed on 12-04..12-11: repeats without "延续" 0.88/day → 0, same-day duplicates 0.12/day → 0, full one-minute
+version 75% → 100% of days. The merge check and source naming act upstream, so they show from the next real run.
+
 ## 0.5.0 — 2026-12-11
 
 The details a reader notices. A week of real editions (12-04 to 12-10) was read section by section, as a reader

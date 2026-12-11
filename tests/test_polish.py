@@ -58,7 +58,8 @@ def test_hollow_cards_and_english_titles():
 def test_same_day_duplicates_keep_the_more_important_card():
     a = card("a", importance=8, title_zh="Kestrel 发布 KS-900 推理芯片")
     b = card("b", importance=6, title_zh="KS-900 量产时间曝光，Kestrel 称明年二季度")
-    c = card("c", importance=5, title_zh="瓦尔多利亚央行维持利率不变", section="global")
+    c = card("c", importance=5, title_zh="瓦尔多利亚央行维持利率不变", section="global",
+             body="瓦尔多利亚央行把基准利率维持在 4.25%，符合市场预期，行长称明年一季度再评估。")
     assert same_day_duplicates([a, b, c]) == ["b"]
 
 
@@ -86,7 +87,8 @@ def test_calendar_keeps_dated_future_items():
     cal = [{"when": "本周五", "what": "开会"}, {"when": "11-20", "what": "已过去"}, {"when": "12-17至12-18", "what": "议息"},
            {"when": "2027-02", "what": "提交文件"}, {"when": "2027年1月2日", "what": "停用"}]
     out = tidy_calendar(cal, date(2026, 11, 26))
-    assert [(x["when"], x["what"]) for x in out] == [("12-17", "议息"), ("2027-01-02", "停用"), ("2027-02", "提交文件")]
+    assert [(x["when"], x["what"]) for x in out] == [("11-27", "开会"), ("12-17 至 12-18", "议息"), ("2027-01-02", "停用"),
+                                                     ("2027-02", "提交文件")]
 
 
 def test_names_and_cut_off_theme():
@@ -136,7 +138,8 @@ def test_review_fixes_on_real_shapes():
                          {"when": "12-08", "what": "d"}], date(2026, 12, 8))
     assert [x["what"] for x in cal] == ["d", "c", "b", "a"]
     # the headline never stays on a follow-up
-    a, b = card("a", followup="延续：12-07 已报道「x」"), card("b", importance=6, title_zh="瓦尔多利亚央行维持利率不变", section="global")
+    a, b = card("a", followup="延续：12-07 已报道「x」"), card("b", importance=6, title_zh="瓦尔多利亚央行维持利率不变", section="global",
+                                                  body="瓦尔多利亚央行把基准利率维持在 4.25%，符合市场预期。")
     d = polish(edition([a, b]))
     assert d["headline"] == "b"
 
@@ -154,3 +157,30 @@ def test_cut_off_role_keeps_the_quote():
     c = card(quote="这看起来可不太妙（This does not look good）", speaker="Mira Castell，Valdoria Ethics Proj…")
     tidy_card(c)
     assert c["quote"] and c["speaker"] == "Mira Castell"
+
+
+def test_same_event_in_other_words_and_digest_column_items():
+    a = card("a", importance=8, title_zh="Vexa 把自动研发风险上调至“不确定”",
+             body="Vexa 更新风险报告：自动化研发风险从“低”改为“不确定”，理由是内部模型 Wren 7 已能自主完成可投产的改进。")
+    b = card("b", importance=6, title_zh="Vexa 推迟下一代旗舰预训练",
+             body="Vexa 在更新版风险报告中把自动化研发风险从“低”上调为“不确定”，称内部模型 Wren 7 已自主完成可投产的改进。")
+    assert same_day_duplicates([a, b]) == ["b"]
+    old = ("2026-11-24", card("x", title_zh="Kestrel 公布 KS-900 量产计划", body=a["body"]))
+    assert follow_up(card(title_zh="Kestrel 推迟 KS-900 送样", body=b["body"]), [old])[0] == "label"
+    c = card(body="据 Orrin 日报，Kestrel 计划 2 月初前提交上市文件。同一栏目还提到，Wren 汽车给离职员工发 36 万元。")
+    tidy_card(c)
+    assert "Wren 汽车" not in c["body"]
+    c = card(title_zh="Token Foundry 成立", quote="我们很满意", speaker="Dana Whitlock，Kestrel首席执行官")
+    tidy_card(c)
+    assert c["title_zh"] == "Token Foundry 成立" and c["speaker"] == "Dana Whitlock，Kestrel 首席执行官"
+
+
+def test_the_kept_twin_inherits_the_one_minute_slot():
+    a = card("a", importance=8, title_zh="Vexa 推迟下一代旗舰预训练",
+             body="Vexa 在更新版风险报告中把自动化研发风险从“低”上调为“不确定”，称内部模型 Wren 7 已自主完成可投产的改进。")
+    b = card("b", importance=6, title_zh="Vexa 把自动研发风险上调至“不确定”",
+             body="Vexa 更新风险报告：自动化研发风险从“低”改为“不确定”，理由是内部模型 Wren 7 已能自主完成可投产的改进。")
+    d = edition([a, b])
+    d["guide"], d["headline"] = [{"id": "b", "judgment": "模型开始参与造下一代模型。"}], "b"
+    d = polish(d)
+    assert d["guide"][0]["id"] == "a" and d["headline"] == "a"
