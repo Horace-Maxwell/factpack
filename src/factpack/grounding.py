@@ -138,6 +138,8 @@ class Num:
     end: int
     checked: bool = True  # False for numbers a sentence may carry without the source (dates, lone ranks…)
     neg: bool = False     # written with a minus sign: compared by size, and counts as "down"
+    hedge: str = ""      # in a claim: "over" (逾 7%), "nearly" (近 8%), "about" (约 7.6%): see _rounds
+    step: float = 0.0    # the value of one unit in its last written place: 1 for 7, 0.1 for 7.5, 1e10 for 1100 亿
 
 
 def _zh_value(s: str) -> float | None:
@@ -181,6 +183,42 @@ def _currency(text: str, start: int, end: int) -> str:
     if b:
         return _CUR_CODE.get(b.group(1).strip().lower(), "")
     return ""
+
+
+# "over 7%" and "nearly 8%" are both true of 7.57%. 不超过 and "no more than" say the opposite; 高于 / above usually
+# compare with a target the source has to name itself, so they are not rounding words; 近 48 小时 is "the past 48 hours".
+_MONEY_SIGN = r"\s?(?:US\$|A\$|C\$|HK\$|NT\$|S\$|\$|€|£|¥|₹|₩|(?:USD|EUR|GBP|JPY|CNY|RMB|HKD)\s?)?\s?$"
+_HEDGE_BEFORE = {
+    "over": re.compile(r"(?:(?<![不未没])(?:逾|超过|超|突破|至少)|(?<!no )(?<!not )\b(?:more than|over|at least|exceed(?:s|ed|ing)?|"
+                       r"topp(?:ed|ing)|surpass(?:ed|es|ing)?|upwards of|north of))" + _MONEY_SIGN, re.I),
+    "nearly": re.compile(r"(?:(?<![最附临靠])(?:将近|接近|近|不到|不足)|\b(?:nearly|almost|close to|just under|just shy of|"
+                         r"approaching|less than))" + _MONEY_SIGN, re.I),
+    "about": re.compile(r"(?:(?<![纽预条合签节制])约|大概|\b(?:about|around|roughly|approximately)|~)" + _MONEY_SIGN, re.I),
+}
+_HEDGE_AFTER = {"over": re.compile(r"\s?(?:多|余|以上)"), "about": re.compile(r"\s?(?:左右|上下)")}
+_SPAN = re.compile(r"\s?(?:个?月|年|周|天|日|小时|分钟|季度|(?:hours?|days?|weeks?|months?|years?)\b)")
+
+
+def _hedge(text: str, n: Num) -> str:
+    before, after = text[max(0, n.start - 18):n.start], text[n.end:n.end + 8]
+    if not (n.kind or n.cur or n.scaled) and _is_date(text, n):
+        return ""  # "around 2030" is a year
+    for kind, rx in _HEDGE_BEFORE.items():
+        if rx.search(before):
+            return "" if kind == "nearly" and _SPAN.match(after) else kind
+    if re.search(r"[多余]", text[n.start:n.end]):  # 1200 多亿
+        return "over"
+    return next((kind for kind, rx in _HEDGE_AFTER.items() if rx.match(after)), "")
+
+
+def _step(n: Num) -> float:
+    """What one more in the last written place is worth: 1 for 7, 0.1 for 7.5, 100 for 1200, 1e10 for 1100 亿."""
+    tok = n.tok if _is_float(n.tok) else f"{n.value:.0f}"
+    if not float(tok):
+        return 0.0
+    zeros = len(tok) - len(tok.rstrip("0"))
+    unit = 10.0 ** -len(tok.partition(".")[2]) if "." in tok else 10.0 ** zeros
+    return unit * abs(n.value) / float(tok)
 
 
 def _finish(text: str, tok: str, value: float, scaled: bool, start: int, end: int) -> tuple[Num, int]:
@@ -283,7 +321,8 @@ def numbers(text: str, claim: bool = True) -> list[Num]:
             if not re.fullmatch(r"[a-z]+", word):
                 for m in re.finditer(re.escape(word), text):
                     out.append(Num(word, float(value), False, "times", "", m.start(), m.end()))
-    return _ranges(text, sorted(out, key=lambda n: n.start))
+    out = _ranges(text, sorted(out, key=lambda n: n.start))
+    return [replace(n, hedge=h, step=_step(n)) if (h := _hedge(text, n)) else n for n in out] if claim else out
 
 
 _POWER = re.compile(r"(?<![A-Za-z0-9.])(10|2)\s?\^\s?(-?\d{1,3})(?!\d)")
@@ -358,6 +397,26 @@ def _serious_count(text: str, n: Num) -> bool:
 
 
 def same_number(c: Num, m: Num) -> bool:
+    """The source number `m` backs the claimed number `c`: they are equal, or `c` is a fair rounding of `m`."""
+    return _equal(c, m) or bool(c.hedge) and _rounds(c, m)
+
+
+def _rounds(c: Num, m: Num) -> bool:
+    """"逾 7%" and "nearly 8%" for 7.57%: `m` lies on the side the word says, within one step of `c` in its last written
+    place ("nearly": closer to `c` than to the step below, so 7.3% is not nearly 8%), and not so far off in proportion
+    that it misleads (3.9 is not "over 3"). Fractions are left to _equal."""
+    if c.kind == "frac" or not _equal(replace(c, value=m.value), m):
+        return False  # another unit or currency
+    size = abs(c.value)
+    gap = abs(m.value) - size
+    if c.hedge == "over":
+        return 0 < gap < c.step and gap <= 0.25 * size
+    if c.hedge == "nearly":
+        return 0 < -gap <= c.step / 2 and -gap <= 0.1 * size
+    return abs(gap) <= c.step / 2 and abs(gap) <= 0.06 * size
+
+
+def _equal(c: Num, m: Num) -> bool:
     """Value, kind and currency agree. A bare number in the sentence may match a percent in the source, never the
     other way round; a currency on only one side is not a conflict ("$1.2bn" vs "1.2 billion")."""
     if "frac" in (c.kind, m.kind):
@@ -779,6 +838,31 @@ def _claim_names(text: str, mat: Material, strict: bool = False) -> tuple[list[s
     return missing, found
 
 
+_MONTH = r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?"
+_DATE_BEFORE = re.compile(rf"(?:\b{_MONTH}\s?|\d[-/:])$")
+_DATE_AFTER = re.compile(rf"\s*(?:[年月日号]|(?:st|nd|rd|th)?\s{_MONTH}(?![A-Za-z])|[-/:]\d)")
+
+
+def _is_date(text: str, n: Num) -> bool:
+    """A year, a day, a month or a clock time, which no rounded count describes ("over 20" is not "Nov 21")."""
+    after = text[n.end:n.end + 16]
+    year = re.fullmatch(r"(?:19|20)\d\d", n.tok) and "," not in text[n.start:n.end]
+    return bool(_DATE_AFTER.match(after) or _DATE_BEFORE.search(text[max(0, n.start - 12):n.start])
+                or year and not _MEASURE.match(after))
+
+
+def _same_place(text: str, n: Num, m: Num, mat: Material) -> bool:
+    """A rounded number fits more source numbers than an exact one, so more is asked of them: a count is backed only by
+    a count, and the source sentence has to share something else with the claim, a name or another number. A claim with
+    nothing else to share passes."""
+    if not (n.kind or n.cur or n.scaled) and (m.kind or m.cur or _is_date(mat.text, m)):
+        return False
+    lo, hi = _clause(mat.text, m.start, _SENT_RX)
+    others = [x for x in numbers(text) if x.checked and x.start != n.start]
+    keys = _claim_names(text, mat)[1]
+    return not (others or keys) or _shares_anchor(mat.text[lo:hi], others, keys)
+
+
 def check_numbers(sentence: str, mat: Material, bind: bool = True) -> list[Issue]:
     text = norm(sentence)
     issues = []
@@ -795,8 +879,8 @@ def check_numbers(sentence: str, mat: Material, bind: bool = True) -> list[Issue
         if not cands:
             issues.append(Issue("number", label, "not in the sources"))
             continue
-        if not bind:
-            continue
+        if not bind and any(_equal(n, m) for m in cands):
+            continue  # a rounded number has more to match, so what it describes is compared even here
         cd = _direction(text, n)
         if _RESPECTIVELY.search(text):
             cm = frozenset()  # "营收和净利润分别增长 10% 和 20%": which metric goes with which number is positional
@@ -811,6 +895,9 @@ def check_numbers(sentence: str, mat: Material, bind: bool = True) -> list[Issue
         reasons = []
         ok = False
         for m in cands:
+            if not _equal(n, m) and not _same_place(text, n, m, mat):
+                reasons.append("the sources have a number that rounds to it, but about something else")
+                continue
             mm = _metrics(mat.text, m, both_sides=True)
             if _metrics_conflict(cm, mm):
                 reasons.append(f"the sources give it for {'/'.join(sorted(mm))}, not {'/'.join(sorted(cm))}")

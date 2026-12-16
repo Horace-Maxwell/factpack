@@ -109,9 +109,7 @@ and have not been measured since the guards were rebuilt in 0.3.
 Anyone, human or agent, can add one: the idea, why it helps the reader, what it would replace, and the evidence so far.
 The maintainer accepts it (it moves into the sections above) or declines it (one line below, with the reason).
 
-- **Let the guards read "over 7%" and "nearly 8%".** When the source says 7.57%, both are true and both are cut today, on
-  cards and cover lines alike. Evidence: 1 of 124 past cover lines. Needs `factpack eval guards` before and after, since
-  it loosens how numbers are read.
+None open.
 
 Declined, so that nobody spends time on them again: a ChatGPT plugin or hosted MCP server (the store's rules exclude the
 daily brief; the command line and the agent skill cover the rest), and publishing the maintainer's own daily edition.
@@ -120,6 +118,9 @@ daily brief; the command line and the agent skill cover the rest), and publishin
 
 Newest first. Only what would change how the next person works; the [changelog](CHANGELOG.md) has the rest.
 
+- **2026-12-15: an evaluation can't see what it never plants.** `factpack eval guards` showed no difference before or after
+  the guards learned "over 7%", not even while "over 20" was passing on the strength of "Nov 25": it plants no rounded
+  numbers. When you loosen a rule, plant the errors that rule could now let in.
 - **2026-12-15: ask someone who wasn't there.** A fresh agent, given only this file and the code, found in minutes that
   the cover lines skip the guards. Everyone who had worked on the pipeline had missed it.
 - **2026-12-15: a worse number can be a more honest one.** Single-source stories rose from 49% to 56% when the merge check

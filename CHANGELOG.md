@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.6.2 — 2026-12-15
+
+- **The guards read "over 7%" and "nearly 8%".** When the source says 7.57%, both are true, and both used to be cut, on
+  cards and on the cover. A number with a rounding word (逾, 超, 近, 约, 多, 余, over, more than, nearly, about…) now
+  passes when a source number lies on the side the word says, within one step of its last written digit. "Over 6%",
+  "over 8%", "nearly 7%" and a bare "7%" still fail, and "no more than 7%" is not read as "more than 7%".
+- A rounded number fits more source numbers than an exact one, so more is asked of it: the source sentence must share a
+  name or another number with the claim, a count is backed only by a count (never by a date, a year or a percentage),
+  and direction, metric, currency and company are checked on the cover lines too.
+
+Measured on 20 past editions (718 cards). Numbers in sentences the guards accept were rounded fairly, then wrongly
+("over" the next step, "nearly" the one below): fair roundings accepted went from 115 to 530 of 620, wrong ones from 197
+to 239 of 1,467. The new wrong ones are mostly articles that give two close numbers for different things.
+`factpack eval guards` is unchanged on its 4,365 published sentences; one planted error fewer of 6,737 is caught (an
+added cause). In practice this is rare: it saves the one true cover line of 124 that 0.6.1 would have cut, and none of the
+106 sentences with a rounding word that past editions dropped and whose sources can still be read.
+
 ## 0.6.1 — 2026-12-15
 
 Two fixes from reading the first three 0.6.0 editions (12-13 to 12-15).

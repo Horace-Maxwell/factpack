@@ -244,3 +244,61 @@ def test_judgment_fields_skip_cause_and_attribution():
 ])
 def test_review_cause_phrasings(sentence, source):
     assert ok(sentence, source)
+
+
+ROUND_SRC = ("The Orrin index fell 7.57% on Tuesday, its worst day in two years.\n"
+             "Kestrel reported revenue of $115.8 billion and cut 1,234 jobs.\n"
+             "Shares of Vexa lost $952 billion in market value. The storm killed 62 people.")
+
+
+@pytest.mark.parametrize("sentence, kept", [
+    ("Orrin 指数暴跌逾 7%。", True),
+    ("Orrin 指数暴跌 7% 以上。", True),
+    ("Orrin 指数暴跌近 8%。", True),
+    ("Orrin 指数暴跌约 7.6%。", True),
+    ("The Orrin index fell more than 7%.", True),
+    ("The Orrin index fell nearly 8%.", True),
+    ("Kestrel 营收逾 1100 亿美元。", True),
+    ("Kestrel 营收 1100 多亿美元。", True),
+    ("Kestrel revenue topped $110 billion.", True),
+    ("Kestrel 裁员 1200 余人。", True),
+    ("Vexa 市值蒸发近 1 万亿美元。", True),
+    ("风暴造成逾 60 人死亡。", True),
+    ("Orrin 指数暴跌 7%。", False),           # no rounding word: the number itself is wrong
+    ("Orrin 指数暴跌逾 6%。", False),         # true, but nobody rounds 7.57 to 6
+    ("Orrin 指数暴跌逾 8%。", False),         # the wrong side
+    ("Orrin 指数暴跌近 7%。", False),
+    ("Orrin 指数暴跌约 7%。", False),
+    ("Orrin 指数跌幅不超过 7%。", False),     # the opposite of 超过
+    ("The Orrin index fell no more than 7%.", False),
+    ("Orrin 指数上涨逾 7%。", False),         # everything else about it is still checked: direction…
+    ("Kestrel 净利润逾 1100 亿美元。", False),  # …metric…
+    ("Kestrel 营收逾 1100 亿欧元。", False),    # …currency…
+    ("Kestrel 裁员逾 1200%。", False),         # …unit…
+    ("Vexa 指数暴跌逾 7%。", False),           # …and whose number it is
+    ("风暴造成近 70 人死亡。", False),         # 62 is not nearly 70
+])
+def test_rounded_numbers(sentence, kept):
+    assert ok(sentence, ROUND_SRC) is kept
+
+
+def test_rounded_number_on_the_cover():
+    from factpack.grounding import Material, numbers_supported
+    mat = Material("Orrin 指数暴跌 7.57%，触发熔断。")
+    assert numbers_supported("债务担忧引爆抛售，Orrin 指数暴跌逾 7%", mat)
+    assert not numbers_supported("债务担忧消退，Orrin 指数上涨逾 7%", mat)
+    assert not numbers_supported("债务担忧引爆抛售，Orrin 指数暴跌逾 8%", mat)
+
+
+@pytest.mark.parametrize("sentence, source, kept", [
+    ("Orrin 在逾 20 个国家开店。", "Orrin now runs stores in 23 countries.", True),
+    ("Orrin 在逾 20 个国家开店。", "Orrin opened stores abroad on November 23.", False),   # a day
+    ("Orrin 在逾 20 个国家开店。", "Orrin 11 月 23 日起在海外开店。", False),
+    ("Orrin 在逾 20 个国家开店。", "Orrin opened stores abroad and grew 23%.", False),     # a percentage
+    ("Orrin 雇了逾 2000 人。", "Orrin hired 2,140 people.", True),
+    ("Orrin 雇了逾 2000 人。", "Orrin hired people in 2026.", False),                     # a year
+    ("Orrin 雇了逾 2000 人。", "Orrin hired people, a 2026 survey says.", False),
+    ("Orrin will open stores around 2030.", "Orrin will open stores in 2027.", False),
+])
+def test_a_rounded_count_is_backed_by_a_count(sentence, source, kept):
+    assert ok(sentence, source) is kept
