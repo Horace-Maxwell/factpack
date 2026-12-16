@@ -1,4 +1,4 @@
-"""Source adapters. Every adapter returns list[Item]; failures are recorded, never raised."""
+"""Source adapters, one per kind of feed, API or page. Every adapter returns list[Item]; failures are recorded, never raised."""
 from __future__ import annotations
 
 import asyncio

@@ -271,7 +271,7 @@ Etwa 100 Quellen brauchen einen selbst gehosteten [RSSHub](https://github.com/DI
 | `zh` Vereinfachtes Chinesisch | Produktion, Standard | 47 Tage mit täglichen Ausgaben, die veröffentlichte Baseline |
 | `en` Englisch | Vorschau | Renderer, Kontrollen und Demo; noch nicht an Produktionstagen gemessen |
 
-Du stellst das in den Einstellungen deiner Instanz ein (`output: {language: en}`). Quellen können in jeder Sprache sein: Zahlen werden sprachübergreifend nach Wert abgeglichen, sodass ein englischer Satz durch eine chinesische Pressemitteilung belegt sein kann. Weitere Sprachen sind Punkt #1 der Roadmap.
+Du stellst das in den Einstellungen deiner Instanz ein (`output: {language: en}`). Quellen können in jeder Sprache sein: Zahlen werden sprachübergreifend nach Wert abgeglichen, sodass ein englischer Satz durch eine chinesische Pressemitteilung belegt sein kann. Weitere Sprachen stehen auf der Roadmap.
 
 ## 🧭 So funktioniert es
 
@@ -326,16 +326,16 @@ uv run factpack eval pairwise-prepare --a eval/runs/main --b eval/runs/my-idea -
 - [ ] **Mehr Ausgabesprachen.** Fakten einmal prüfen, dann in jeder Sprache nativ schreiben (alle EU-Sprachen, Japanisch, Koreanisch, …), und Englisch an Produktionstagen messen.
 - [ ] **Checkliste für Pflichtereignisse.** Kalender für Quartalszahlen, Konjunkturdaten und Regulierung fließen in die Redaktion ein, gezielt gegen die größten Lücken aus unserer eigenen Evaluation.
 - [ ] **Semantisches Clustering und Story-Tracking.** Mehrsprachige Embeddings und ein persistenter Story-Graph; eine Folgemeldung muss sagen, was neu ist.
-- [ ] **Belege auf Satzebene.** Jeder Satz trägt einen wörtlichen Quellenausschnitt, geprüft von einer zweiten Modellfamilie.
+- [ ] **Ein Beleg für jeden Faktensatz.** Heute tragen 71 % ihren Quellsatz; die übrigen sollen ihn auch bekommen, geprüft von einer zweiten Modellfamilie.
 - [ ] **„Was denken die Leute?“** Für jede Meldung oder Frage: die verschiedenen Standpunkte in öffentlichen Kommentaren und wie viele Menschen jeweils dahinterstehen, ausschließlich auf Basis offizieller Plattform-APIs.
-- [ ] **Zeitgesteuertes Deployment über GitHub Actions und ein durchsuchbares Web-Archiv.**
+- [ ] **Ein durchsuchbares Web-Archiv.**
 
 ## ❓ FAQ
 
 <details>
 <summary><b>Kann FactPack auf Englisch oder in anderen Sprachen ausgeben?</b></summary>
 
-Für Englisch ja, als Vorschau: Setze `output.language: en`. Renderer, Kontrollen und Demo unterstützen es, aber an Produktionstagen wurde es noch nicht gemessen. Vereinfachtes Chinesisch ist der Standard in Produktion. Weitere Sprachen sind Punkt #1 der Roadmap.
+Für Englisch ja, als Vorschau: Setze `output.language: en`. Renderer, Kontrollen und Demo unterstützen es, aber an Produktionstagen wurde es noch nicht gemessen. Vereinfachtes Chinesisch ist der Standard in Produktion. Weitere Sprachen stehen auf der Roadmap.
 
 </details>
 

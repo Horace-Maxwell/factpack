@@ -2,6 +2,11 @@
 
 Guidance for AI coding agents (Claude Code, Codex, Cursor, …) working in this repository.
 
+**Read [COMPASS.md](COMPASS.md) first**: what FactPack is for, how it fits together, the few fixed points, what is open
+to invention, and what comes next. This file is the practical part: commands, layout and rules. Before you call a change
+done, ask whether it made anything in COMPASS.md untrue or taught something the next agent should know, and update it in
+the same change.
+
 ## Setup and checks
 
 ```bash
@@ -12,19 +17,15 @@ uv run factpack demo          # end-to-end, offline, no key: must print "6/6 gua
 uv run factpack demo --lang zh
 ```
 
-All three must pass before you call a change done.
+All of them must pass before you call a change done.
 
 ## Layout
 
-- `src/factpack/`: the package. `pipeline.py` drives one edition; `editorial.py` holds triage, editor and card
-  writing; `grounding.py` the deterministic guards (numbers, names, quotes) every model sentence passes through;
-  `polish.py` the last pass over a built edition (repeats, hollow cards, field hygiene, the one-minute version);
-  `render.py` the chat and Markdown editions; `i18n.py` the output-language labels;
-  `check.py` the standalone `factpack check`; `demo/` the offline demo and its fictional fixture; `run.py` the
-  self-recovering daily run (`factpack run`, called every few minutes); `ops.py` `factpack doctor` and
-  `factpack schedule`.
+- `src/factpack/`: the package. The map of its modules is in [COMPASS.md](COMPASS.md), generated from their docstrings;
+  a new module needs a docstring and a place in `scripts/compass.py`.
 - `src/factpack/defaults/`: shipped settings, the source catalog and prompts. A user's own settings live in their
   instance directory (`$FACTPACK_INSTANCE`), never here.
+- `scripts/compass.py`: rewrites the generated part of COMPASS.md and checks the rest (the tests run it too).
 - `eval/`: golden days, the baseline report and the eval harness docs. `eval/runs/` is git-ignored.
 - `skills/factpack/SKILL.md`: the agent skill (source of truth for agent-facing usage); `.claude-plugin/` and
   `.codex-plugin/` package it.
@@ -45,4 +46,5 @@ All three must pass before you call a change done.
   host matched by substring.
 - No real collected news in this repository: no digests, cards or archive content. The demo uses fictional
   publishers on `.example` domains.
-- Keep plugin and skill versions equal to `pyproject.toml` (a test checks this).
+- Keep plugin and skill versions equal to `pyproject.toml` (a test checks this). A new minor version also needs
+  COMPASS.md reread and its review line updated; the tests fail until it is.

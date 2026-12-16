@@ -271,7 +271,7 @@ About 100 sources need a self-hosted [RSSHub](https://github.com/DIYgod/RSSHub) 
 | `zh` Simplified Chinese | production, default | 47 days of daily editions, the published baseline |
 | `en` English | preview | renderer, guards and demo; not yet measured on production days |
 
-Set it in your instance settings (`output: {language: en}`). Sources can be in any language: numbers are matched by value across languages, so an English sentence can be grounded in a Chinese press release. More languages are roadmap item #1.
+Set it in your instance settings (`output: {language: en}`). Sources can be in any language: numbers are matched by value across languages, so an English sentence can be grounded in a Chinese press release. More languages are on the roadmap.
 
 ## 🧭 How it works
 
@@ -326,16 +326,16 @@ uv run factpack eval pairwise-prepare --a eval/runs/main --b eval/runs/my-idea -
 - [ ] **More output languages.** Verify facts once, then write natively per locale (all EU languages, Japanese, Korean, …), and measure English on production days.
 - [ ] **Must-cover checklist.** Earnings, macro and regulatory calendars feed the editor, aimed at the biggest misses in our own eval.
 - [ ] **Semantic clustering and story tracking.** Multilingual embeddings and a persistent story graph; a follow-up must say what's new.
-- [ ] **Sentence-level evidence.** Every sentence carries a verbatim source span, checked by a second model family.
+- [ ] **Evidence for every fact sentence.** 71% carry their source sentence today; the rest should too, checked by a second model family.
 - [ ] **"What do people think?"** For any story or question: the distinct views in public comments and how many people hold each, built only on official platform APIs.
-- [ ] **Scheduled GitHub Actions deployment, and a searchable web archive.**
+- [ ] **A searchable web archive.**
 
 ## ❓ FAQ
 
 <details>
 <summary><b>Can FactPack output in English or other languages?</b></summary>
 
-Yes for English, as a preview: set `output.language: en`. The renderer, the guards and the demo support it, but it hasn't been measured on production days yet. Simplified Chinese is the production default. More languages are roadmap item #1.
+Yes for English, as a preview: set `output.language: en`. The renderer, the guards and the demo support it, but it hasn't been measured on production days yet. Simplified Chinese is the production default. More languages are on the roadmap.
 
 </details>
 

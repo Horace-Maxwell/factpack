@@ -1,6 +1,7 @@
 # Contributing
 
-Thanks for helping make FactPack better.
+Thanks for helping make FactPack better. [COMPASS.md](COMPASS.md) says what it is for, where it is going and what is
+open to invention; add an idea under its Proposals.
 
 ## Setup
 
@@ -23,6 +24,9 @@ The maintainer's frozen pools contain private brief content and are not publishe
 3. For larger changes, also run a blinded A/B (`pairwise-prepare` → judge → `pairwise-score`).
 
 Merge rule (same as [eval/README.en.md](eval/README.en.md)): B wins ≥ 60% of the decided blinded comparisons (ties excluded), and no tracked metric regresses: must-cover recall, the unsupported-sentence rate, unlabelled cross-day repeats and the single-source share.
+
+A change that trades one of these for something better on purpose can still merge: say what it costs and what it buys,
+and the maintainer decides.
 
 `eval/runs/` holds fetched article text and private content. It is git-ignored; don't commit it.
 

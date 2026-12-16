@@ -17,14 +17,17 @@ fetch (defaults/sources*.yaml) ─► fresh_items ─► pool.json.gz ─► clu
    └ cache/<day>/        (freshness,      (frozen input)  (CJK-aware   (heuristic    (section,     (slug, URL,
                           cross-day URL)                   Jaccard)     pre-rank)     importance)   title sim)
                                                                                                       │
- digest.json ◄─ wrap ◄─ grounded() ◄─ write_cards ◄─ enrich (full text) ◄─ enforce ◄─ LLM editor ◄────┘
-     │         (cover,  (numbers,     (LLM, batched)  (trafilatura,          (quotas,   (lineup,
-     │          take)    quotes)                       text cache)            diversity) headline)
+ polish ◄─ wrap ◄─ grounded() ◄─ write_cards ◄─ enrich (full text) ◄─ enforce ◄─ LLM editor ◄─────────┘
+     │    (cover,  (numbers,     (LLM, batched)  (trafilatura,          (quotas,   (lineup,
+     ▼     take)    names, quotes)                text cache)            diversity) headline)
+ digest.json
      ├─► render: Discord brief · WhatsApp · full Markdown ─► deliver (OpenClaw) ─► seen.sqlite
      └─► archive: git repo (md/json/jsonl, RSS, indexes, weekly/monthly) · Obsidian · evolve (self-maintenance)
 ```
 
 ## Modules
+
+The main ones in detail. [COMPASS.md](../COMPASS.md) has one line for every module, generated from the code.
 
 | Module | Responsibility |
 |---|---|

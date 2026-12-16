@@ -1,4 +1,4 @@
-"""factpack CLI.
+"""The `factpack` command line.
 
   factpack daily [--date D] [--send | --dry-run]     build today's brief (and deliver it); safe to re-run
   factpack status [--date D]                         what exists for a day (JSON), for scripts and humans

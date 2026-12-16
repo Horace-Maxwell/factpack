@@ -1,4 +1,6 @@
-"""Browsable pages of the archive repo, rebuilt on every archive run across v1 (≤2026-10-14) + v3 days.
+"""Browsable pages of the archive repo, rebuilt on every archive run.
+
+  Covers the older v1 layout (days up to 2026-10-14) as well as v3.
 
   README.md                 overview / 月历 / 近 30 天高频主体 / 周报月报 / 导航 (between <!-- site:start/end -->)
   digests/YYYY/MM/README.md month page: calendar, one row per day, weekly/monthly reports, earnings previews

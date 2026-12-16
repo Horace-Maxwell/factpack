@@ -271,7 +271,7 @@ Environ 100 sources nécessitent un [RSSHub](https://github.com/DIYgod/RSSHub) a
 | `zh` chinois simplifié | production, par défaut | 47 jours d'éditions quotidiennes, la mesure de référence publiée |
 | `en` anglais | préversion | rendu, garde-fous et démo ; pas encore mesuré sur des jours de production |
 
-Le réglage se fait dans les paramètres de votre instance (`output: {language: en}`). Les sources peuvent être dans n'importe quelle langue : les nombres sont comparés par valeur d'une langue à l'autre, si bien qu'une phrase en anglais peut s'appuyer sur un communiqué de presse en chinois. L'ajout d'autres langues est le point n° 1 de la feuille de route.
+Le réglage se fait dans les paramètres de votre instance (`output: {language: en}`). Les sources peuvent être dans n'importe quelle langue : les nombres sont comparés par valeur d'une langue à l'autre, si bien qu'une phrase en anglais peut s'appuyer sur un communiqué de presse en chinois. L'ajout d'autres langues figure sur la feuille de route.
 
 ## 🧭 Fonctionnement
 
@@ -326,16 +326,16 @@ uv run factpack eval pairwise-prepare --a eval/runs/main --b eval/runs/my-idea -
 - [ ] **Davantage de langues de sortie.** Vérifier les faits une seule fois, puis rédiger nativement dans chaque langue (toutes les langues de l'UE, japonais, coréen, …), et mesurer l'anglais sur des jours de production.
 - [ ] **Liste des incontournables.** Les calendriers de publication des résultats, macroéconomiques et réglementaires alimentent le rédacteur en chef, pour cibler les plus gros ratés relevés par notre propre évaluation.
 - [ ] **Regroupement sémantique et suivi des sujets.** Embeddings multilingues et graphe de sujets persistant ; une suite doit dire ce qui est nouveau.
-- [ ] **Preuves au niveau de la phrase.** Chaque phrase s'accompagne d'un extrait verbatim de la source, vérifié par une seconde famille de modèles.
+- [ ] **Une preuve pour chaque phrase factuelle.** Aujourd'hui, 71 % d'entre elles affichent leur phrase source ; les autres devraient aussi l'avoir, vérifiée par une seconde famille de modèles.
 - [ ] **« Qu'en pensent les gens ? »** Pour tout sujet ou toute question : les points de vue distincts exprimés dans les commentaires publics et le nombre de personnes qui partagent chacun d'eux, en s'appuyant uniquement sur les API officielles des plateformes.
-- [ ] **Déploiement planifié via GitHub Actions, et archive web consultable.**
+- [ ] **Une archive web consultable.**
 
 ## ❓ FAQ
 
 <details>
 <summary><b>FactPack peut-il produire ses bulletins en anglais ou dans d'autres langues ?</b></summary>
 
-Oui pour l'anglais, en préversion : définissez `output.language: en`. Le rendu, les garde-fous et la démo le prennent en charge, mais il n'a pas encore été mesuré sur des jours de production. Le chinois simplifié est la langue par défaut en production. L'ajout d'autres langues est le point n° 1 de la feuille de route.
+Oui pour l'anglais, en préversion : définissez `output.language: en`. Le rendu, les garde-fous et la démo le prennent en charge, mais il n'a pas encore été mesuré sur des jours de production. Le chinois simplifié est la langue par défaut en production. L'ajout d'autres langues figure sur la feuille de route.
 
 </details>
 

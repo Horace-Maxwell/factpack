@@ -321,7 +321,7 @@ def edition(skin: str) -> tuple[Svg, str, str]:
     d.node(col(2), cy, 112, 64, "Quotas", "limits · dedup")
     d.node(col(3), my, 112, 64, "Card writers", "full text → cards", kind="model")
     d.node(col(4), cy, 112, 64, "Guards", "cuts unsupported", kind="focal")
-    d.node(col(5), cy, 112, 64, "Publish", "digest → chat")
+    d.node(col(5), cy, 112, 64, "Publish", "polish → chat")
 
     d.callout(44, 332, ["each day's input is frozen, so a change can be replayed on it"],
               "M 140,318 Q 112,300 100,276", (100, 274))

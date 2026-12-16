@@ -271,7 +271,7 @@ Unas 100 fuentes necesitan un [RSSHub](https://github.com/DIYgod/RSSHub) autoalo
 | `zh` chino simplificado | producción, predeterminado | 47 días de ediciones diarias, la línea base publicada |
 | `en` inglés | versión preliminar | renderizador, salvaguardas y demo; aún no se ha medido en días de producción |
 
-Configúralo en los ajustes de tu instancia (`output: {language: en}`). Las fuentes pueden estar en cualquier idioma: las cifras se comparan por valor entre idiomas, así que una frase en inglés puede basarse en un comunicado de prensa en chino. Añadir más idiomas es el punto n.º 1 de la hoja de ruta.
+Configúralo en los ajustes de tu instancia (`output: {language: en}`). Las fuentes pueden estar en cualquier idioma: las cifras se comparan por valor entre idiomas, así que una frase en inglés puede basarse en un comunicado de prensa en chino. Añadir más idiomas está en la hoja de ruta.
 
 ## 🧭 Cómo funciona
 
@@ -326,16 +326,16 @@ uv run factpack eval pairwise-prepare --a eval/runs/main --b eval/runs/my-idea -
 - [ ] **Más idiomas de salida.** Verificar los hechos una sola vez y después redactar de forma nativa para cada idioma (todos los idiomas de la UE, japonés, coreano, …), y medir el inglés en días de producción.
 - [ ] **Lista de eventos imprescindibles.** Calendarios de resultados empresariales, macroeconómicos y regulatorios que alimenten al editor, para atacar los mayores fallos de nuestra propia evaluación.
 - [ ] **Agrupamiento semántico y seguimiento de noticias.** Embeddings multilingües y un grafo persistente de noticias; un seguimiento debe decir qué hay de nuevo.
-- [ ] **Evidencia a nivel de frase.** Cada frase lleva un fragmento literal de la fuente, comprobado por una segunda familia de modelos.
+- [ ] **Evidencia para cada frase factual.** Hoy el 71 % lleva su frase de la fuente; el resto también debería llevarla, comprobada por una segunda familia de modelos.
 - [ ] **"¿Qué opina la gente?"** Para cualquier noticia o pregunta: las distintas opiniones de los comentarios públicos y cuántas personas comparten cada una, usando solo las API oficiales de las plataformas.
-- [ ] **Despliegue programado con GitHub Actions y un archivo web con búsqueda.**
+- [ ] **Un archivo web con búsqueda.**
 
 ## ❓ Preguntas frecuentes
 
 <details>
 <summary><b>¿Puede FactPack generar la salida en inglés o en otros idiomas?</b></summary>
 
-En inglés sí, como versión preliminar: define `output.language: en`. El renderizador, las salvaguardas y la demo lo admiten, pero todavía no se ha medido en días de producción. El chino simplificado es el idioma predeterminado y el que se usa en producción. Añadir más idiomas es el punto n.º 1 de la hoja de ruta.
+En inglés sí, como versión preliminar: define `output.language: en`. El renderizador, las salvaguardas y la demo lo admiten, pero todavía no se ha medido en días de producción. El chino simplificado es el idioma predeterminado y el que se usa en producción. Añadir más idiomas está en la hoja de ruta.
 
 </details>
 

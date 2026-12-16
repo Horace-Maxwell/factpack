@@ -1,1 +1,2 @@
-See [AGENTS.md](AGENTS.md) for setup, layout and rules.
+@AGENTS.md
+@COMPASS.md

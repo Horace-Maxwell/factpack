@@ -1,4 +1,4 @@
-"""Weekly / monthly summaries for the archive repo .
+"""Weekly / monthly summaries for the archive repo.
 
   uv run factpack summaries [--period 2026-W45 | 2026-10] [--no-llm] [--force] [--no-push]
 
