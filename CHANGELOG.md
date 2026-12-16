@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.6.1 — 2026-12-15
+
+Two fixes from reading the first three 0.6.0 editions (12-13 to 12-15).
+
+- **The cover lines are checked.** The day's one-line theme and the AI section's line were cleaned but not checked; now
+  their numbers and names must be on the cards, like the take and the one-minute lines. A line that fails gives way to
+  the editor's own, if that passes, or is left out. When the wrap-up call fails, the editor's theme, one-minute lines
+  and calendar used to go out unchecked; they are checked too. On 62 past editions, 1 of 124 lines would have failed:
+  "over 7%" for a fall of 7.57%, which is true, but the guards don't read "over" yet.
+- **The same event merges again when its subject has two names.** 0.6.0's merge check refused 68 merges in three days.
+  Read one by one, 56 were right and 12 were the same event: a country and its county, a central bank and its nickname,
+  one company in two languages. Now the triage entity always counts; when the entity table doesn't know a subject, the
+  headlines decide, by what they share beyond the words of their kind (funding, valuation, revenue…); and a story may
+  match any report already in the event. On the 68 headline pairs this lets 11 of the 12 merge and none of the 56. Of 96,438 other pairs of
+  cards from the same day, 9 would pass if triage also gave them one event name.
+- **Two funding rounds are not one story.** Headlines that were alike only in their form ("raises… at a valuation of…")
+  could still merge, in Chinese and in English. They can't now; none of the 184 true matches checked (headline pairs
+  from the same card) is lost.
+- Oracle, SoftBank and the Reserve Bank of Australia join the entity table, so the archive gets pages for them once they
+  have enough stories.
+
+The share of single-source stories rose from 49% (12-01 to 12-12) to 56% under 0.6.0. Correct refusals explain it: about
+12 of those 155 cards would otherwise have shown a source that was about another story.
+
 ## 0.6.0 — 2026-12-11
 
 Sources a card cites, and the details 0.5.0 still missed on a real edition (12-11, read in full).

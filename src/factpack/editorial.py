@@ -154,15 +154,16 @@ def _entity_matcher():
     return load_entities()[0]
 
 
-def _subjects(c: Cluster) -> set[str]:
-    """Who the story is about, as entity-table names (aliases in any language), plus the triage entity itself."""
+def _subjects(c: Cluster) -> tuple[set[str], set[str]]:
+    """Who the story is about: the names the entity table knows (aliases in any language), and those plus the triage
+    entity, which is free text and may be a name the table doesn't have."""
     m = _entity_matcher()
     text = f"{c.title_zh} {c.lead.title} {c.entity}"
-    found = {name for name, pat in m.patterns if pat.search(text)}
+    known = {name for name, pat in m.patterns if pat.search(text)}
     e = (c.entity or "").strip().lower()
-    if e and not found:
-        found.add(m.canon.get(e, e))
-    return found
+    if e in m.canon:
+        known.add(m.canon[e])
+    return known, known | ({m.canon.get(e, e)} if e else set())
 
 
 _STOP = {"the", "and", "for", "with", "from", "that", "this", "into", "after", "over", "says", "said", "will", "have",
@@ -173,10 +174,23 @@ def _words(title: str) -> set[str]:
     return {w for w in re.findall(r"[a-z][a-z0-9]{2,}", (title or "").lower()) if w not in _STOP}
 
 
+# What kind of story a headline tells, not which one: two startups' funding rounds share most of these words.
+_FORM = re.compile(r"融资|估值|营收|收入|利润|财报|季度|同比|环比|[百千万亿]+|美元|人民币|元|收购|完成|发布|推出|上线|开源|模型|参数|激活|任务|成本"
+                   r"|宣布|公布|表示|首次|首个|最大|最新|新增|全球|一句话|生成|公司|人工智能|轮|\d+(?:\.\d+)?%?"
+                   r"|\b(?:ai|raises?|funding|valuation|round|revenue|billion|million|launch(?:es)?|releases?|models?|series)\b", re.I)
+
+
+def _story_words(title: str) -> set[str]:
+    """What a headline says beyond its form: English words, and character pairs within each run of Chinese."""
+    t = _FORM.sub("|", title or "")
+    return _words(t) | {run[i:i + 2] for run in re.findall(r"[\u4e00-\u9fff]+", t) for i in range(len(run) - 1)}
+
+
 def compatible(a: Cluster, b: Cluster) -> bool:
     """A merge is refused when the two stories are plainly about different subjects (one startup's funding round is
-    not another's; an Iran tanker strike is not a Russian lab explosion). Unknown subjects never block a merge, and
-    neither does an error here."""
+    not another's; an Iran tanker strike is not a Russian lab explosion). When the entity table doesn't know one of
+    the subjects (a province, a central bank's nickname), the headlines have to share the story itself. A story with
+    no subject never blocks a merge, and neither does an error here."""
     try:
         return _compatible(a, b)
     except Exception:  # noqa: BLE001 - a bug in this check must never stop the edition
@@ -187,29 +201,39 @@ def compatible(a: Cluster, b: Cluster) -> bool:
 def _compatible(a: Cluster, b: Cluster) -> bool:
     if canonical_url(a.lead.url) == canonical_url(b.lead.url):
         return True
-    if a.title_zh and b.title_zh and title_sim(a.title_zh, b.title_zh) >= 0.3:
+    story_a, story_b = (_story_words(c.title_zh or c.lead.title) for c in (a, b))
+    shared = story_a & story_b
+    if shared and a.title_zh and b.title_zh and title_sim(a.title_zh, b.title_zh) >= 0.3:  # alike beyond their form
         return True
-    wa, wb = _words(a.lead.title), _words(b.lead.title)
+    wa, wb = (_words(_FORM.sub("|", c.lead.title or "")) for c in (a, b))
     if len(wa & wb) >= 2 and len(wa & wb) / min(len(wa), len(wb)) >= 0.3:  # the English headlines share the story
         return True
-    sa, sb = _subjects(a), _subjects(b)
-    return not (sa and sb and not (sa & sb))
+    (known_a, all_a), (known_b, all_b) = _subjects(a), _subjects(b)
+    if not all_a or not all_b or all_a & all_b:
+        return True
+    if known_a and known_b:
+        return False
+    return len(shared) >= 3 and len(shared) / min(len(story_a), len(story_b)) >= 0.35
 
 
 def merge_events(clusters: list[Cluster], rejected: list[list[str]] | None = None) -> list[Cluster]:
     """Union same-event clusters (LLM slug, fuzzy slug, same lead URL, similar Chinese title). Cross-language safe.
-    Merges between stories about different subjects are refused and listed in `rejected`."""
+    Merges between stories about different subjects are refused and listed in `rejected`; a story has to fit one of
+    those already in the event, not only its first (the third report of a quake may name just the town)."""
     clusters = sorted(clusters, key=lambda c: (c.importance, len(c.domains)), reverse=True)
     out: list[Cluster] = []
+    members: dict[str, list[Cluster]] = {}
     for c in clusters:
         head = next((h for h in out if _same_event(h, c)), None)
-        if head is not None and not compatible(head, c):
+        if head is not None and not any(compatible(m, c) for m in members[head.id]):
             if rejected is not None:
                 rejected.append([head.title_zh or head.lead.title, c.title_zh or c.lead.title])
             head = None
         if head is None:
             out.append(c)
+            members[c.id] = [c]
         else:
+            members[head.id].append(c)
             head.items.extend(c.items)
             head.importance = max(head.importance, c.importance)
     return out
@@ -619,6 +643,19 @@ def wrap(settings: Settings, llm: LLM, plan: Plan, cards: dict[str, dict[str, An
                                  "body": cards.get(i, {}).get("body", ""), "why": cards.get(i, {}).get("why", ""),
                                  "next": cards.get(i, {}).get("next", ""), "importance": by_id[i].importance,
                                  "followup": plan.followups.get(i, "")}, ensure_ascii=False) for i in ids)
+    # the cover lines may only use numbers and names the (already grounded) cards state
+    card_text = {i: " ".join(str(cards.get(i, {}).get(k) or "") for k in ("title_zh", "lede", "body", "why", "context",
+                                                                          "next")) for i in ids}
+    card_nums = {i: Material(t) for i, t in card_text.items()}
+    all_nums = Material(" \n".join(card_text.values()))
+
+    def nums_ok(text: str, pool: Material) -> bool:
+        return numbers_supported(text, pool) and not check_names(text, pool)
+
+    # the editor wrote its own cover before there were cards; it stands in when the wrap-up fails, so it is checked too
+    plan.theme, plan.ai_theme = (t if nums_ok(t, all_nums) else "" for t in (plan.theme, plan.ai_theme))
+    plan.guide = [g for g in plan.guide if nums_ok(g["judgment"], card_nums.get(g["id"], Material("")))]
+    plan.risks = [x for x in plan.risks if nums_ok(x, all_nums)]
     try:
         r = llm.json("editor", system_prompt(settings), prompt("wrap", cards=rows), max_tokens=3000)
     except LLMFatal:
@@ -630,21 +667,13 @@ def wrap(settings: Settings, llm: LLM, plan: Plan, cards: dict[str, dict[str, An
     valid = set(ids)
     tldr = [t for t in _rows(r, "tldr") if str(t.get("id")) in valid][:5]
     ai_first = sorted(tldr, key=lambda t: by_id[str(t["id"])].section != "ai")  # stable: AI items lead
-    # the cover lines may only use numbers and names the (already grounded) cards state
-    card_text = {i: " ".join(str(cards.get(i, {}).get(k) or "") for k in ("title_zh", "lede", "body", "why", "context",
-                                                                          "next")) for i in ids}
-    card_nums = {i: Material(t) for i, t in card_text.items()}
-    all_nums = Material(" \n".join(card_text.values()))
-
-    def nums_ok(text: str, pool: Material) -> bool:
-        return numbers_supported(text, pool) and not check_names(text, pool)
-
     plan.guide = [{"id": str(t["id"]), "judgment": line} for t in ai_first
                   if nums_ok(line := clean_llm_text(t.get("line"), cap(settings, 100)), card_nums.get(str(t["id"]), Material("")))]
     if plan.guide:
         plan.headline = plan.guide[0]["id"]
-    plan.theme = clean_llm_text(r.get("theme"), cap(settings, 80)) or plan.theme
-    plan.ai_theme = clean_llm_text(r.get("ai_theme"), cap(settings, 80)) or plan.ai_theme
+    theme, ai_theme = (clean_llm_text(r.get(k), cap(settings, 80)) for k in ("theme", "ai_theme"))
+    plan.theme = theme if theme and nums_ok(theme, all_nums) else plan.theme
+    plan.ai_theme = ai_theme if ai_theme and nums_ok(ai_theme, all_nums) else plan.ai_theme
     take = clean_llm_text(r.get("take"), cap(settings, 300))
     plan.take = take if nums_ok(take, all_nums) else ""
     plan.calendar = [{"when": clean_llm_text(c.get("when"), cap(settings, 20)), "what": what, "id": str(c.get("id") or "")}
