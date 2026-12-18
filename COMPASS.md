@@ -81,14 +81,15 @@ and have not been measured since the guards were rebuilt in 0.3.
 |---|---|---|---|
 | Must-cover events reported the same day | 64.7% | not re-measured | ≥ 85% |
 | Fact sentences their own sources don't support | 4.9% | not re-measured | ≤ 2% |
-| Stories resting on a single source | 53% | 56% (12-13 to 12-15) | ≤ 35% |
+| Stories resting on a single source | 53% | 58% (12-13 to 12-17) | ≤ 35% |
 | Old stories repeated without saying so, per day | 0.6 | 0 (polish pass rerun on 12-04 to 12-11) | 0 |
 
 **Now**
 
-- **Confirm the merge check on real days.** 0.6.1 lets the same event merge under two names; it was tested on headlines
-  only, because the saved days are on the production machine. Done when at least 9 in 10 of a real week's refusals
-  (`meta.merge_rejected`) are right, read one by one, and no card cites another story.
+- **Confirm the merge check on real days.** Read one by one, 62 of the 77 refusals of 12-13 to 12-17 were right (8 in
+  10); 0.6.3 fixes the two gaps behind most of the rest. Done when at least 9 in 10 of a real week's refusals
+  (`meta.merge_rejected`) are right and no card cites another story; `meta.editor_merged` now shows the editor's merges,
+  the other way a card gets a wrong source.
 
 **Next**
 
@@ -109,7 +110,11 @@ and have not been measured since the guards were rebuilt in 0.3.
 Anyone, human or agent, can add one: the idea, why it helps the reader, what it would replace, and the evidence so far.
 The maintainer accepts it (it moves into the sections above) or declines it (one line below, with the reason).
 
-None open.
+- **Prefer a confirmed story when an unconfirmed one is no more important** (2026-12-17). Single-source stories are 58%
+  against a goal of 35%, and the rise is selection, not merging: most are AI cards on busy days (30 of 43 on 12-15) and
+  the technology radar, single-source by design. Idea: tell the editor how many sources each candidate has and break
+  near-ties toward the confirmed one. It would replace nothing; measure it on replayed days by single-source share and by
+  what the lineup loses.
 
 Declined, so that nobody spends time on them again: a ChatGPT plugin or hosted MCP server (the store's rules exclude the
 daily brief; the command line and the agent skill cover the rest), and publishing the maintainer's own daily edition.
@@ -118,6 +123,8 @@ daily brief; the command line and the agent skill cover the rest), and publishin
 
 Newest first. Only what would change how the next person works; the [changelog](CHANGELOG.md) has the rest.
 
+- **2026-12-17: log what you will need to judge.** The editions said which merges were refused but not which the editor
+  made, nor which version wrote them, nor what left an empty calendar. Each had to be guessed. Now they are in `meta`.
 - **2026-12-15: an evaluation can't see what it never plants.** `factpack eval guards` showed no difference before or after
   the guards learned "over 7%", not even while "over 20" was passing on the strength of "Nov 25": it plants no rounded
   numbers. When you loosen a rule, plant the errors that rule could now let in.

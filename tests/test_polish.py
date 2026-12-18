@@ -184,3 +184,12 @@ def test_the_kept_twin_inherits_the_one_minute_slot():
     d["guide"], d["headline"] = [{"id": "b", "judgment": "模型开始参与造下一代模型。"}], "b"
     d = polish(d)
     assert d["guide"][0]["id"] == "a" and d["headline"] == "a"
+
+
+def test_dropped_calendar_items_are_logged():
+    d = edition([card()])
+    d["wrap"]["calendar"] = [{"when": "12-01", "what": "议息会议"}, {"when": "月底", "what": "财报"}, {"when": "11-25", "what": "已过"}]
+    d = polish(d)
+    assert [x["what"] for x in d["wrap"]["calendar"]] == ["议息会议"]
+    assert d["meta"]["polish"]["calendar_dropped"] == 2
+    assert d["meta"]["polish"]["calendar_dropped_items"] == ["月底 · 财报", "11-25 · 已过"]

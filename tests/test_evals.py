@@ -228,3 +228,5 @@ def test_a_polish_failure_never_stops_the_edition(monkeypatch, tmp_path):
     d = pipeline.edit(config.load(), pool, FakeLLM(), tmp_path, lambda n: timings.setdefault(n, 0.0), timings, {},
                       generated_at=now)
     assert d["cards"] and d["meta"]["polish"]["error"].startswith("bug in the last pass")
+    import factpack
+    assert d["meta"]["engine"] == factpack.__version__

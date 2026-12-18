@@ -81,3 +81,21 @@ def test_links_into_an_official_site_are_named_and_labelled_by_it():
     assert official_name("https://openai.com/index/some-post", places) == "OpenAI News"
     assert official_name("https://github.com/someone/some-repo", places) is None
     assert official_name("https://huggingface.co/blog/someone/post", places) is None
+
+
+def test_same_event_when_triage_names_the_parent_body():
+    # triage called one "EU" and the other "Vexa"; both headlines name Vexa and the fine
+    fine_a = cluster("欧盟罚 Vexa 19 亿欧元，要求关闭无限滚动", entity="EU")
+    fine_b = cluster("Vexa 被罚 19 亿欧元并被要求停止成瘾性设计", entity="Vexa", url="https://b.example/y")
+    assert compatible(fine_a, fine_b) and compatible(fine_b, fine_a)
+    # the name alone is not enough: another Vexa story the same day stays apart
+    other = cluster("Vexa 发布新款推荐算法", entity="Vexa", url="https://c.example/z")
+    assert not compatible(fine_a, other)
+    # "AI" says nothing about which story it is
+    assert not compatible(cluster("报告称 AI 致入门岗位流失", entity="Orrin Labs"),
+                          cluster("Orrin Labs 发布 AI 招聘工具", entity="AI", url="https://b.example/y"))
+
+
+def test_two_countries_named_together_count_as_both():
+    assert compatible(cluster("商务部：中美落实经贸磋商延期安排", entity="商务部"),
+                      cluster("中国释放延长中美贸易休战信号", entity="China", url="https://b.example/y"))

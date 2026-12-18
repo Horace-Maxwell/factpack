@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any, Callable
 from zoneinfo import ZoneInfo
 
+from . import __version__
 from .config import Settings
 from .editorial import editor, enrich, merge_events, triage, wrap, write_cards
 from .llm import LLM
@@ -46,8 +47,9 @@ def edit(settings: Settings, pool: Pool, llm: LLM, out_dir: Path, lap: Callable[
     lap("triage")
 
     rejected: list[list[str]] = []
+    editor_merged: list[list[str]] = []  # every merge the editor made, so a week of them can be read
     events = merge_events(kept, rejected)
-    plan, events = editor(settings, llm, events, pool.recent_heads, rejected)
+    plan, events = editor(settings, llm, events, pool.recent_heads, rejected, editor_merged)
     by_id = {c.id: c for c in events}
     chosen = [by_id[i] for i in plan.ordered_ids()]
     lap("editor")
@@ -72,7 +74,8 @@ def edit(settings: Settings, pool: Pool, llm: LLM, out_dir: Path, lap: Callable[
         "items_fetched": fm.get("items_fetched"), "items_fresh": len(pool.items), "filter": fm.get("filter", {}),
         "clusters": len(clusters), "triage_pool": len(pool_), "triage_kept": len(kept), "events": len(events),
         "selected": len(chosen), "cards_llm": len(cards), "editor_fallback": plan.used_fallback,
-        "llm": llm.stats.as_dict(), "timings_s": timings, "merge_rejected": rejected[:50],
+        "llm": llm.stats.as_dict(), "timings_s": timings, "merge_rejected": rejected[:50], "editor_merged": editor_merged[:50],
+        "engine": __version__,  # which release wrote this edition
     }
     digest = build_digest(settings, pool.day, plan, by_id, cards, meta)
     # last pass over what the reader sees: hollow cards, repeats, empty fields, the one-minute version, spacing
