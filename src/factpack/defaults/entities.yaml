@@ -1,5 +1,6 @@
 # 主体索引（indexes/by-entity/）用的名单：v3 卡片没有 entity 字段，按标题/导语里出现的别名归类。
 # 每项：页面名 → 别名列表。英文别名按整词匹配（不区分大小写），中文按子串匹配。v1（≤2026-10-14）沿用其 entity 字段。
+# 两国并称（中美、俄乌）算作两国各自的别名。
 # 新增主体直接在这里加一行，下次归档自动生成页面（全周期 ≥ min_mentions 条才建页）。
 min_mentions: 5
 entities:
@@ -46,15 +47,15 @@ entities:
   Reserve Bank of Australia: [Reserve Bank of Australia, RBA, 澳洲央行, 澳洲联储, 澳大利亚央行, 澳大利亚联储]
   U.S. Treasury: [U.S. Treasury, Treasury Department, 美国财政部]
   Trump: [Trump, 特朗普]
-  United States: [United States, U.S., 美国, 白宫, White House]
-  China: [China, 中国]
-  European Union: [European Union, EU, 欧盟]
-  Iran: [Iran, 伊朗, 霍尔木兹]
-  Israel: [Israel, 以色列]
-  Russia: [Russia, 俄罗斯, 普京, Putin]
-  Ukraine: [Ukraine, 乌克兰]
-  Japan: [Japan, 日本]
-  India: [India, 印度]
+  United States: [United States, U.S., 美国, 白宫, White House, 中美, 美中, 美俄, 美伊, 美日, 美欧]
+  China: [China, 中国, 中美, 美中, 中俄, 中日, 中欧, 中印]
+  European Union: [European Union, EU, 欧盟, 中欧, 美欧]
+  Iran: [Iran, 伊朗, 霍尔木兹, 美伊, 以伊]
+  Israel: [Israel, 以色列, 以伊]
+  Russia: [Russia, 俄罗斯, 普京, Putin, 中俄, 美俄, 俄乌]
+  Ukraine: [Ukraine, 乌克兰, 俄乌]
+  Japan: [Japan, 日本, 中日, 美日]
+  India: [India, 印度, 中印]
   UK: [United Kingdom, Britain, 英国]
   CISA: [CISA]
   UBS: [UBS, 瑞银]

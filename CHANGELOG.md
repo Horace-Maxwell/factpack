@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.6.3 — 2026-12-17
+
+From reading every merge the check refused in the first five 0.6.x editions (77, 12-13 to 12-17), one by one: 62 were
+right, 15 were the same event. Most of the 15 came from two gaps, both fixed.
+
+- **A story's subject can be named differently in two copies of it.** Triage may call a regulator's fine on a company
+  "the regulator" in one copy and "the company" in the other. When a subject the entity table doesn't know appears in the
+  other story's headlines, and the headlines share a number or two more words of the story, the merge goes through. A
+  name alone is not enough, and a broad subject ("AI", "chips", "research") never counts.
+- **Two countries named together count as both.** 中美, 俄乌, 美伊 and the like are aliases of each country they name.
+- **The editor merges only copies of one event.** Its prompt said to merge "other angles" of a story line into one item,
+  which made the merged stories cite each other's sources. Now it picks the most important angle and leaves the rest out.
+- **More is logged in each edition**, so the next check can be read instead of guessed: `meta.engine` (the version that
+  wrote it), `meta.editor_merged` (every merge the editor made) and `meta.polish.calendar_dropped_items` (what left the
+  calendar, and why it might be empty).
+
+Measured on the 77 refusals, with each headline's lead name as its subject: same-event pairs merged went from 11 to 13 of
+15, different-event pairs refused stayed at 57 of 62. Across 21,093 pairs of cards that went out on the same day
+(12-04 to 12-17), the change allows no merge that was refused before.
+
 ## 0.6.2 — 2026-12-15
 
 - **The guards read "over 7%" and "nearly 8%".** When the source says 7.57%, both are true, and both used to be cut, on

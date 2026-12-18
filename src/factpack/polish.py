@@ -376,9 +376,13 @@ def polish(d: dict[str, Any], recent: list[tuple[str, dict[str, Any]]] | None = 
             today = date.fromisoformat(d["date"])
         except (KeyError, ValueError):
             today = datetime.now().date()
-        before = len(w["calendar"])
+        before = list(w["calendar"])
         w["calendar"] = tidy_calendar(w["calendar"], today)
-        log["calendar_dropped"] = before - len(w["calendar"])
+        log["calendar_dropped"] = len(before) - len(w["calendar"])
+        kept = {str(x.get("what") or "") for x in w["calendar"]}
+        # what went, so a day with an empty calendar can be read: undated, already past, or a date we can't parse
+        log["calendar_dropped_items"] = [f'{x.get("when", "")} · {x.get("what", "")}'[:80] for x in before
+                                         if spaced(str(x.get("what") or "")) not in kept][:10]
     if w.get("numbers") and recent_numbers:
         before = len(w["numbers"])
         w["numbers"] = [n for n in w["numbers"] if re.sub(r"\s+", "", str(n.get("value"))) not in recent_numbers]

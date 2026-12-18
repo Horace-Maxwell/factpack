@@ -198,6 +198,32 @@ def compatible(a: Cluster, b: Cluster) -> bool:
         return True
 
 
+# subjects too broad to say two stories are one ("AI" is in half the headlines)
+_GENERIC_SUBJECTS = {"ai", "人工智能", "llm", "大模型", "模型", "agent", "agents", "ai agent", "智能体", "机器人", "robotics",
+                     "芯片", "chips", "startup", "startups", "初创公司", "研究", "research", "市场", "market", "markets",
+                     "政府", "government", "科技", "tech", "technology", "综合", "未明确", "n/a"}
+
+
+def _named_in(a: Cluster, b: Cluster) -> bool:
+    """`a`'s triage subject, when the entity table doesn't know it, appears in `b`'s headlines."""
+    e = (a.entity or "").strip()
+    if len(e) < 2 or e.lower() in _entity_matcher().canon or e.lower() in _GENERIC_SUBJECTS:
+        return False
+    text = f"{b.title_zh} {b.lead.title}".lower()
+    if re.search(r"[A-Za-z]", e):
+        named = re.search(r"(?<![a-z0-9])" + re.escape(e.lower()) + r"(?![a-z0-9])", text) is not None
+    else:
+        named = e in text
+    if not named:
+        return False
+    # and the headlines share something besides that name: a number, or two story words
+    ta, tb = (f"{c.title_zh} {c.lead.title}" for c in (a, b))
+    nums = set(re.findall(r"\d+(?:\.\d+)?", ta)) & set(re.findall(r"\d+(?:\.\d+)?", tb))
+    nums = {n for n in nums if n not in e}
+    words = {w for w in _story_words(ta) & _story_words(tb) if w not in e.lower()}
+    return bool(nums) or len(words) >= 2
+
+
 def _compatible(a: Cluster, b: Cluster) -> bool:
     if canonical_url(a.lead.url) == canonical_url(b.lead.url):
         return True
@@ -210,6 +236,8 @@ def _compatible(a: Cluster, b: Cluster) -> bool:
         return True
     (known_a, all_a), (known_b, all_b) = _subjects(a), _subjects(b)
     if not all_a or not all_b or all_a & all_b:
+        return True
+    if _named_in(a, b) or _named_in(b, a):  # triage called one "EU" and the other "TikTok"; both headlines say TikTok
         return True
     if known_a and known_b:
         return False
@@ -273,7 +301,8 @@ class Plan:
 
 
 def editor(settings: Settings, llm: LLM, events: list[Cluster], recent: list[str],
-           rejected: list[list[str]] | None = None) -> tuple[Plan, list[Cluster]]:
+           rejected: list[list[str]] | None = None,
+           accepted: list[list[str]] | None = None) -> tuple[Plan, list[Cluster]]:
     ranked = sorted(events, key=final_score, reverse=True)
     top = ranked[: settings["selection"]["editor_pool"]]
     # reserve slots so small sections (papers, tech) always reach the editor
@@ -326,6 +355,8 @@ def editor(settings: Settings, llm: LLM, events: list[Cluster], recent: list[str
                         continue
                     keep.items.extend(o.items)
                     merged.add(o.id)
+                    if accepted is not None:
+                        accepted.append([keep.title_zh or keep.lead.title, o.title_zh or o.lead.title])
     except LLMFatal:
         raise
     except LLMError:
