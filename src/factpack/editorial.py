@@ -267,6 +267,14 @@ def merge_events(clusters: list[Cluster], rejected: list[list[str]] | None = Non
     return out
 
 
+def confirmed(c: Cluster) -> str:
+    """How the story stands before any card is written: 多源 (two or more independent sites), 官方 (the organization's
+    own channel), or 单源 (one outlet or post the reader would have to take on trust)."""
+    if len(c.domains) >= 2:
+        return "多源"
+    return "官方" if c.lead.tier == "official" else "单源"
+
+
 def final_score(c: Cluster) -> float:
     import math
     return c.importance * 3 + c.score * 0.5 + math.log2(1 + len(c.domains)) * 2
@@ -320,6 +328,7 @@ def editor(settings: Settings, llm: LLM, events: list[Cluster], recent: list[str
     rows = "\n".join(json.dumps({
         "id": c.id, "section": c.section, "subsection": c.subsection, "importance": c.importance,
         "title_zh": c.title_zh, "title": c.lead.title, "entity": c.entity, "n_domains": len(c.domains),
+        "confirmed": confirmed(c),
         "sources": sorted({i.source_name for i in c.items})[:5], "published": c.published.strftime("%m-%d %H:%M"),
         "engagement": {k: int(v) for k, v in c.engagement.items()},
     }, ensure_ascii=False) for c in events)

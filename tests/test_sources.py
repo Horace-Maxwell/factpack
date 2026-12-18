@@ -3,7 +3,7 @@ as that organization's publication, whoever surfaced them."""
 from types import SimpleNamespace as NS
 
 from factpack import config
-from factpack.editorial import Plan, compatible, merge_events, wrap
+from factpack.editorial import Plan, compatible, confirmed, merge_events, wrap
 from factpack.llm import LLMError
 from factpack.render import official_name, official_places
 
@@ -99,3 +99,12 @@ def test_same_event_when_triage_names_the_parent_body():
 def test_two_countries_named_together_count_as_both():
     assert compatible(cluster("商务部：中美落实经贸磋商延期安排", entity="商务部"),
                       cluster("中国释放延长中美贸易休战信号", entity="China", url="https://b.example/y"))
+
+
+def test_the_editor_is_told_how_each_story_is_confirmed():
+    def story(tier, *hosts):
+        return NS(domains=set(hosts), lead=NS(tier=tier))
+    assert confirmed(story("editorial", "a.example", "b.example")) == "多源"
+    assert confirmed(story("official", "lab.example")) == "官方"
+    assert confirmed(story("editorial", "a.example")) == "单源"
+    assert confirmed(story("community", "forum.example")) == "单源"

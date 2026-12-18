@@ -21,6 +21,8 @@ The maintainer's frozen pools contain private brief content and are not publishe
    `uv run factpack replay --date D1 --date D2 --out eval/runs/<name> --label "<name>"`
 2. Run `factpack eval metrics` and `factpack eval recall` on both, and paste the summary tables into the PR.
    Recall needs a golden-day label file for the day; if you label a day of your own, follow the format in [eval/golden/README.md](eval/golden/README.md).
+   `python3 scripts/ab_replay.py --base main --test <branch> --date D1 --date D2 --out <dir>` does both steps for a
+   pushed branch, runs `main` twice to show the model's own noise, and writes `compare.md`.
 3. For larger changes, also run a blinded A/B (`pairwise-prepare` → judge → `pairwise-score`).
 
 Merge rule (same as [eval/README.en.md](eval/README.en.md)): B wins ≥ 60% of the decided blinded comparisons (ties excluded), and no tracked metric regresses: must-cover recall, the unsupported-sentence rate, unlabelled cross-day repeats and the single-source share.
