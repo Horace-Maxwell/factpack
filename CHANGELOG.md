@@ -6,8 +6,8 @@ The same edition, sooner, from less leftover code. On a saved day, run through a
 the same digest; the only difference is one source that never worked and is gone.
 
 - **Fetching takes about half the time.** Each host has its own line of feeds, still two at a time, and the longest
-  lines start first, so nothing waits at the end for one busy host. A feed that has to be retried no longer holds a place
-  while it waits, and article HTML is no longer cleaned twice.
+  lines start first, so nothing waits at the end for one busy host. Article HTML is no longer cleaned twice, and feeds
+  are read off the main loop.
 - **Articles are read independently**, robots.txt is asked for once per host, and it shares a connection with the page.
   A page that trickles in for more than 40 seconds is given up.
 - **Twelve model calls at a time instead of six** (`llm.workers`), for scoring, writing cards and the story memory.
@@ -24,8 +24,8 @@ the same digest; the only difference is one source that never worked and is gone
 **If you import FactPack's modules**, check the names above; `factpack.check` and every command are unchanged.
 
 Measured on one laptop on 2026-12-21. Fetching the default catalogue, twice each: 89 and 65 seconds before, 35 and 40
-now, with about 11,450 items either time and half the processor time (24 → 12 s). Reading the articles of two editions:
-21 and 19 seconds before, 11 and 14 now, but one slow site can still hold this up. A five-minute check with nothing to do: 0.56 →
+now, with about 11,450 items either time and half the processor time (24 → 12 s). Reading the articles of two editions,
+back to back: 21 and 19 seconds before, 17 and 9 now; single runs since took 11 to 31, as one slow site can hold this up. A five-minute check with nothing to do: 0.56 →
 0.11 s of processor time. The effect of more model calls at a time has not been timed; no model was called for this.
 
 ## 0.7.0 — 2026-12-21
