@@ -7,6 +7,7 @@ import logging
 import re
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
+from datetime import date
 from typing import Any
 
 import trafilatura
@@ -15,7 +16,9 @@ from .config import DEFAULTS_DIR, Settings
 from .llm import LLM, LLMError, LLMFatal
 from .verify import verify_cards
 from .process import Cluster
+from .fetch import Item
 from .net import DEFAULT_UA, ROBOTS, safe_get
+from .pagedate import published_day, stamped_day
 from .grounding import SENT_SPLIT, Material, check_names, check_sentence, evidence, numbers, numbers_supported, quote_supported, speaker_supported
 from .text import canonical_url, clean_llm_text, has_cjk, title_sim
 
@@ -381,6 +384,17 @@ def _bigrams(s: str) -> set[str]:
     return {s[i:i + 2] for i in range(len(s) - 1)}
 
 
+def leave_out(plan: Plan, ids: set[str]) -> None:
+    """Take stories out of a finished lineup."""
+    for sec, v in plan.lineup.items():
+        plan.lineup[sec] = ({k: [i for i in x if i not in ids] for k, x in v.items()} if isinstance(v, dict)
+                            else [i for i in v if i not in ids])
+    plan.followups = {k: v for k, v in plan.followups.items() if k not in ids}
+    plan.guide = [g for g in plan.guide if str(g.get("id")) not in ids]
+    if plan.headline in ids:
+        plan.headline = next(iter(plan.ordered_ids()), "")
+
+
 def label_repeats(plan: Plan, by_id: dict[str, Cluster], heads: list[str], lang: str = "zh") -> None:
     """A selected story that matches a headline delivered in the last days is a follow-up, whether or not the editor
     said so: label it, naming the earlier headline, so the reader never gets yesterday's news as new."""
@@ -481,26 +495,47 @@ def enforce(settings: Settings, plan: Plan, by_id: dict[str, Cluster]) -> Plan:
 
 # ------------------------------------------------------------------ full text
 
-def extract_text(url: str, ua: str = DEFAULT_UA, respect_robots: bool = True) -> tuple[str, str]:
-    """Main text and title of an article page ("" when blocked by robots.txt, unsafe, non-HTML or unreadable)."""
+def read_page(url: str, ua: str = DEFAULT_UA, respect_robots: bool = True, today: date | None = None) -> list[str]:
+    """[main text, title, published day, printed day] of an article page; "" for what the page does not give (blocked
+    by robots.txt, unsafe, non-HTML, unreadable, undated)."""
     try:
         if respect_robots and not ROBOTS.allowed(url):
-            return "", ""
+            return ["", "", "", ""]
         r = safe_get(url, ua, timeout=10, max_bytes=3_000_000)
         if r.status >= 400 or "html" not in r.headers.get("content-type", "html"):
-            return "", ""
+            return ["", "", "", ""]
         html = r.text if "charset=" in r.headers.get("content-type", "") else r.content
         text = trafilatura.extract(html, include_comments=False, include_tables=False, favor_precision=True) or ""
         meta = trafilatura.extract_metadata(html)
-        return text[:8000], (meta.title if meta and meta.title else "")
+        published, printed = published_day(r.text), stamped_day(r.text, today or date.today())
+        return [text[:8000], (meta.title if meta and meta.title else ""), str(published or ""), str(printed or "")]
     except Exception:
-        return "", ""
+        return ["", "", "", ""]
 
 
-def enrich(settings: Settings, clusters: list[Cluster], cache: dict[str, Any] | None = None) -> dict[str, str]:
+def extract_text(url: str, ua: str = DEFAULT_UA, respect_robots: bool = True) -> tuple[str, str]:
+    """Main text and title of an article page."""
+    text, title, *_ = read_page(url, ua, respect_robots)
+    return text, title
+
+
+def old_page(item: Item, page: list[str], searched: bool, today: date, max_age: int) -> str:
+    """The day an article is really from, when that is more than `max_age` days ago; else "". Community items (forum
+    posts, trending lists) point at older pages on purpose. The printed date only counts for news-search results."""
+    if item.tier == "community":
+        return ""
+    day = (page[2] if len(page) > 2 else "") or (page[3] if searched and len(page) > 3 else "")
+    return day if day and (today - date.fromisoformat(day)).days > max_age else ""
+
+
+def enrich(settings: Settings, clusters: list[Cluster], cache: dict[str, Any] | None = None, today: date | None = None,
+           max_age: int = 7, old: dict[str, str] | None = None) -> dict[str, str]:
     """Full text of each cluster's lead article. `cache` ({"gnews": {url: resolved}, "texts": {canonical: [text,
-    title]}}) is read and filled in place: a daily run saves it, a replay reuses it so the same article text is
-    seen again without refetching."""
+    title, published, printed]}}) is read and filled in place: a daily run saves it, a replay reuses it so the same
+    article text is seen again without refetching.
+
+    With `today`, an article whose own page is more than `max_age` days old is taken off its story, however fresh the
+    feed said it was; a story left with no article is listed in `old` ({cluster id: day}) and gets no text."""
     ua = settings["fetch"].get("user_agent") or DEFAULT_UA
     robots = bool(settings["fetch"].get("respect_robots", True))
     decode_gnews = bool(settings["fetch"].get("resolve_google_news", False))
@@ -509,6 +544,7 @@ def enrich(settings: Settings, clusters: list[Cluster], cache: dict[str, Any] | 
     texts: dict[str, list[str]] = cache.setdefault("texts", {})
     # Google News redirect links (~700 chars, no extractable text) → the publisher's real article URL
     from .gnews import is_gnews, resolve
+    searched = {id(i) for c in clusters for i in c.items if is_gnews(i.url)}
     gn = [i for c in clusters for i in c.items if is_gnews(i.url)] if decode_gnews else []
     todo = sorted({i.url for i in gn} - set(resolved))
     with ThreadPoolExecutor(8) as ex:
@@ -519,18 +555,37 @@ def enrich(settings: Settings, clusters: list[Cluster], cache: dict[str, Any] | 
         if url != it.url:
             it.url = url
             it.source_name = it.source_name.replace("（Google News）", "")
-    jobs = {c.id: c.lead for c in clusters}
     out: dict[str, str] = {}
-    with ThreadPoolExecutor(10) as ex:
-        futs = {cid: ex.submit(extract_text, it.url, ua, robots) for cid, it in jobs.items() if canonical_url(it.url) not in texts}
-        for cid, it in jobs.items():
-            key = canonical_url(it.url)
-            if key not in texts:
-                texts[key] = list(futs[cid].result())
-            text, title = texts[key]
-            if title and len(it.title.split()) <= 6 and not has_cjk(it.title):  # sitemap slugs → real title
-                it.title = title
-            out[cid] = text
+    todo_c = list(clusters)
+    for _ in range(4):  # a story whose lead turns out to be old gets its next article, at most three times
+        jobs = {c.id: c.lead for c in todo_c}
+        with ThreadPoolExecutor(10) as ex:
+            futs = {cid: ex.submit(read_page, it.url, ua, robots, today) for cid, it in jobs.items()
+                    if canonical_url(it.url) not in texts}
+            for cid, it in jobs.items():
+                key = canonical_url(it.url)
+                if key not in texts:
+                    texts[key] = list(futs[cid].result())
+        again = []
+        for c in todo_c:
+            it = jobs[c.id]
+            page = texts[canonical_url(it.url)]
+            day = old_page(it, page, id(it) in searched, today, max_age) if today else ""
+            if day:
+                c.items = [i for i in c.items if canonical_url(i.url) != canonical_url(it.url)]
+                if old is not None:
+                    old[c.id] = day
+                if c.items:
+                    again.append(c)
+                continue
+            if old is not None:
+                old.pop(c.id, None)
+            if page[1] and len(it.title.split()) <= 6 and not has_cjk(it.title):  # sitemap slugs → real title
+                it.title = page[1]
+            out[c.id] = page[0]
+        if not again:
+            break
+        todo_c = again
     return out
 
 

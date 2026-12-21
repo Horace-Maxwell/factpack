@@ -31,6 +31,7 @@ window:
   news_max_age_hours: 36        # items older than this are not "news" today
   undated: drop_unless_first_seen
   recent_days_for_dedup: 3      # compare against the last N delivered digests
+  page_max_age_days: 7          # drop an article whose own page says it is older than this, whatever date the feed gave
 
 sections:
   # order = order in the digest; "post" decides which Discord post a section goes to
@@ -114,6 +115,7 @@ selection:
   triage_pool: {ai: 420, paper: 60, global: 140, finance: 90, tech: 70}   # pre-rank cap per section before LLM triage
   editor_pool: 140              # events handed to the editor-in-chief
   min_importance: 4
+  story_memory_days: 14         # drop stories told in the last N days when nothing is new, label those that go on (0 = off)
 
 delivery:
   send_at: "09:00"             # 美东时间 09:00 准点推送（内容提前生成，等到点再发）

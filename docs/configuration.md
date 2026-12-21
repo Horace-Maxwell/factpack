@@ -78,7 +78,7 @@ Enable any number of targets. `factpack daily --send` delivers to all of them. A
 
 To check a new setup without building a brief, run `factpack send-test`: it sends one short message to every enabled target and prints what happened.
 
-Once a day is delivered, its edition is frozen: `factpack daily --rebuild` refuses to replace it unless you add `--force`, and `factpack render` writes `.preview` files instead. Cross-day dedup counts only delivered days (or every built day when no target is configured).
+Once a day is delivered, its edition is frozen: `factpack daily --rebuild` refuses to replace it unless you add `--force`, and `factpack render` writes `.preview` files instead. Cross-day dedup and story memory count only delivered days (or every built day when no target is configured). `selection.story_memory_days: 0` turns story memory off; `window.page_max_age_days` sets how old an article may be by its own page's date.
 
 ```yaml
 delivery:

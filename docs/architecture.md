@@ -17,9 +17,9 @@ fetch (defaults/sources*.yaml) ─► fresh_items ─► pool.json.gz ─► clu
    └ cache/<day>/        (freshness,      (frozen input)  (CJK-aware   (heuristic    (section,     (slug, URL,
                           cross-day URL)                   Jaccard)     pre-rank)     importance)   title sim)
                                                                                                       │
- polish ◄─ wrap ◄─ grounded() ◄─ write_cards ◄─ enrich (full text) ◄─ enforce ◄─ LLM editor ◄─────────┘
-     │    (cover,  (numbers,     (LLM, batched)  (trafilatura,          (quotas,   (lineup,
-     ▼     take)    names, quotes)                text cache)            diversity) headline)
+ polish ◄─ wrap ◄─ memory ◄─ grounded() ◄─ write_cards ◄─ enrich (full text) ◄─ enforce ◄─ LLM editor ◄┘
+     │    (cover,  (already  (numbers,     (LLM, batched)  (trafilatura, page  (quotas,   (lineup,
+     ▼     take)    told?)    names, quotes)                dates, text cache)  diversity) headline)
  digest.json
      ├─► render: Discord brief · WhatsApp · full Markdown ─► deliver (OpenClaw) ─► seen.sqlite
      └─► archive: git repo (md/json/jsonl, RSS, indexes, weekly/monthly) · Obsidian · evolve (self-maintenance)
@@ -36,6 +36,8 @@ The main ones in detail. [COMPASS.md](../COMPASS.md) has one line for every modu
 | `pool.py` | The frozen daily input; rebuild a past day from the raw cache |
 | `editorial.py` | LLM triage, event merge, editor-in-chief with code-enforced quotas, full-text enrichment, card writing, cover/wrap-up |
 | `grounding.py`, `verify.py` | The guards: numbers, names, quotes, causes and speakers checked against the sources, with a receipt per fact sentence; the optional semantic re-check |
+| `pagedate.py` | When an article was really published, from its own page; `enrich` takes articles older than `window.page_max_age_days` off their story |
+| `memory.py` | Story memory: finds the similar cards of the last two weeks, asks the editor model whether one told the same event, then decides by rules: drop, label with what is new, or keep |
 | `polish.py` | Last pass over the built edition: hollow cards, same-day duplicates, follow-up labels against the last 7 days, empty or meaningless fields, the one-minute version, calendar dates, spacing |
 | `pipeline.py` | Pool → digest; shared by `daily` and `replay` so replays measure the shipping code |
 | `llm.py` | OpenAI-compatible JSON calls, retries, same-provider fallback, usage stats |

@@ -114,7 +114,7 @@ def test_pool_roundtrip_and_now_override(tmp_path):
 
 def test_enrich_reuses_text_cache(monkeypatch, tmp_path):
     calls = []
-    monkeypatch.setattr(editorial, "extract_text", lambda url, *a: calls.append(url) or ("full text", ""))
+    monkeypatch.setattr(editorial, "read_page", lambda url, *a: calls.append(url) or ["full text", "", "", ""])
     now = datetime.now(UTC)
     c = Cluster(id="c1", items=[_item("Some long headline here ok fine", "https://a.com/1", 1, now)])
     s = {"fetch": {"user_agent": "UA"}}
@@ -150,7 +150,7 @@ class FakeLLM:
 def test_edit_runs_pool_to_digest(monkeypatch, tmp_path):
     from factpack import config
     from factpack.pipeline import edit
-    monkeypatch.setattr(editorial, "extract_text", lambda url, *a: ("text", ""))
+    monkeypatch.setattr(editorial, "read_page", lambda url, *a: ["text", "", "", ""])
     s = config.load()
     now = datetime(2026, 11, 26, 13, 0, tzinfo=UTC)
     titles = ["OpenAI ships a new reasoning model", "Nvidia reports record data center revenue",
@@ -216,7 +216,7 @@ def test_llm_provider_prefers_environment(monkeypatch, tmp_path):
 def test_a_polish_failure_never_stops_the_edition(monkeypatch, tmp_path):
     from factpack import config
     from factpack import pipeline
-    monkeypatch.setattr(editorial, "extract_text", lambda url, *a: ("text", ""))
+    monkeypatch.setattr(editorial, "read_page", lambda url, *a: ["text", "", "", ""])
 
     def boom(*a, **k):
         raise RuntimeError("bug in the last pass")
@@ -230,3 +230,61 @@ def test_a_polish_failure_never_stops_the_edition(monkeypatch, tmp_path):
     assert d["cards"] and d["meta"]["polish"]["error"].startswith("bug in the last pass")
     import factpack
     assert d["meta"]["engine"] == factpack.__version__
+
+
+def test_edit_leaves_out_old_news_and_told_stories(monkeypatch, tmp_path):
+    from factpack import config
+    from factpack.pipeline import edit
+    now = datetime(2026, 11, 26, 13, 0, tzinfo=UTC)
+    titles = {"c0000": "Kestrel 推出港口引航模型 Vexa 3", "c0001": "Orrin 港口集装箱收入创新高", "c0002": "Pellucid 灯笼召回扩大到全部批次",
+              "c0003": "Marlow 议会表决关闭旧桥"}
+    body = "这家公司今天发布了新的产品，并说明了它的用途和已知的限制。"
+    items = [_item(x, f"https://x{i}.example/a", 1, now) for i, x in enumerate(titles.values())]
+    monkeypatch.setattr(editorial, "read_page",  # the second one is an April article that a feed dated today
+                        lambda url, *a: ["text", "", "2026-04-13" if "x1." in url else "2026-11-26", ""])
+    s = config.load()
+    before = s.data_dir / "out" / "2026-11-24"
+    before.mkdir(parents=True)
+    (before / "digest.json").write_text(json.dumps({"date": "2026-11-24", "cards": [
+        {"id": "a", "title_zh": "引航员用上新模型：Kestrel 的 Vexa 3 上线", "body": "港口引航员今天开始使用。"},
+        {"id": "b", "title_zh": "灯笼有起火风险，Pellucid 宣布召回", "body": "首批涉及春季产品。"}]}, ensure_ascii=False))
+    (before / "delivered.ok").write_text("")
+
+    class Model(FakeLLM):
+        cover = ""
+
+        def json(self, role, system, user, max_tokens=4000):
+            if '"same"' in user:
+                rows = {r["new"]["id"]: r["old"] for x in user.splitlines() if x.startswith('{"new"') for r in [json.loads(x)]}
+
+                def n(cid, word):
+                    return [o["n"] for o in rows[cid] if word in o["title"]]
+                return {"results": [{"id": "c0000", "same": n("c0000", "Vexa"), "new": ""},
+                                    {"id": "c0002", "same": n("c0002", "灯笼"), "new": "扩大到全部批次"}]}
+            if role == "editor" and "lineup" in user:
+                return {"headline": "c0000", "lineup": {"ai": {"llm": ["c0000", "c0001"]}, "tech": ["c0002", "c0003"]}}
+            r = super().json(role, system, user, max_tokens)
+            if role == "triage":
+                r["items"] = [{**x, "importance": 6, "title_zh": titles[x["id"]], "entity": ""} for x in r["items"]]
+            elif role == "card":
+                r["cards"] = [{**c, "title_zh": titles[c["id"]], "body": body} for c in r["cards"]]
+            elif "lineup" not in user:
+                self.cover = user
+            return r
+
+    pool = Pool(day="2026-11-26", now=now, items=items, recent_heads=[],
+                fetch_meta={"sources_total": 5, "sources_ok": 5, "items_fetched": 9})
+    llm = Model()
+    timings: dict = {}
+    d = edit(s, pool, llm, tmp_path, lambda n: timings.setdefault(n, 0.0), timings, {}, generated_at=now)
+    ids = [c["id"] for c in d["cards"]]
+    assert d["meta"]["old_news"] == [[titles["c0001"], "2026-04-13"]]
+    told = d["meta"]["story_memory"]
+    assert [x[:2] for x in told["dropped"]] == [[titles["c0000"], "2026-11-24"]]
+    assert "c0002" in ids and not {"c0000", "c0001"} & set(ids) and d["headline"] in ids
+    assert "新进展：扩大到全部批次" in next(c for c in d["cards"] if c["id"] == "c0002")["followup"]
+    assert titles["c0002"] in llm.cover and titles["c0000"] not in llm.cover  # the cover is written from what is left
+
+    monkeypatch.setattr("factpack.memory.check", lambda *a: 1 / 0)  # a bug in it must not cost the edition
+    d = edit(s, pool, Model(), tmp_path, lambda n: None, {}, {}, generated_at=now)
+    assert "c0000" in [c["id"] for c in d["cards"]]
