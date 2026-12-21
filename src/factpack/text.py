@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import html
 import re
+from functools import lru_cache
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 TRACKING = re.compile(r"^(utm_|fbclid|gclid|mc_|ref$|ref_|source$|cmpid|smid|guccounter|ncid|taid|sr_share|cid$|syn-|mod$|f$|rss$|from$|spm$)")
@@ -16,6 +17,7 @@ STOP = set(
 )
 
 
+@lru_cache(maxsize=65536)
 def canonical_url(url: str) -> str:
     try:
         p = urlsplit(url.strip())
@@ -64,7 +66,7 @@ def clean_html(s: str | None, limit: int | None = None) -> str:
 
 
 def tokens(title: str) -> set[str]:
-    """English words (minus stopwords) + CJK character bigrams. Fixes v1's space-only split."""
+    """English words (minus stopwords) + CJK character bigrams."""
     t = title.lower()
     out = {w.strip(".-") for w in WORD.findall(t) if w not in STOP and len(w) > 1}
     cjk = "".join(CJK.findall(t))
@@ -78,12 +80,21 @@ def jaccard(a: set[str], b: set[str]) -> float:
     return len(a & b) / len(a | b)
 
 
+def bigrams(s: str) -> set[str]:
+    """Character pairs, spaces aside: the likeness of two headlines in any language."""
+    s = re.sub(r"\s+", "", (s or "").lower())
+    return {s[i:i + 2] for i in range(len(s) - 1)}
+
+
 def has_cjk(s: str) -> bool:
     return bool(CJK.search(s or ""))
 
 
+_title_tokens = lru_cache(maxsize=8192)(tokens)
+
+
 def title_sim(a: str, b: str) -> float:
-    return jaccard(tokens(a), tokens(b))
+    return jaccard(_title_tokens(a), _title_tokens(b))
 
 
 _INVISIBLE = re.compile(r"[­᠎​-‏‪-‮⁠-⁤⁦-⁩﻿]")

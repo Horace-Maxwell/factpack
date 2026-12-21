@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.8.0 — 2026-12-21
+
+The same edition, sooner, from less leftover code. On a saved day, run through a scripted model, 0.7.0 and 0.8.0 write
+the same digest; the only difference is one source that never worked and is gone.
+
+- **Fetching takes about half the time.** Each host has its own line of feeds, still two at a time, and the longest
+  lines start first, so nothing waits at the end for one busy host. Article HTML is no longer cleaned twice, and feeds
+  are read off the main loop.
+- **Articles are read independently**, robots.txt is asked for once per host, and it shares a connection with the page.
+  A page that trickles in for more than 40 seconds is given up.
+- **Twelve model calls at a time instead of six** (`llm.workers`), for scoring, writing cards and the story memory.
+- **The five-minute check is five times cheaper.** `factpack run` loads the pipeline only when there is work to do.
+- **One module per stage.** `editorial.py` was five things; it is now `editorial` (choosing), `events` (what is one
+  story), `articles` (pages and their dates, with the former `pagedate`), `cards` (writing) and `prompts`. Building and
+  sending an edition moved from `cli` to `edition`, and the table of known names from `site` to `entities`.
+- **The source catalogue is four files instead of seven and a quarter smaller**: 613 sources, 407 on by default. Gone are
+  20 entries another entry overrode, 14 of kinds nothing could fetch (one was on, and failed every day), fields no code
+  read, and notes from the October checks.
+- Removed: settings nothing read (`llm.critic_model`, `window.undated`, `paths.style`, `paths.v1_digest_dir`), unused
+  functions and fields, and the clean-up of a scheduler job that only 0.1.0 installed.
+
+**If you import FactPack's modules**, check the names above; `factpack.check` and every command are unchanged.
+
+Measured on one laptop on 2026-12-21. Fetching the default catalogue, twice each: 89 and 65 seconds before, 35 and 40
+now, with about 11,450 items either time and half the processor time (24 → 12 s). Reading the articles of two editions,
+back to back: 21 and 19 seconds before, 17 and 9 now; single runs since took 11 to 31, as one slow site can hold this up. A five-minute check with nothing to do: 0.56 →
+0.11 s of processor time. The effect of more model calls at a time has not been timed; no model was called for this.
+
 ## 0.7.0 — 2026-12-21
 
 From reading a week of editions as a reader (12-15 to 12-21, 407 cards) and checking 45 of its big single-source

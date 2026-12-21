@@ -99,7 +99,7 @@ Keeping up with the news usually means opening dozens of tabs and feeds before w
 
 | | Typical AI digest | FactPack |
 |---|---|---|
-| **Sources** | a handful of feeds | 627 cataloged; dead feeds disabled and new publishers proposed automatically |
+| **Sources** | a handful of feeds | 613 cataloged; dead feeds disabled and new publishers proposed automatically |
 | **Selection** | one prompt | LLM triage → LLM editor-in-chief → quotas, diversity and dedup enforced in code |
 | **Invented numbers** | invisible | the sentence is cut if a number isn't in the cited articles, or is there for another metric, direction or company; the edition says how many |
 | **Prompt injection** | whatever the page says | article text is passed as data; mentions, links and markup are stripped from model output |
@@ -111,7 +111,7 @@ Keeping up with the news usually means opening dozens of tabs and feeds before w
 <table>
   <tr>
     <td width="33%" valign="top"><h3>📬 Morning brief in chat</h3>One short brief every morning in Discord, Telegram or WhatsApp, plus Markdown, an RSS feed and a git archive. Never sends twice.</td>
-    <td width="33%" valign="top"><h3>📡 Reads 400+ sources overnight</h3>627 sources cataloged: ~408 on by default, ~485 with a self-hosted RSSHub. Dead feeds are dropped, new ones proposed.</td>
+    <td width="33%" valign="top"><h3>📡 Reads 400+ sources overnight</h3>613 sources cataloged: ~407 on by default, ~485 with a self-hosted RSSHub. Dead feeds are dropped, new ones proposed.</td>
     <td width="33%" valign="top"><h3>🌐 Two output languages</h3>Simplified Chinese in production, English in preview; sources in any language.</td>
   </tr>
   <tr>
@@ -277,7 +277,7 @@ Set it in your instance settings (`output: {language: en}`). Sources can be in a
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/arch-overview-dark.png">
-  <img alt="FactPack architecture: on your machine or in CI, a daily run called every 5 minutes drives the edition pipeline. The pipeline fetches 627 sources, prompts an OpenAI-compatible LLM API and gets JSON back, and passes every draft to the guards (numbers, names, quotes), which decide what is published to chat, Markdown and RSS. Each day's frozen input and delivery ledger are saved locally for replay. Your agent can run factpack check, which uses the same guard code." src="docs/assets/arch-overview-light.png" width="100%">
+  <img alt="FactPack architecture: on your machine or in CI, a daily run called every 5 minutes drives the edition pipeline. The pipeline fetches 613 sources, prompts an OpenAI-compatible LLM API and gets JSON back, and passes every draft to the guards (numbers, names, quotes), which decide what is published to chat, Markdown and RSS. Each day's frozen input and delivery ledger are saved locally for replay. Your agent can run factpack check, which uses the same guard code." src="docs/assets/arch-overview-light.png" width="100%">
 </picture>
 
 Within an edition, the model and the code take turns:
@@ -363,7 +363,7 @@ Golden days were labelled blind by Claude subagents from Techmeme, Wikipedia Cur
 <details>
 <summary><b>Do I need a self-hosted RSSHub to run it?</b></summary>
 
-No. About 408 sources work out of the box. Roughly 100 more need RSSHub and stay off until you set `rsshub.base_url`; `docker compose` starts one for you.
+No. About 407 sources work out of the box. Roughly 80 more need RSSHub and stay off until you set `rsshub.base_url`; `docker compose` starts one for you.
 
 </details>
 

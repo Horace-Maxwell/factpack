@@ -40,14 +40,5 @@ def sentences(text: str) -> list[str]:
     return [s.strip() for s in SENT_END.split(text or "") if s.strip()]
 
 
-def bigrams(s: str) -> set[str]:
-    s = re.sub(r"\s+", "", (s or "").lower())
-    return {s[i : i + 2] for i in range(len(s) - 1)}
-
-
-def jaccard(a: set[str], b: set[str]) -> float:
-    return len(a & b) / len(a | b) if a and b else 0.0
-
-
 def lead_source(c: Card) -> dict[str, Any]:
     return (c.get("sources") or [{}])[0]

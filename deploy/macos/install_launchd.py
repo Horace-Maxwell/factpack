@@ -2,7 +2,7 @@
 
 One LaunchAgent runs deploy/macos/run_daily.sh every 5 minutes, at login, and at today's prepare and send times
 (converted to this Mac's clock). The 5-minute tick is what makes the run recover after a reboot, sleep or a network
-outage; the fixed times only start the day's work on the minute. The old separate watchdog job is removed.
+outage; the fixed times only start the day's work on the minute.
 
     uv run python deploy/macos/install_launchd.py      # re-run after changing schedule times or the Mac's time zone
 Then check the machine with `uv run factpack doctor`.
@@ -53,11 +53,3 @@ subprocess.run(["launchctl", "bootout", f"gui/{uid}/{LABEL}"], capture_output=Tr
 subprocess.run(["launchctl", "bootstrap", f"gui/{uid}", str(DEST)], check=True)
 print(f"{LABEL}: every {TICK_SECONDS // 60} min, at login, and at",
       ", ".join(f"{x['Hour']:02d}:{x['Minute']:02d}" for x in local), datetime.now().astimezone().tzname())
-
-# the 5-minute tick replaces the old watchdog job
-old = f"{LABEL}-watchdog"
-subprocess.run(["launchctl", "bootout", f"gui/{uid}/{old}"], capture_output=True)
-old_plist = Path.home() / "Library/LaunchAgents" / f"{old}.plist"
-if old_plist.exists():
-    old_plist.unlink()
-    print(f"removed the old watchdog job {old}")

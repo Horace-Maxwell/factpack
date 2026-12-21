@@ -225,7 +225,7 @@ def test_cause_needs_a_causal_source_sentence():
 
 
 def test_judgment_fields_skip_cause_and_attribution():
-    from factpack.editorial import grounded
+    from factpack.cards import grounded
     card = {"title_zh": "", "lede": "Orrin 称这会拖累行业。", "body": "Vexa 营收增长 34%，因为需求强劲。",
             "why": "这说明需求因为 AI 而扩张。", "context": "", "next": ""}
     out = grounded(card, "Vexa revenue rose 34% to $6.1 billion. Orrin was not mentioned otherwise.")

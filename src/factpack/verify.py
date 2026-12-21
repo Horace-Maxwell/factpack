@@ -41,7 +41,7 @@ class Item:
 SOURCE_CHARS = 3500  # the whole material the card was written from (headline, outlets, ≤2,500 chars of the article)
 
 
-def _excerpt(sentence: str, mat: Material, size: int = SOURCE_CHARS) -> str:
+def excerpt(mat: Material, size: int = SOURCE_CHARS) -> str:
     """The card's whole source: a shorter window misses support that sits elsewhere in the article."""
     return mat.text[:size]
 
@@ -70,7 +70,7 @@ def collect(cards: dict[str, dict[str, Any]], mats: dict[str, Material], limit: 
             parts = [v] if field == "title_zh" else [x.strip() for x in SENT_SPLIT.split(v) if x.strip()]
             for idx, s in enumerate(parts):
                 if risky(s, mat):
-                    items.append(Item(cid, field, s, _excerpt(s, mat), index=idx))
+                    items.append(Item(cid, field, s, excerpt(mat), index=idx))
     for i, it in enumerate(items[:limit]):
         it.id = f"v{i}"
     return items[:limit]

@@ -1,16 +1,14 @@
 """Browsable pages of the archive repo, rebuilt on every archive run.
 
-  Covers the older v1 layout (days up to 2026-10-14) as well as v3.
-
   README.md                 overview / 月历 / 近 30 天高频主体 / 周报月报 / 导航 (between <!-- site:start/end -->)
   digests/YYYY/MM/README.md month page: calendar, one row per day, weekly/monthly reports, earnings previews
   indexes/calendar.md       full calendar
   indexes/README.md         index home
   indexes/by-entity|by-source|by-theme/*.md
 
-All pages are pure functions of the archived day files (v3/days, frozen v1 data/stories) plus summaries/ and the
-weekly-earnings files, so re-running with unchanged inputs changes nothing. v1 day files themselves are never
-touched (they are pinned in data/manifest.json); only these generated pages are.
+All pages are pure functions of the archived day files (v3/days, and data/stories for days up to 2026-10-14) plus
+summaries/ and the weekly-earnings files, so re-running with unchanged inputs changes nothing. The day files
+themselves are never touched.
 """
 from __future__ import annotations
 
@@ -21,15 +19,12 @@ from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
-import yaml
-
 from . import summaries
-from .config import DEFAULTS_DIR
+from .entities import GENERIC, load_entities
 from .summaries import Card, DayRecord
 
 LABEL = {**summaries.SECTION_LABEL, "trend": "趋势"}
 ORDER = (*summaries.SECTION_ORDER, "trend")
-GENERIC = {"", "市场", "原文未明确", "未明确", "N/A", "n/a", "综合"}
 SITE_START, SITE_END = "<!-- site:start -->", "<!-- site:end -->"
 LAYOUT_START, LAYOUT_END = "<!-- layout:start -->", "<!-- layout:end -->"
 PAGE_CAP = 500
@@ -65,7 +60,7 @@ def all_records(repo: Path) -> list[DayRecord]:
 
 
 def earnings(repo: Path) -> list[tuple[str, str]]:
-    """[(date, repo-relative path)] of weekly-earnings previews (v1 digests/ + v3/weekly/), oldest first."""
+    """[(date, repo-relative path)] of weekly-earnings previews (digests/ and v3/weekly/), oldest first."""
     found: dict[str, str] = {}
     for p in sorted((repo / "digests").glob("*/*/*-weekly-earnings.md")) + sorted(
             (repo / "v3" / "weekly").glob("*/*-weekly-earnings.md")):
@@ -101,41 +96,9 @@ def files_for(repo: Path, r: DayRecord) -> list[tuple[str, str]]:
 
 
 def slug(name: str) -> str:
-    """Same as v1, so existing index URLs keep working."""
+    """File name of an index page. Changing this breaks published links."""
     cleaned = re.sub(r"[\\/:*?\"<>|\s#%]+", "-", (name or "").strip()).strip("-.")
     return cleaned[:80] or "unknown"
-
-
-class EntityMatcher:
-    def __init__(self, table: dict[str, list[str]]):
-        self.canon = {}
-        self.patterns: list[tuple[str, re.Pattern[str]]] = []
-        for name, aliases in table.items():
-            self.canon[name.lower()] = name
-            for a in {name, *(aliases or [])}:
-                self.canon[str(a).lower()] = name
-            parts = []
-            for a in sorted({name, *(aliases or [])}, key=len, reverse=True):
-                a = str(a)
-                if re.search(r"[A-Za-z]", a):
-                    parts.append(r"(?<![A-Za-z0-9])" + re.escape(a) + r"(?![A-Za-z0-9])")
-                else:
-                    parts.append(re.escape(a))
-            self.patterns.append((name, re.compile("|".join(parts))))
-
-    def of(self, card: Card) -> list[str]:
-        if card.entity:  # v1
-            e = card.entity.strip()
-            return [] if e in GENERIC else [self.canon.get(e.lower(), e)]
-        text = f"{card.title} {card.match_text}"
-        return [name for name, pat in self.patterns if pat.search(text)]
-
-
-def load_entities(path: Path | None = None) -> tuple[EntityMatcher, int]:
-    p = path or DEFAULTS_DIR / "entities.yaml"
-    raw = yaml.safe_load(p.read_text(encoding="utf-8")) if p.exists() else {}
-    raw = raw or {}
-    return EntityMatcher(raw.get("entities") or {}), int(raw.get("min_mentions", 5))
 
 
 def theme_of(card: Card) -> str:
@@ -326,7 +289,7 @@ def apply_readme(text: str, site_block: str, layout_body: str | None = None, int
     """`layout_body` / `intro` override the defaults (archive.readme_layout / archive.readme_intro in settings)."""
     LAYOUT = f"{LAYOUT_START}\n{layout_body}\n{LAYOUT_END}" if layout_body else globals()["LAYOUT"]
     INTRO = intro or globals()["INTRO"]
-    """Refresh the layout block and the site block; on first run drop the frozen v1 tail after the layout block."""
+    """Refresh the layout block and the site block; on first run drop what followed the layout block."""
     text = _swap(text, LAYOUT_START, LAYOUT_END, LAYOUT) or text
     swapped = _swap(text, SITE_START, SITE_END, site_block)
     if swapped is not None:

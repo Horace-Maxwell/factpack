@@ -1,4 +1,4 @@
-# Core source catalog (RSS/Atom and APIs). Add your own in your instance, see docs/configuration.md
+# Core catalogue: general, finance and tech news. Add your own in your instance, see docs/configuration.md
 - id: openai-news
   name: OpenAI News
   url: https://openai.com/news/rss.xml
@@ -7,33 +7,6 @@
   tier: official
   lang: en
   priority: 10
-- id: openai-research
-  name: OpenAI Research
-  url: https://raw.githubusercontent.com/0xSMW/rss-feeds/main/feeds/feed_openai_research.xml
-  kind: rss
-  section: ai
-  tier: official
-  lang: en
-  priority: 8
-  notes: third-party mirror; replace with official
-- id: anthropic-news
-  name: Anthropic News
-  url: https://raw.githubusercontent.com/0xSMW/rss-feeds/main/feeds/feed_anthropic_news.xml
-  kind: rss
-  section: ai
-  tier: official
-  lang: en
-  priority: 10
-  notes: third-party mirror; replace with official
-- id: anthropic-research
-  name: Anthropic Research
-  url: https://raw.githubusercontent.com/0xSMW/rss-feeds/main/feeds/feed_anthropic_research.xml
-  kind: rss
-  section: ai
-  tier: official
-  lang: en
-  priority: 9
-  notes: third-party mirror; replace with official
 - id: google-ai-blog
   name: Google AI Blog
   url: https://blog.google/technology/ai/rss/
@@ -162,24 +135,6 @@
   tier: official
   lang: en
   priority: 8
-- id: xai-news
-  name: xAI News
-  url: https://raw.githubusercontent.com/0xSMW/rss-feeds/main/feeds/feed_xai_news.xml
-  kind: rss
-  section: ai
-  tier: official
-  lang: en
-  priority: 8
-  notes: third-party mirror; replace with official
-- id: mistral-ai-news
-  name: Mistral AI News
-  url: https://raw.githubusercontent.com/0xSMW/rss-feeds/main/feeds/feed_mistral_news.xml
-  kind: rss
-  section: ai
-  tier: official
-  lang: en
-  priority: 7
-  notes: third-party mirror; replace with official
 - id: github-blog-ai
   name: GitHub Blog AI
   url: https://github.blog/ai-and-ml/feed/
@@ -357,7 +312,6 @@
   lang: en
   priority: 6
 - id: sam-altman-blog
-  enabled: false   # no posts since 2026-04-10
   name: Sam Altman Blog
   url: https://blog.samaltman.com/posts.atom
   kind: rss
@@ -365,6 +319,7 @@
   tier: editorial
   lang: en
   priority: 6
+  enabled: false
 - id: qbitai-rss
   name: 量子位
   url: https://www.qbitai.com/feed
@@ -397,16 +352,6 @@
   tier: editorial
   lang: zh
   priority: 5
-- id: hacker-news-ai
-  name: Hacker News AI
-  url: https://hnrss.org/newest?q=AI%20OR%20OpenAI%20OR%20Anthropic%20OR%20NVIDIA%20OR%20LLM&points=60
-  kind: rss
-  section: ai
-  tier: community
-  lang: en
-  priority: 4
-  timeout: 14
-  attempts: 3
 - id: hacker-news-front-page
   name: Hacker News Front Page
   url: https://news.ycombinator.com/rss
@@ -455,7 +400,6 @@
   tier: editorial
   lang: en
   priority: 5
-  undated_items: now
 - id: bbc-world
   name: BBC World
   url: https://feeds.bbci.co.uk/news/world/rss.xml
@@ -536,8 +480,6 @@
   tier: official
   lang: en
   priority: 10
-  also:
-  - finance
 - id: fed-monetary
   name: Fed Monetary
   url: https://www.federalreserve.gov/feeds/press_monetary.xml
@@ -546,8 +488,6 @@
   tier: official
   lang: en
   priority: 10
-  also:
-  - finance
 - id: cisa-advisories
   name: CISA Advisories
   url: https://www.cisa.gov/cybersecurity-advisories/all.xml
@@ -598,8 +538,6 @@
   tier: official
   lang: en
   priority: 10
-  also:
-  - finance
 - id: ecb-statistical-press
   name: ECB Statistical Press
   url: https://www.ecb.europa.eu/rss/statpress.html
@@ -608,8 +546,6 @@
   tier: official
   lang: en
   priority: 9
-  also:
-  - finance
 - id: council-of-the-eu-press
   name: Council of the EU Press
   url: https://www.consilium.europa.eu/en/rss/pressreleases.ashx
@@ -618,19 +554,6 @@
   tier: official
   lang: en
   priority: 10
-- id: u-s-treasury-press-releases
-  name: U.S. Treasury Press Releases
-  url: https://home.treasury.gov/news/press-releases
-  kind: html
-  section: global
-  tier: official
-  lang: en
-  priority: 10
-  timeout: 18
-  attempts: 3
-  format: treasury_press_html
-  also:
-  - finance
 - id: the-record
   name: The Record
   url: https://therecord.media/feed
@@ -1128,8 +1051,6 @@
   tier: editorial
   lang: zh
   priority: 6
-  also:
-  - finance
 - id: eeo-rss
   name: 经济观察报
   url: https://www.eeo.com.cn/rss.xml
@@ -1138,8 +1059,6 @@
   tier: editorial
   lang: zh
   priority: 5
-  also:
-  - finance
 - id: nikkei-asia
   name: Nikkei Asia
   url: https://asia.nikkei.com/rss/feed/nar
@@ -1148,7 +1067,6 @@
   tier: editorial
   lang: en
   priority: 8
-  undated_items: now
 - id: un-news
   name: UN News
   url: https://news.un.org/feed/subscribe/en/news/all/rss.xml
@@ -1470,14 +1388,6 @@
   tier: official
   lang: en
   priority: 8
-- id: mcp-spec-releases
-  name: MCP Spec Releases
-  url: https://github.com/modelcontextprotocol/modelcontextprotocol/releases.atom
-  kind: rss
-  section: tech
-  tier: official
-  lang: en
-  priority: 7
 - id: vllm-releases
   name: vLLM Releases
   url: https://github.com/vllm-project/vllm/releases.atom
@@ -1606,4 +1516,3 @@
   tier: community
   lang: en
   priority: 4
-  undated_items: now

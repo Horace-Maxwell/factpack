@@ -7,11 +7,10 @@ from pathlib import Path
 from typing import Any
 
 from ..config import ROOT
-from . import claims, guards, pairwise, recall, report
-from .data import load_digests
-from .metrics import evaluate
 
 GOLDEN = ROOT / "eval" / "golden"  # in a source checkout; pass --golden otherwise
+
+
 def _archive_days() -> Path | None:
     """Default D±1 context for recall: the archive repo's v3/days, if an archive is configured."""
     try:
@@ -96,6 +95,9 @@ def _need(digests: dict[str, Any], paths: list[str]) -> None:
 
 
 def run(args: argparse.Namespace) -> int:
+    from . import claims, guards, pairwise, recall, report
+    from .data import load_digests
+    from .metrics import evaluate
     cmd = args.eval_cmd
     if cmd == "metrics":
         from ..config import load

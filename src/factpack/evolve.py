@@ -21,8 +21,8 @@ import yaml
 
 from .config import DEFAULTS_DIR, Settings, load, state_dir
 from .net import DEFAULT_UA, ROBOTS, Response, safe_get
-from .util import atomic_write
 from .text import domain, has_cjk
+from .util import atomic_write, load_yaml
 
 log = logging.getLogger(__name__)
 UTC = timezone.utc
@@ -51,7 +51,7 @@ def _people_registry() -> Path:
 
 
 def _yaml(p: Path, default: Any) -> Any:
-    return (yaml.safe_load(p.read_text()) or default) if p.exists() else default
+    return (load_yaml(p) or default) if p.exists() else default
 
 
 def _write_yaml(p: Path, data: Any, header: str) -> None:
@@ -116,7 +116,7 @@ def update_health(settings: Settings, day: str) -> dict[str, list[str]]:
     return changes
 
 
-def probe_disabled(settings: Settings, day: str) -> list[str]:
+def probe_disabled(settings: Settings) -> list[str]:
     """Weekly: re-test auto-disabled sources; re-enable those that work and are fresh again."""
     ov = _yaml(_state("overrides.yaml"), {"disabled": {}})
     by_id = {s.id: s for s in load().sources}
@@ -342,7 +342,7 @@ def taxonomy_signal(settings: Settings, day: str) -> dict[str, Any]:
 def run(day: str) -> dict[str, Any]:
     s = load()
     health = update_health(s, day)
-    reenabled = probe_disabled(s, day) if datetime.strptime(day, "%Y-%m-%d").weekday() == 6 else []
+    reenabled = probe_disabled(s) if datetime.strptime(day, "%Y-%m-%d").weekday() == 6 else []
     added = discover_sources(s, day)
     people = discover_people(s, day)
     report = {"day": day, "sources_added": added, "sources_disabled": health["disabled"], "sources_reenabled": reenabled,

@@ -245,7 +245,7 @@ def overview(skin: str) -> tuple[Svg, str, str]:
     slug = "arch-overview" + ("-dark" if skin == "dark" else "")
     d = Svg(skin, slug, 960, 512, "How FactPack fits together",
             "Architecture of FactPack: a daily run, called every five minutes, drives the edition pipeline, which "
-            "fetches 627 sources and asks an LLM API; every draft passes the guards before the brief is published, "
+            "fetches 600+ sources and asks an LLM API; every draft passes the guards before the brief is published, "
             "each day is saved for replay, and factpack check gives agents the same guards.")
     d.zone(40, 160, 688, 264, "SELF-HOSTED · YOUR MACHINE OR CI")
 
@@ -272,7 +272,7 @@ def overview(skin: str) -> tuple[Svg, str, str]:
     d.label(640, 290, "SAME CODE", anchor="start")
     d.label(736, 348, "RUNS")
 
-    d.node(240, 40, 144, 64, "627 sources", "RSS, HN, GitHub, arXiv", kind="external", tag="EXT")
+    d.node(240, 40, 144, 64, "600+ sources", "RSS, HN, GitHub, arXiv", kind="external", tag="EXT")
     d.node(600, 40, 144, 64, "LLM API", "OpenAI-compatible", kind="external", tag="EXT")
     d.node(56, 192, 160, 64, "Daily run", "factpack run, every 5 min", tag="CLI")
     d.node(264, 192, 240, 64, "Edition pipeline", "fetch · select · write", tag="CORE")

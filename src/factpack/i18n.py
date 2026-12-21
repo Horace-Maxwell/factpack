@@ -9,7 +9,6 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-LANGUAGES = {"zh": "Simplified Chinese", "en": "English"}
 
 LABELS: dict[str, dict[str, str]] = {
     "zh": {

@@ -1,12 +1,12 @@
-"""Old news (pagedate.py, editorial.old_page): the article's own page has the last word on its age."""
+"""Old news (articles.py, articles.old_page): the article's own page has the last word on its age."""
 import json
 from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
-from factpack import editorial
+from factpack import articles
+from factpack.articles import published_day, stamped_day
 from factpack.fetch import Item
-from factpack.pagedate import published_day, stamped_day
 from factpack.process import Cluster
 
 TODAY = date(2026, 11, 26)
@@ -64,13 +64,13 @@ def item(url, tier="editorial"):
     (["t", "", "2023-01-01", ""], False, "community", ""),            # a forum may point at an old page
     (["t", ""], True, "editorial", "")])                              # a text cache from before 0.7
 def test_old_page(page, searched, tier, old):
-    assert editorial.old_page(item("https://a.example/1", tier), page, searched, TODAY, 7) == old
+    assert articles.old_page(item("https://a.example/1", tier), page, searched, TODAY, 7) == old
 
 
 def test_enrich_takes_old_articles_off_a_story(monkeypatch):
     pages = {"https://a.example/1": ["old text", "", "2026-04-13", ""], "https://b.example/1": ["fresh text", "", "2026-11-26", ""],
              "https://c.example/1": ["old text", "", "2026-04-13", ""], "https://d.example/1": ["undated", "", "", ""]}
-    monkeypatch.setattr(editorial, "read_page", lambda url, *a: pages[url])
+    monkeypatch.setattr(articles, "read_page", lambda url, *a: pages[url])
     s = {"fetch": {"user_agent": "UA"}}
 
     def stories():
@@ -79,7 +79,7 @@ def test_enrich_takes_old_articles_off_a_story(monkeypatch):
 
     old: dict = {}
     cs = stories()
-    texts = editorial.enrich(s, cs, today=TODAY, old=old)
+    texts, old = articles.enrich(s, cs, today=TODAY)
     assert old == {"c2": "2026-04-13"} and texts == {"c1": "fresh text", "c3": "undated"}
     assert [i.url for i in cs[0].items] == ["https://b.example/1"]  # and the card no longer cites the old article
-    assert editorial.enrich(s, stories())["c2"] == "old text"  # without a day to compare with, nothing is judged
+    assert articles.enrich(s, stories())[0]["c2"] == "old text"  # without a day to compare with, nothing is judged

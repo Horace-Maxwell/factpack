@@ -11,6 +11,7 @@ import logging
 import os
 import re
 import shutil
+from collections import deque
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -66,8 +67,6 @@ class FetchResult:
     items: list[Item]
     error: str | None = None
     status: int | None = None
-    seconds: float = 0.0
-    from_cache: bool = False
 
 
 def _mk(src: Source, title: str, url: str, summary: str, published: datetime | None, now: datetime, **eng: float) -> Item | None:
@@ -104,14 +103,13 @@ def _iso(s: str | None) -> datetime | None:
 # ---------------------------------------------------------------- parsers
 
 def parse_feed(src: Source, body: bytes, now: datetime) -> list[Item]:
-    fp = feedparser.parse(body)
+    # _mk reduces everything to plain text, so feedparser needn't clean the HTML of whole articles first (most of its time)
+    fp = feedparser.parse(body, resolve_relative_uris=False, sanitize_html=False)
     if fp.bozo and not fp.entries:
         raise ValueError(f"feed parse error: {fp.bozo_exception!r}"[:200])
     out = []
     for e in fp.entries[:120]:
         pub = _ts(e.get("published_parsed") or e.get("updated_parsed"))
-        if pub is None and src.undated_items == "now":
-            pub = None  # v3: undated items are judged by first-seen, not stamped "now"
         summ = e.get("summary") or (e.get("content") or [{}])[0].get("value", "")
         title = e.get("title", "")
         publisher = ""
@@ -381,59 +379,74 @@ class Fetcher:
                 retry = 5.0
         return r.content, r.status_code, retry
 
-    def _host_sem(self, url: str) -> asyncio.Semaphore:
-        h = host_of(url)
-        if h not in self.host_sems:
-            self.host_sems[h] = asyncio.Semaphore(int(self.cfg.get("per_host", 2)))
-        return self.host_sems[h]
+    def _is_local(self, src: Source) -> bool:
+        """A local RSSHub is nobody else's server: it gets its own limits instead of the per-host ones."""
+        return host_of(src.url) in ("127.0.0.1", "localhost", "::1", self.rsshub_host)
 
-    async def fetch_one(self, client: httpx.AsyncClient, sem: asyncio.Semaphore, src: Source) -> FetchResult:
-        parser = PARSERS.get(src.kind)
-        if parser is None:
+    def _items(self, src: Source, body: bytes, cache: Path | None = None) -> list[Item]:
+        items = apply_filters(src, PARSERS[src.kind](src, body, self.now))
+        if cache:  # only what parsed is worth keeping
+            cache.write_bytes(gzip.compress(body, compresslevel=3))
+        return items
+
+    async def fetch_one(self, client: httpx.AsyncClient, src: Source) -> FetchResult:
+        if src.kind not in PARSERS:
             return FetchResult(src, False, [], error=f"unsupported kind {src.kind}")
         cache = self._cache_path(src)
-        t0 = asyncio.get_event_loop().time()
         if cache.exists():
             try:
-                return FetchResult(src, True, apply_filters(src, parser(src, gzip.decompress(cache.read_bytes()), self.now)), from_cache=True)
+                return FetchResult(src, True, self._items(src, gzip.decompress(cache.read_bytes())))
             except Exception as e:  # corrupt cache → refetch
                 log.debug("cache parse failed %s: %s", src.id, e)
         if self.replay:
             return FetchResult(src, False, [], error="not in replay cache")
         if host_is(src.url, "sec.gov") and "@" not in (self.cfg.get("sec_user_agent") or ""):
             return FetchResult(src, False, [], error="skipped: SEC requires fetch.sec_user_agent with a contact email")
-        local = host_of(src.url) in ("127.0.0.1", "localhost", "::1") or bool(self.rsshub_host and host_of(src.url) == self.rsshub_host)
+        local = self._is_local(src)
         attempts = src.attempts or (self.local_attempts if local else self.cfg["attempts"])
         err, status = None, None
-        # per-host politeness is for other people's servers; a local RSSHub is capped by local_concurrency instead
-        async with (self.local_sem if local else sem), (contextlib.nullcontext() if local else self._host_sem(src.url)):
-            for i in range(attempts):
-                try:
-                    tmo = src.timeout or (self.local_timeout if local else self.cfg["timeout"])
-                    body, status, retry_after = await asyncio.wait_for(self._get(client, src, tmo), tmo + 5)
-                    if status == 429 and retry_after:
-                        await asyncio.sleep(retry_after)  # honour Retry-After before the next attempt
-                    if status in (429,) or status >= 500:
-                        raise RuntimeError(f"HTTP {status}")
-                    if status >= 400:
-                        err = f"HTTP {status}"
-                        break
-                    body = body[: self.cfg["max_body_bytes"]]
-                    items = apply_filters(src, await asyncio.to_thread(parser, src, body, self.now))
-                    cache.write_bytes(gzip.compress(body))
-                    return FetchResult(src, True, items, status=status, seconds=asyncio.get_event_loop().time() - t0)
-                except Exception as e:
-                    err = f"{type(e).__name__}: {e}"[:200]
-                    await asyncio.sleep(1.5 * (i + 1))
-        return FetchResult(src, False, [], error=err, status=status, seconds=asyncio.get_event_loop().time() - t0)
+        tmo = src.timeout or (self.local_timeout if local else self.cfg["timeout"])
+        for i in range(attempts):
+            retry_after = 0.0
+            try:
+                body, status, retry_after = await asyncio.wait_for(self._get(client, src, tmo), tmo + 5)
+                if status == 429 or status >= 500:
+                    raise RuntimeError(f"HTTP {status}")
+                if status >= 400:
+                    err = f"HTTP {status}"
+                    break
+                items = await asyncio.to_thread(self._items, src, body[: self.cfg["max_body_bytes"]], cache)
+                return FetchResult(src, True, items, status=status)
+            except Exception as e:
+                err = f"{type(e).__name__}: {e}"[:200]
+                if i + 1 < attempts:
+                    await asyncio.sleep(max(retry_after, 1.5 * (i + 1)))
+        return FetchResult(src, False, [], error=err, status=status)
 
     async def fetch_all(self, sources: list[Source]) -> list[FetchResult]:
-        sem = asyncio.Semaphore(self.cfg["concurrency"])
-        self.local_sem = asyncio.Semaphore(self.local_concurrency)
-        self.host_sems: dict[str, asyncio.Semaphore] = {}
-        limits = httpx.Limits(max_connections=self.cfg["concurrency"] * 2)
-        async with httpx.AsyncClient(limits=limits, http2=False) as client:
-            return await asyncio.gather(*(self.fetch_one(client, sem, s) for s in sources if s.enabled))
+        """Every host has one line of feeds and at most `per_host` workers on it. The longest lines start first, so the
+        busiest host isn't what everything else ends up waiting for."""
+        sources = [s for s in sources if s.enabled]
+        lines: dict[str, deque[Source]] = {}
+        for s in sources:
+            lines.setdefault(host_of(s.url), deque()).append(s)
+        slots = asyncio.Semaphore(self.cfg["concurrency"])
+        done: dict[str, FetchResult] = {}
+
+        async def work(line: deque[Source], slot: Any) -> None:
+            async with slot:
+                while line:
+                    src = line.popleft()
+                    done[src.id] = await self.fetch_one(client, src)
+
+        async with httpx.AsyncClient(limits=httpx.Limits(max_connections=self.cfg["concurrency"] * 2)) as client:
+            workers = []
+            for line in sorted(lines.values(), key=len, reverse=True):
+                local = self._is_local(line[0])
+                n = self.local_concurrency if local else int(self.cfg.get("per_host", 2))
+                workers += [work(line, contextlib.nullcontext() if local else slots) for _ in range(min(n, len(line)))]
+            await asyncio.gather(*workers)
+        return [done[s.id] for s in sources]
 
 
 async def _curl(url: str, ua: str, tmo: float) -> tuple[bytes, int, float]:

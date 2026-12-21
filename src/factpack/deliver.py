@@ -288,9 +288,6 @@ def send_messages(settings: Settings, day: str, messages: list[str], attachment:
     return {"ok": ok, "dry_run": dry_run, "messages": len(messages), "results": results}
 
 
-send_discord = send_messages  # backwards-compatible name
-
-
 def send_all(settings: Settings, day: str, digest: dict[str, Any], md_path: Path, *, tag: str = "daily",
              dry_run: bool = False, label: str | None = None, only: list[str] | None = None) -> dict[str, Any]:
     results: dict[str, Any] = {}

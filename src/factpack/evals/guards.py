@@ -179,7 +179,7 @@ def fetch_sources(cards: list[tuple[str, Card]], cache: Path, fetch: Callable[[s
 
 
 def default_fetch(url: str) -> str:
-    from ..editorial import extract_text
+    from ..articles import extract_text
     text, title = extract_text(url)
     return f"{title}\n{text}" if text else ""
 
@@ -266,7 +266,7 @@ def semantic_prepare(digests: dict[str, Digest], days: list[str], out_dir: Path,
     """Tasks for the second pass, in the exact prompt the production model gets: real sentences the rules pass and
     route to the model, plus planted errors of the kinds the rules cannot see. A judge (a person, or a model run by
     hand) writes results/batch-NN.json; semantic_score() reads them."""
-    from ..verify import Item, _excerpt, prompt, risky
+    from ..verify import Item, excerpt, prompt, risky
     cards = [(day, c) for day in days for c in digests.get(day, {}).get("cards", []) if c.get("sources")]
     texts = fetch_sources(cards, out_dir / "sources.json", fetch)
     rng = random.Random(seed)
@@ -283,11 +283,11 @@ def semantic_prepare(digests: dict[str, Digest], days: list[str], out_dir: Path,
                 continue
             cid = f"{day}/{c.get('id')}"
             if risky(s, mat):
-                real.append(Item(cid, field, s, _excerpt(s, mat)))
+                real.append(Item(cid, field, s, excerpt(mat)))
             for k in SEMANTIC_TYPES:
                 bad = plant(k, s, src, rng)
                 if bad and bad != s and not check_sentence(bad, mat) and risky(bad, mat):
-                    planted[k].append(Item(cid, field, bad, _excerpt(bad, mat)))
+                    planted[k].append(Item(cid, field, bad, excerpt(mat)))
     pick = random.Random(seed + 4)
     items = [("real", x) for x in pick.sample(real, min(real_n, len(real)))]
     for k, v in planted.items():

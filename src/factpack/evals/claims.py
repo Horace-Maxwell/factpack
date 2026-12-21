@@ -84,7 +84,7 @@ def card_sentences(c: Card) -> list[dict[str, str]]:
 
 
 def default_fetch(url: str) -> str:
-    from ..editorial import extract_text
+    from ..articles import extract_text
     return extract_text(url)[0]
 
 

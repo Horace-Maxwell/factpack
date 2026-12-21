@@ -63,7 +63,7 @@ GitHub may start scheduled runs 5 to 30 minutes late, more around the top of the
 
 ## Optional
 
-- **More sources**: about 100 sources need a self-hosted [RSSHub](https://github.com/DIYgod/RSSHub). If you run one that GitHub can reach, put its URL in the variable `FACTPACK_RSSHUB_URL`.
+- **More sources**: about 80 sources need a self-hosted [RSSHub](https://github.com/DIYgod/RSSHub). If you run one that GitHub can reach, put its URL in the variable `FACTPACK_RSSHUB_URL`.
 - **Other settings** (sections, quotas, archive): see [configuration.md](configuration.md). On Actions, the variables above cover the common ones; for more, run FactPack on your own machine or server ([deployment.md](deployment.md)).
 
 ## If a morning is missed

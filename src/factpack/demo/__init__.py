@@ -154,7 +154,7 @@ LABEL = {"merge": "merged", "number": "dropped", "title": "replaced", "quote": "
 
 
 def run(out: Path | None = None, color: bool | None = None, lang: str = "en") -> int:
-    from ..cli import _write_edition  # late import: cli imports this module lazily too
+    from ..edition import write_edition
     color = sys.stdout.isatty() if color is None else color
 
     def c(code: str, s: str) -> str:
@@ -175,7 +175,7 @@ def run(out: Path | None = None, color: bool | None = None, lang: str = "en") ->
     if digest is None:
         print("demo: triage produced no stories", file=sys.stderr)
         return 1
-    md_path, msgs = _write_edition(s, fx["day"], day_dir, digest)
+    md_path, msgs = write_edition(s, fx["day"], day_dir, digest)
     checks = check(fx, digest, llm)
     publishers = len({a["source_name"] for a in fx["articles"]})
 

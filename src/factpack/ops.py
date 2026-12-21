@@ -17,11 +17,9 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from . import config
-from . import run as run_mod
+from . import config, run
 
 LABEL = "dev.factpack.run"
-LEGACY_LABELS = ("dev.factpack.daily-watchdog",)  # superseded by the 5-minute tick
 TICK_SECONDS = 300
 MAC_PLIST = Path.home() / "Library/LaunchAgents" / f"{LABEL}.plist"
 LOG_DIR = Path.home() / "Library/Logs/factpack"
@@ -42,20 +40,35 @@ def _check(name: str, level: str, detail: str, fix: str = "") -> dict[str, str]:
 
 # ---- doctor ----
 
+def has_key(s: config.Settings) -> bool:
+    try:
+        config.llm_provider(s["llm"]["provider"])
+        return True
+    except (KeyError, config.ConfigError):
+        return False
+
+
+def target_names(s: config.Settings) -> list[str]:
+    from .deliver import targets
+    try:
+        return list(targets(s))
+    except Exception:
+        return []
+
+
 def doctor(s: config.Settings) -> list[dict[str, str]]:
-    from .cli import _has_key, _targets
     from .fetch import network_ok
     out: list[dict[str, str]] = []
-    day = datetime.now(ZoneInfo(s["timezone"])).strftime("%Y-%m-%d")
-    st = run_mod.status_fields(s, day)
+    day = s.today()
+    st = run.status_fields(s, day)
     out.append(_check("today", "info", f"{day}: next step {st['next_action']}"
                       + (f" at {st['next_at']}" if st["next_at"] else "")
                       + f"; prepare {st["prepare_at"][11:16]}, send {st["send_at"][11:16]}, give up {st["give_up_at"][11:16]}"
                       + f" ({s['timezone']})"))
-    out.append(_check("model key", "ok", s["llm"]["provider"]) if _has_key(s) else
+    out.append(_check("model key", "ok", s["llm"]["provider"]) if has_key(s) else
                _check("model key", "fail", "no API key for " + str(s["llm"].get("provider")),
                       "put FACTPACK_DEEPSEEK_API_KEY=... in <instance>/.env (chmod 600) or the environment"))
-    tg = _targets(s)
+    tg = target_names(s)
     out.append(_check("delivery", "ok", ", ".join(sorted(tg))) if tg else
                _check("delivery", "fail", "no delivery target is enabled", "see docs/configuration.md#delivery"))
     out.append(_check("network", "ok", "reachable") if network_ok() else
@@ -65,12 +78,12 @@ def doctor(s: config.Settings) -> list[dict[str, str]]:
     free_gb = shutil.disk_usage(s.data_dir).free / 1e9
     out.append(_check("disk", "ok" if free_gb > 2 else "warn" if free_gb > 0.2 else "fail",
                       f"{free_gb:.1f} GB free under {s.data_dir}"))
-    out.append(_check("heartbeat", "ok", "configured") if run_mod.heartbeat_url(s) else
+    out.append(_check("heartbeat", "ok", "configured") if run.heartbeat_url(s) else
                _check("heartbeat", "warn", "no outside check: if this machine is off, nobody is told",
                       "create a check on healthchecks.io (or self-hosted Healthchecks / Uptime Kuma) with a grace "
                       "time past your send time, then set monitoring.heartbeat_url or FACTPACK_HEARTBEAT_URL"))
-    h = run_mod.lock_holder(s)
-    if h and time.time() - float(h.get("started", 0)) > run_mod.schedule_cfg(s)["max_run_min"] * 60:
+    h = run.lock_holder(s)
+    if h and time.time() - float(h.get("started", 0)) > run.schedule_cfg(s)["max_run_min"] * 60:
         out.append(_check("stuck run", "warn", f"pid {h.get('pid')} has held the lock too long",
                           "the next `factpack run` stops it"))
     system = platform.system()
@@ -101,16 +114,12 @@ def _doctor_macos(s: config.Settings) -> list[dict[str, str]]:
         else:
             out.append(_check("scheduler", "ok", f"{loaded[0]} every {int(interval.group(1)) // 60} min"
                               + (f", last exit {last.group(1).strip()}" if last else "")))
-    for lab in LEGACY_LABELS:
-        if _sh("launchctl", "print", f"gui/{uid}/{lab}")[0] == 0:
-            out.append(_check("old watchdog", "warn", f"{lab} is still loaded; the 5-minute tick replaces it",
-                              f"launchctl bootout gui/{uid}/{lab}"))
     _, pm = _sh("pmset", "-g")
     m = re.search(r"^\s*sleep\s+(\d+)", pm, re.M)
     sleeps = bool(m and m.group(1) != "0")
     _, sched = _sh("pmset", "-g", "sched")
     wakes = bool(re.search(r"wake(orpoweron)?", sched, re.I))
-    prep = run_mod.times_for(s, datetime.now(ZoneInfo(s["timezone"])).strftime("%Y-%m-%d")).prepare.astimezone()
+    prep = run.times_for(s, s.today()).prepare.astimezone()
     wake_at = f"{prep.hour:02d}:{max(0, prep.minute - 10):02d}:00"
     if not sleeps:
         out.append(_check("sleep", "ok", "system sleep is off"))
@@ -187,7 +196,7 @@ def _env() -> dict[str, str]:
 def _local_hm(s: config.Settings) -> list[tuple[int, int]]:
     """Today's prepare and send times on this machine's clock (the tick is the real guarantee; these just start
     the day's work on time)."""
-    tm = run_mod.times_for(s, datetime.now(ZoneInfo(s["timezone"])).strftime("%Y-%m-%d"))
+    tm = run.times_for(s, s.today())
     return list(dict.fromkeys((x.astimezone().hour, x.astimezone().minute) for x in (tm.prepare, tm.send)))
 
 
@@ -201,7 +210,7 @@ def schedule_files(s: config.Settings) -> dict[Path, str]:
                  "StandardOutPath": str(LOG_DIR / "run.log"), "StandardErrorPath": str(LOG_DIR / "run.log")}
         return {MAC_PLIST: plistlib.dumps(plist).decode()}
     tz = s["timezone"]
-    tm = run_mod.times_for(s, datetime.now(ZoneInfo(tz)).strftime("%Y-%m-%d"))
+    tm = run.times_for(s, datetime.now(ZoneInfo(tz)).strftime("%Y-%m-%d"))
     env = "".join(f"Environment={k}={v}\n" for k, v in _env().items())
     service = (f"[Unit]\nDescription=FactPack: one step of the daily brief\nWants=network-online.target\n"
                f"After=network-online.target\n\n[Service]\nType=oneshot\n{env}ExecStart={exe} run\n"

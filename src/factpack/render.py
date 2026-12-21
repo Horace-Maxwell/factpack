@@ -434,7 +434,7 @@ def _card_md(c: dict[str, Any], level: int, lang: str = "zh") -> list[str]:
     src = " · ".join(f"[{short_name(s['name'])}]({u})" if (u := safe_url(s.get("url", ""))) else short_name(s["name"])
                      for s in c["sources"][:4])
     checked = ""
-    if c.get("dropped_facts"):  # say "number" only when every cut was a number (editions before 0.3.1 have no reasons)
+    if c.get("dropped_facts"):  # say "number" only when every cut was a number
         numbers_only = all(w.startswith("number:") for w in c.get("dropped_why") or ["number:"])
         checked = t(lang, "cut" if numbers_only else "cut_any", n=len(c["dropped_facts"]))
     out.append(f"<sub>{src} · {_trust(c, lang)} · {month_day(lang, c['published'][:10])}{checked}</sub>")
