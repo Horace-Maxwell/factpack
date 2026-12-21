@@ -74,6 +74,8 @@ class ScriptedLLM:
         if role == "card":
             return {"cards": [{"id": r["id"], **fx["cards"][self.key_of_id[str(r["id"])]]} for r in rows
                               if str(r["id"]) in self.key_of_id]}
+        if '"same"' in user:  # story memory: the demo has no earlier editions
+            return {"results": []}
         if '"tldr"' in user:  # the wrap stage (cover lines, take, calendar, numbers)
             w, ids = fx["wrap"], self.id_of_key
             return {"theme": w["theme"], "ai_theme": w["ai_theme"], "take": w["take"],

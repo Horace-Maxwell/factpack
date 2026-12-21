@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.7.0 — 2026-12-21
+
+From reading a week of editions as a reader (12-15 to 12-21, 407 cards) and checking 45 of its big single-source
+stories against their pages. Two kinds of card should not have been there: old news dated today, and stories the reader
+had already been told in other words.
+
+- **Old news stays out.** A news search re-lists old articles with today's date. The article's own page now has the last
+  word: when it says it was published, and last revised, more than `window.page_max_age_days` (7) days ago, the article
+  is taken off its story, and a story left with no article is dropped before its card is written. For news-search
+  results a printed date with a clock time counts too. Community items (forums, trending lists) are exempt: they point at
+  older pages on purpose. Recorded in `meta.old_news`.
+- **Story memory.** For every card, the rules look up the most similar cards of the last
+  `selection.story_memory_days` (14) days, and the editor model says whether one of them told the same event and what is
+  new. Then code decides. A card is dropped only when nothing is new, its headline names nobody the old card didn't, and
+  it isn't one of the day's big stories; a story that goes on is labelled "延续：… 新进展：…", and what is new has to be in
+  the card word for word. An unclear answer, a failed call or too many repeats at once never costs a card. It runs before
+  the cover is written, so yesterday's story can't lead it. Recorded in `meta.story_memory`. It adds one editor-model call
+  per ten cards.
+- **Freed places stay empty.** An edition with fewer new things is shorter.
+- The copyright notice reads "Copyright 2026 Horace Dong".
+
+Measured on past editions. Old news: of the 156 cards in 68 editions that rested on a news search alone, 121 pages could
+still be read; the rule removes 16, all old (9 to 251 days), and keeps the other 105. Repeats: a separate reading
+of 12-15 to 12-21 (by a model given the whole week) called 54 cards repeats and 40 real updates. Before, 11 of the repeats
+were labelled; now 40 are labelled or dropped (20 each), with no update and no other card lost. On seven more editions (12-08 to 12-14, 374 cards) it drops 28,
+read one by one: 27 repeats and one arguable. The new-name rule came from reading those, so they are not a blind test of
+it. The answers came from a stand-in model, not the one production uses.
+
 ## 0.6.3 — 2026-12-17
 
 From reading every merge the check refused in the first five 0.6.x editions (77, 12-13 to 12-17), one by one: 62 were

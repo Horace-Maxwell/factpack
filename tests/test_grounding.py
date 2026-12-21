@@ -169,9 +169,9 @@ def test_review_speaker_and_negated_quote():
 def test_review_many_repeats_stay_fast():
     import time
     src = Material(" ".join(["revenue rose 5% in the quarter while costs"] * 3000))
-    t = time.perf_counter()
+    t = time.process_time()  # the code's own time, so a busy machine can't fail it
     check_sentence("利润增长 5%。", src)
-    assert time.perf_counter() - t < 2.0
+    assert time.process_time() - t < 2.0
 
 
 # false alarms on the 2026-12-05 production edition, the first built with 0.3.0 (fictional names here)

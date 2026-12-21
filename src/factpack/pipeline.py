@@ -11,17 +11,52 @@ from pathlib import Path
 from typing import Any, Callable
 from zoneinfo import ZoneInfo
 
-from . import __version__
+from . import __version__, memory
 from .config import Settings
-from .editorial import editor, enrich, merge_events, triage, wrap, write_cards
-from .llm import LLM
+from .editorial import Plan, editor, enrich, leave_out, merge_events, system_prompt, triage, wrap, write_cards
+from .llm import LLM, LLMFatal
 from .pool import Pool
-from .i18n import lang_of
+from .i18n import lang_of, t
 from .polish import polish
 from .process import cluster, recent_editions, triage_pool
 from .render import build_digest
 
 log = logging.getLogger(__name__)
+
+
+def remember(settings: Settings, pool: Pool, llm: LLM, plan: Plan, cards: dict[str, dict[str, Any]],
+             by_id: dict[str, Any]) -> dict[str, list[list[str]]]:
+    """Drop the stories the reader was already told and say what is new in those that go on (memory.py). Returns what
+    it did, for the edition's meta. A bug here must never stop the edition."""
+    log_: dict[str, list[list[str]]] = {"dropped": [], "labelled": []}
+    days = int(settings["selection"].get("story_memory_days", 14))
+    if days <= 0:
+        return log_
+    try:
+        recent = [(day, c) for day, d in recent_editions(settings, pool.day, days) for c in d.get("cards", [])]
+        mine = [{**cards[i], "id": i, "importance": by_id[i].importance, "title": by_id[i].lead.title,
+                 "title_zh": cards[i].get("title_zh") or by_id[i].title_zh} for i in plan.ordered_ids() if i in cards]
+        verdicts = memory.check(llm, system_prompt(settings), mine, recent, pool.day)
+        title = {str(c["id"]): str(c["title_zh"]) for c in mine}
+        gone: set[str] = set()
+        for cid, v in verdicts.items():
+            before = str((v.old or {}).get("title_zh") or (v.old or {}).get("title") or "")
+            if v.action == "drop":
+                twin = by_id.get(str((v.old or {}).get("id"))) if v.day == pool.day else None
+                if twin is not None:  # two write-ups in one edition: the one that stays gets the other's sources
+                    twin.items.extend(by_id[cid].items)
+                gone.add(cid)
+                log_["dropped"].append([title[cid], v.day, before])
+            elif v.day != pool.day:
+                key = "followup_new" if v.new else "followup_dated"
+                plan.followups[cid] = t(lang_of(settings), key, day=v.day[5:], h=before[:40], new=v.new[:50])
+                log_["labelled"].append([title[cid], v.day, before, v.new])
+        leave_out(plan, gone)
+    except LLMFatal:
+        raise
+    except Exception as e:  # noqa: BLE001
+        log.warning("story memory skipped: %s", e)
+    return log_
 
 
 def edit(settings: Settings, pool: Pool, llm: LLM, out_dir: Path, lap: Callable[[str], None],
@@ -54,7 +89,13 @@ def edit(settings: Settings, pool: Pool, llm: LLM, out_dir: Path, lap: Callable[
     chosen = [by_id[i] for i in plan.ordered_ids()]
     lap("editor")
 
-    texts = enrich(settings, chosen, text_cache)
+    # the article's own page has the last word on its age: a news search re-lists old articles with today's date
+    old: dict[str, str] = {}
+    texts = enrich(settings, chosen, text_cache, today=pool.now.date(), old=old,
+                   max_age=int(settings["window"].get("page_max_age_days", 7)))
+    old_news = [[by_id[i].title_zh or i, day] for i, day in old.items()]
+    leave_out(plan, set(old))
+    chosen = [c for c in chosen if c.id not in old]
     lap("fulltext")
     cards = write_cards(settings, llm, chosen, texts, plan.followups)
     # 人物与观点 must carry a traceable quote; otherwise it is not a "statement" item
@@ -63,6 +104,9 @@ def edit(settings: Settings, pool: Pool, llm: LLM, out_dir: Path, lap: Callable[
     people = plan.lineup.get("ai", {}).get("people", [])
     plan.lineup["ai"]["people"] = [i for i in people if cards.get(i, {}).get("quote") or by_id[i].lead.source_id in people_src]
     lap("cards")
+    # before the cover is written, so yesterday's stories cannot lead it
+    told = remember(settings, pool, llm, plan, cards, by_id)
+    lap("memory")
     plan = wrap(settings, llm, plan, cards, by_id)
     lap("wrap")
 
@@ -75,6 +119,7 @@ def edit(settings: Settings, pool: Pool, llm: LLM, out_dir: Path, lap: Callable[
         "clusters": len(clusters), "triage_pool": len(pool_), "triage_kept": len(kept), "events": len(events),
         "selected": len(chosen), "cards_llm": len(cards), "editor_fallback": plan.used_fallback,
         "llm": llm.stats.as_dict(), "timings_s": timings, "merge_rejected": rejected[:50], "editor_merged": editor_merged[:50],
+        "old_news": old_news, "story_memory": told,
         "engine": __version__,  # which release wrote this edition
     }
     digest = build_digest(settings, pool.day, plan, by_id, cards, meta)
