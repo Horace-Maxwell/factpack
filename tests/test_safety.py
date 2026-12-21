@@ -5,8 +5,9 @@ from datetime import datetime, timezone
 
 import pytest
 
-from factpack import archive, deliver, editorial, net
-from factpack.editorial import _rows, _split_retry, grounded, sanitize_card
+from factpack import archive, articles, cards, deliver, net, prompts
+from factpack.cards import grounded, sanitize_card
+from factpack.prompts import reply_rows, split_retry
 from factpack.llm import LLMError, LLMFatal
 from factpack.text import clean_llm_text
 
@@ -89,8 +90,8 @@ def test_github_token_only_from_env(monkeypatch):
 
 
 def test_rows_tolerates_wrong_shapes():
-    assert _rows([{"id": 1}, "x", 3], "items") == [{"id": 1}]
-    assert _rows({"items": {"id": 1}}, "items") == [] and _rows("nope", "items") == []
+    assert reply_rows([{"id": 1}, "x", 3], "items") == [{"id": 1}]
+    assert reply_rows({"items": {"id": 1}}, "items") == [] and reply_rows("nope", "items") == []
 
 
 def test_split_retry_isolates_a_bad_item():
@@ -99,9 +100,9 @@ def test_split_retry_isolates_a_bad_item():
             raise LLMError("bad json")
         return [{"id": x} for x in chunk]
 
-    assert {r["id"] for r in _split_retry(run_one, ["a", "bad", "c", "d"], "t")} == {"c", "d"}
+    assert {r["id"] for r in split_retry(run_one, ["a", "bad", "c", "d"], "t")} == {"c", "d"}
     with pytest.raises(LLMFatal):
-        _split_retry(lambda ch: (_ for _ in ()).throw(LLMFatal("402")), ["a", "b"], "t")
+        split_retry(lambda ch: (_ for _ in ()).throw(LLMFatal("402")), ["a", "b"], "t")
 
 
 def test_write_cards_propagates_account_failure(monkeypatch):
@@ -116,7 +117,7 @@ def test_write_cards_propagates_account_failure(monkeypatch):
               lang="en", title="t", url="https://a.com/1", summary="", published=now, fetched=now)
     s = {"llm": {"card_batch": 5, "workers": 2}}
     with pytest.raises(LLMFatal):
-        editorial.write_cards(s, Dead(), [Cluster(id="c1", items=[it])], {}, {})
+        cards.write_cards(s, Dead(), [Cluster(id="c1", items=[it])], {}, {})
 
 
 # ---------------------------------------------------------------- delivery
@@ -337,7 +338,7 @@ def test_rebuild_of_delivered_day_needs_force(monkeypatch):
     from factpack import cli, config
     s = config.load()
     _write_day(s, "2026-11-01", delivered=True)
-    monkeypatch.setattr(cli, "build", lambda *a, **k: pytest.fail("must not rebuild a delivered day"))
+    monkeypatch.setattr("factpack.edition.build", lambda *a, **k: pytest.fail("must not rebuild a delivered day"))
     assert cli.main(["daily", "--date", "2026-11-01", "--rebuild"]) == cli.EXIT_USAGE
 
 
@@ -352,8 +353,8 @@ def test_article_text_charset_sniffed_from_page(monkeypatch):
     html = (f"<html><head><meta charset='gbk'><title>新模型发布</title></head><body><article>"
             f"<h1>新模型发布</h1><p>{para}</p><p>{para}</p></article></body></html>").encode("gbk")
     resp = net.Response(200, "https://news.example/a", httpx.Headers({"content-type": "text/html"}), html)
-    monkeypatch.setattr(editorial, "safe_get", lambda *a, **k: resp)
-    text, _ = editorial.extract_text("https://news.example/a", respect_robots=False)
+    monkeypatch.setattr(articles, "safe_get", lambda *a, **k: resp)
+    text, _ = articles.extract_text("https://news.example/a", respect_robots=False)
     assert "人工智能公司" in text
 
 
@@ -406,9 +407,9 @@ def test_english_sentences_are_cut_one_at_a_time():
 def test_system_prompt_adds_language_rule_only_for_english():
     from factpack import config
     s = config.load()
-    assert editorial.system_prompt(s) == editorial.SYSTEM
+    assert prompts.system_prompt(s) == prompts.SYSTEM
     s.raw["output"]["language"] = "en"
-    assert "OUTPUT LANGUAGE: English" in editorial.system_prompt(s) and editorial.cap(s, 100) == 220
+    assert "OUTPUT LANGUAGE: English" in prompts.system_prompt(s) and prompts.cap(s, 100) == 220
 
 
 def test_check_flags_numbers_quotes_and_markup():

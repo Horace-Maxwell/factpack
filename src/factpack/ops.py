@@ -42,8 +42,23 @@ def _check(name: str, level: str, detail: str, fix: str = "") -> dict[str, str]:
 
 # ---- doctor ----
 
+def has_key(s: config.Settings) -> bool:
+    try:
+        config.llm_provider(s["llm"]["provider"])
+        return True
+    except (KeyError, config.ConfigError):
+        return False
+
+
+def target_names(s: config.Settings) -> list[str]:
+    from .deliver import targets
+    try:
+        return list(targets(s))
+    except Exception:
+        return []
+
+
 def doctor(s: config.Settings) -> list[dict[str, str]]:
-    from .cli import _has_key, _targets
     from .fetch import network_ok
     out: list[dict[str, str]] = []
     day = datetime.now(ZoneInfo(s["timezone"])).strftime("%Y-%m-%d")
@@ -52,10 +67,10 @@ def doctor(s: config.Settings) -> list[dict[str, str]]:
                       + (f" at {st['next_at']}" if st["next_at"] else "")
                       + f"; prepare {st["prepare_at"][11:16]}, send {st["send_at"][11:16]}, give up {st["give_up_at"][11:16]}"
                       + f" ({s['timezone']})"))
-    out.append(_check("model key", "ok", s["llm"]["provider"]) if _has_key(s) else
+    out.append(_check("model key", "ok", s["llm"]["provider"]) if has_key(s) else
                _check("model key", "fail", "no API key for " + str(s["llm"].get("provider")),
                       "put FACTPACK_DEEPSEEK_API_KEY=... in <instance>/.env (chmod 600) or the environment"))
-    tg = _targets(s)
+    tg = target_names(s)
     out.append(_check("delivery", "ok", ", ".join(sorted(tg))) if tg else
                _check("delivery", "fail", "no delivery target is enabled", "see docs/configuration.md#delivery"))
     out.append(_check("network", "ok", "reachable") if network_ok() else

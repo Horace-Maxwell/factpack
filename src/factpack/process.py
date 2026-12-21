@@ -9,7 +9,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-from .config import Settings, expand
+from .config import Settings
 from .fetch import Item
 from .text import canonical_url, domain, jaccard, tokens
 
@@ -32,7 +32,6 @@ class Cluster:
     entity: str = ""
     people: list[str] = field(default_factory=list)
     raw_subsection: str = ""
-    followup_of: str | None = None
     score: float = 0.0
 
     @property
@@ -102,12 +101,9 @@ class Seen:
                             [(canonical_url(u), day, day) for u in urls])
         self.db.commit()
 
-    def delivered_before(self, day: str) -> set[str]:
-        return {r[0] for r in self.db.execute("select cid from seen where delivered is not null and delivered < ?", (day,))}
-
 
 def recent_digests(settings: Settings, today: str) -> tuple[set[str], list[str]]:
-    """URLs + headlines from the last N published digests (v1 v2.json and v3 json). A built but undelivered day (a
+    """URLs + headlines from the last N published digests of this instance. A built but undelivered day (a
     test run, a gated or failed send) doesn't count, unless no delivery target is configured at all (local use)."""
     from .deliver import targets
     try:
@@ -117,21 +113,14 @@ def recent_digests(settings: Settings, today: str) -> tuple[set[str], list[str]]
     n = settings["window"]["recent_days_for_dedup"]
     d0 = datetime.strptime(today, "%Y-%m-%d")
     urls, heads = set(), []
-    v1 = expand(settings["paths"].get("v1_digest_dir") or "/nonexistent")  # optional legacy digests
     for k in range(1, n + 1):
         day = (d0 - timedelta(days=k)).strftime("%Y-%m-%d")
-        for p in (settings.data_dir / "out" / day / "digest.json", v1 / f"{day}.v2.json"):
-            if not p.exists():
-                continue
-            if p.name == "digest.json" and not local_only and not (p.parent / "delivered.ok").exists():
-                continue
-            d = json.loads(p.read_text())
-            for c in d.get("cards", []):
-                heads.append(f"[{day}] {c.get('title_zh') or c.get('title')}")
-                for s in c.get("sources", []):
-                    if s.get("url"):
-                        urls.add(canonical_url(s["url"]))
-            break
+        p = settings.data_dir / "out" / day / "digest.json"
+        if not p.exists() or not (local_only or (p.parent / "delivered.ok").exists()):
+            continue
+        for c in json.loads(p.read_text()).get("cards", []):
+            heads.append(f"[{day}] {c.get('title_zh') or c.get('title')}")
+            urls.update(canonical_url(s["url"]) for s in c.get("sources", []) if s.get("url"))
     return urls, heads
 
 

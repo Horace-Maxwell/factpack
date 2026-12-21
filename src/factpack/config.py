@@ -23,11 +23,13 @@ import json
 import os
 import re
 from dataclasses import dataclass, field
+from datetime import datetime
 from pathlib import Path
-from urllib.parse import urlsplit
 from typing import Any
+from urllib.parse import urlsplit
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-import yaml
+from .util import load_yaml
 
 PACKAGE_DIR = Path(__file__).resolve().parent
 DEFAULTS_DIR = PACKAGE_DIR / "defaults"
@@ -103,12 +105,8 @@ class Source:
     enabled: bool = True
     timeout: float | None = None
     attempts: int | None = None
-    format: str | None = None
-    undated_items: str | None = None
     user_agent: str | None = None   # this source only (some sites refuse the default User-Agent)
     fetcher: str | None = None      # "curl": fetch with the curl binary (hosts that refuse Python's TLS fingerprint)
-    also: list[str] = field(default_factory=list)
-    notes: str | None = None
     params: dict[str, Any] = field(default_factory=dict)
 
 
@@ -138,9 +136,8 @@ class Settings:
     def subsections(self, key: str = "ai") -> list[dict[str, Any]]:
         return self.section(key).get("subsections", [])
 
-    def style(self) -> dict[str, Any]:
-        p = self.raw["paths"].get("style")
-        return json.loads(expand(p).read_text()) if p and expand(p).exists() else {}
+    def today(self) -> str:
+        return datetime.now(ZoneInfo(self["timezone"])).strftime("%Y-%m-%d")
 
     def discord_target(self) -> dict[str, Any]:
         """Discord delivery target. Preferred: `delivery.discord.{channel,account,target}` in the instance settings.
@@ -158,7 +155,7 @@ class Settings:
 def _load_sources(paths: list[Path]) -> list[Source]:
     """Merge all source files. An entry with `replaces: <id>` supersedes that id; otherwise first id/url wins."""
     known = set(Source.__dataclass_fields__)
-    entries = [e for p in paths if p.exists() for e in (yaml.safe_load(p.read_text()) or [])]
+    entries = [e for p in paths if p.exists() for e in (load_yaml(p) or [])]
     replaced = {e["replaces"] for e in entries if e.get("replaces")}
     out: dict[str, Source] = {}
     urls: set[str] = set()
@@ -197,7 +194,6 @@ def _env_overrides(raw: dict[str, Any]) -> None:
         raw.setdefault("output", {})["language"] = lang
     tz = os.environ.get("FACTPACK_TIMEZONE", "").strip()
     if tz:
-        from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
         try:
             ZoneInfo(tz)
         except (ZoneInfoNotFoundError, ValueError):
@@ -240,17 +236,17 @@ def load_env_file() -> Path | None:
 def load(config_dir: Path | None = None) -> Settings:
     load_env_file()
     cdir = config_dir or Path(os.environ.get("FACTPACK_CONFIG_DIR", DEFAULTS_DIR))
-    raw = yaml.safe_load((cdir / "settings.yaml").read_text())
+    raw = load_yaml(cdir / "settings.yaml")
     inst = instance_dir()
     if inst is not None and (inst / "settings.yaml").exists():
-        raw = deep_merge(raw, yaml.safe_load((inst / "settings.yaml").read_text()) or {})
+        raw = deep_merge(raw, load_yaml(inst / "settings.yaml") or {})
     _env_overrides(raw)
     sources = _load_sources(source_files(cdir))
     disabled: dict[str, Any] = {}
     ovs = [cdir / "overrides.yaml", state_dir() / "overrides.yaml"] + ([inst / "overrides.yaml"] if inst else [])
     for ov in dict.fromkeys(ovs):  # defaults, auto-disabled by evolve, and your own
         if ov.exists():
-            disabled.update((yaml.safe_load(ov.read_text()) or {}).get("disabled", {}) or {})
+            disabled.update((load_yaml(ov) or {}).get("disabled", {}) or {})
     rsshub = str((raw.get("rsshub") or {}).get("base_url") or "").rstrip("/")
     for src in sources:
         if src.id in disabled:

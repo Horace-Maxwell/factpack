@@ -17,11 +17,16 @@ from dataclasses import dataclass
 from types import SimpleNamespace
 from typing import Any
 
-from .config import DEFAULTS_DIR
-from .llm import LLMFatal
+from .config import Settings
+from .editorial import Plan, leave_out
+from .entities import known
+from .events import compatible
+from .i18n import lang_of, t
+from .llm import LLM, LLMFatal
+from .process import recent_editions
+from .prompts import prompt, system_prompt
 
 log = logging.getLogger(__name__)
-PROMPT = DEFAULTS_DIR / "prompts" / "memory.md"
 BIG = 8.0  # a story this important is only ever labelled: missing it costs more than reading it twice
 
 _LATIN = re.compile(r"[a-z][a-z0-9]*(?:[.\-+][a-z0-9]+)*|\d+(?:[.,]\d+)*")
@@ -34,9 +39,9 @@ def terms(card: dict[str, Any]) -> Counter[str]:
     out: Counter[str] = Counter()
     for key, weight in (("title_zh", 2), ("title", 1), ("lede", 1), ("body", 1)):
         text = str(card.get(key) or "").lower()
-        for t in _LATIN.findall(text):
-            if len(t) > 1:
-                out[t] += weight
+        for word in _LATIN.findall(text):
+            if len(word) > 1:
+                out[word] += weight
         for run in _CJK_RUN.findall(text):
             for i in range(len(run) - 1):
                 out[run[i:i + 2]] += weight
@@ -109,7 +114,7 @@ def question(batch: list[Case]) -> str:
     rows = "\n".join(json.dumps({"new": {"id": str(x.card["id"]), **told(x.card, 400)},
                                  "old": [{"n": n, "day": day[5:], **told(o, 260)} for n, (day, o) in enumerate(x.old, 1)]},
                                 ensure_ascii=False) for x in batch)
-    return PROMPT.read_text().replace("{items}", rows)
+    return prompt("memory", items=rows)
 
 
 def _plain(s: str) -> str:
@@ -117,10 +122,8 @@ def _plain(s: str) -> str:
 
 
 def same_subject(a: dict[str, Any], b: dict[str, Any]) -> bool:
-    """The check that stops wrong merges (editorial.compatible), on finished cards: one company's launch is never a
+    """The check that stops wrong merges (events.compatible), on finished cards: one company's launch is never a
     repeat of another's, whatever the model says."""
-    from .editorial import compatible
-
     def story(c: dict[str, Any]) -> Any:
         first = next(iter(c.get("sources") or []), {})
         return SimpleNamespace(title_zh=str(c.get("title_zh") or ""), entity="",
@@ -136,11 +139,10 @@ _COMMON = {"ai", "agent", "agents", "token", "tokens", "api", "app", "ceo", "cto
 def names_more(card: dict[str, Any], old: dict[str, Any]) -> bool:
     """The headline names someone or something the old card never mentions ("X files for an IPO; Y joins Z" after a
     card about X's IPO), in Latin letters or, in any language, from the entity table."""
-    from .editorial import _entity_matcher
     head = str(card.get("title_zh") or card.get("title") or "")
     before = " ".join(str(old.get(f) or "") for f in ("title_zh", "title", "lede", "body", "context"))
     rest = head
-    for _, pat in _entity_matcher().patterns:
+    for _, pat in known().patterns:
         if pat.search(head):
             if not pat.search(before):
                 return True
@@ -174,7 +176,7 @@ def decide(case: Case, answer: dict[str, Any], today: str = "") -> Verdict:
 
 
 def check(llm: Any, system: str, cards: list[dict[str, Any]], recent: list[tuple[str, dict[str, Any]]], today: str,
-          batch: int = 10, max_drop: float = 0.35) -> dict[str, Verdict]:
+          batch: int = 10, max_drop: float = 0.35, workers: int = 4) -> dict[str, Verdict]:
     """A verdict for every card that continues or repeats an earlier one. If a batch fails its cards go out as they
     are; if implausibly many cards look like repeats, none is dropped, only labelled.
 
@@ -199,7 +201,7 @@ def check(llm: Any, system: str, cards: list[dict[str, Any]], recent: list[tuple
                 got[cid] = decide(mine[cid], row, today)
         return got
 
-    with ThreadPoolExecutor(4) as ex:
+    with ThreadPoolExecutor(workers) as ex:
         for got in ex.map(ask, [todo[i:i + batch] for i in range(0, len(todo), batch)]):
             out.update({cid: v for cid, v in got.items() if v.action != "keep"})
     drops = [v for v in out.values() if v.action == "drop"]
@@ -208,3 +210,38 @@ def check(llm: Any, system: str, cards: list[dict[str, Any]], recent: list[tuple
         for v in drops:
             v.action = "label"
     return out
+
+
+def remember(settings: Settings, day: str, llm: LLM, plan: Plan, cards: dict[str, dict[str, Any]],
+             by_id: dict[str, Any]) -> dict[str, list[list[str]]]:
+    """Drop the stories the reader was already told and say what is new in those that go on. Returns what it
+    did, for the edition's meta. A bug here must never stop the edition."""
+    log_: dict[str, list[list[str]]] = {"dropped": [], "labelled": []}
+    days = int(settings["selection"].get("story_memory_days", 14))
+    if days <= 0:
+        return log_
+    try:
+        recent = [(past, c) for past, d in recent_editions(settings, day, days) for c in d.get("cards", [])]
+        mine = [{**cards[i], "id": i, "importance": by_id[i].importance, "title": by_id[i].lead.title,
+                 "title_zh": cards[i].get("title_zh") or by_id[i].title_zh} for i in plan.ordered_ids() if i in cards]
+        verdicts = check(llm, system_prompt(settings), mine, recent, day, workers=settings["llm"]["workers"])
+        title = {str(c["id"]): str(c["title_zh"]) for c in mine}
+        gone: set[str] = set()
+        for cid, v in verdicts.items():
+            before = str((v.old or {}).get("title_zh") or (v.old or {}).get("title") or "")
+            if v.action == "drop":
+                twin = by_id.get(str((v.old or {}).get("id"))) if v.day == day else None
+                if twin is not None:  # two write-ups in one edition: the one that stays gets the other's sources
+                    twin.items.extend(by_id[cid].items)
+                gone.add(cid)
+                log_["dropped"].append([title[cid], v.day, before])
+            elif v.day != day:
+                key = "followup_new" if v.new else "followup_dated"
+                plan.followups[cid] = t(lang_of(settings), key, day=v.day[5:], h=before[:40], new=v.new[:50])
+                log_["labelled"].append([title[cid], v.day, before, v.new])
+        leave_out(plan, gone)
+    except LLMFatal:
+        raise
+    except Exception as e:  # noqa: BLE001
+        log.warning("story memory skipped: %s", e)
+    return log_

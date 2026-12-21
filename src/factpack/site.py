@@ -21,15 +21,12 @@ from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
-import yaml
-
 from . import summaries
-from .config import DEFAULTS_DIR
+from .entities import GENERIC, load_entities
 from .summaries import Card, DayRecord
 
 LABEL = {**summaries.SECTION_LABEL, "trend": "趋势"}
 ORDER = (*summaries.SECTION_ORDER, "trend")
-GENERIC = {"", "市场", "原文未明确", "未明确", "N/A", "n/a", "综合"}
 SITE_START, SITE_END = "<!-- site:start -->", "<!-- site:end -->"
 LAYOUT_START, LAYOUT_END = "<!-- layout:start -->", "<!-- layout:end -->"
 PAGE_CAP = 500
@@ -104,38 +101,6 @@ def slug(name: str) -> str:
     """Same as v1, so existing index URLs keep working."""
     cleaned = re.sub(r"[\\/:*?\"<>|\s#%]+", "-", (name or "").strip()).strip("-.")
     return cleaned[:80] or "unknown"
-
-
-class EntityMatcher:
-    def __init__(self, table: dict[str, list[str]]):
-        self.canon = {}
-        self.patterns: list[tuple[str, re.Pattern[str]]] = []
-        for name, aliases in table.items():
-            self.canon[name.lower()] = name
-            for a in {name, *(aliases or [])}:
-                self.canon[str(a).lower()] = name
-            parts = []
-            for a in sorted({name, *(aliases or [])}, key=len, reverse=True):
-                a = str(a)
-                if re.search(r"[A-Za-z]", a):
-                    parts.append(r"(?<![A-Za-z0-9])" + re.escape(a) + r"(?![A-Za-z0-9])")
-                else:
-                    parts.append(re.escape(a))
-            self.patterns.append((name, re.compile("|".join(parts))))
-
-    def of(self, card: Card) -> list[str]:
-        if card.entity:  # v1
-            e = card.entity.strip()
-            return [] if e in GENERIC else [self.canon.get(e.lower(), e)]
-        text = f"{card.title} {card.match_text}"
-        return [name for name, pat in self.patterns if pat.search(text)]
-
-
-def load_entities(path: Path | None = None) -> tuple[EntityMatcher, int]:
-    p = path or DEFAULTS_DIR / "entities.yaml"
-    raw = yaml.safe_load(p.read_text(encoding="utf-8")) if p.exists() else {}
-    raw = raw or {}
-    return EntityMatcher(raw.get("entities") or {}), int(raw.get("min_mentions", 5))
 
 
 def theme_of(card: Card) -> str:

@@ -70,7 +70,7 @@ def check_text(text: str, sources: list[str]) -> dict[str, Any]:
 def load_source(ref: str, respect_robots: bool = True) -> str:
     """A local file's text, or an article fetched like the pipeline does (robots.txt, public hosts only)."""
     if ref.startswith(("http://", "https://")):
-        from .editorial import extract_text
+        from .articles import extract_text
         text, title = extract_text(ref, respect_robots=respect_robots)
         if not text:
             raise ValueError(f"could not read article text from {ref} (blocked by robots.txt, not HTML, or unreachable)")

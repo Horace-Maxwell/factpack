@@ -313,13 +313,13 @@ def test_forward_calendar_drops_past_and_relative():
 
 # ---------------------------------------------------------------- site pages (README 月历 / 月目录 / 索引)
 
-from factpack import site  # noqa: E402
+from factpack import entities, site  # noqa: E402
 
 
 def test_entity_matcher_word_boundaries():
-    m = site.EntityMatcher({"Meta": ["Meta"], "OpenAI": ["OpenAI", "ChatGPT"], "Google": ["谷歌"]})
+    m = entities.EntityMatcher({"Meta": ["Meta"], "OpenAI": ["OpenAI", "ChatGPT"], "Google": ["谷歌"]})
     card = summaries.Card("ai", "谷歌与 OpenAI 合作", "", 1.0, [], match_text="Metaverse ChatGPT")
-    assert site.EntityMatcher.of(m, card) == ["OpenAI", "Google"]
+    assert entities.EntityMatcher.of(m, card) == ["OpenAI", "Google"]
     v1 = summaries.Card("ai", "x", "", 1.0, [], entity="chatgpt")
     assert m.of(v1) == ["OpenAI"]
 

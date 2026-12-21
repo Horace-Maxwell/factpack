@@ -2,7 +2,7 @@ import gzip
 import json
 from datetime import datetime, timedelta, timezone
 
-from factpack import editorial
+from factpack import articles
 from factpack.evals import claims, metrics, pairwise, recall
 from factpack.evals.data import load_digests
 from factpack.fetch import Item
@@ -114,15 +114,15 @@ def test_pool_roundtrip_and_now_override(tmp_path):
 
 def test_enrich_reuses_text_cache(monkeypatch, tmp_path):
     calls = []
-    monkeypatch.setattr(editorial, "read_page", lambda url, *a: calls.append(url) or ["full text", "", "", ""])
+    monkeypatch.setattr(articles, "read_page", lambda url, *a: calls.append(url) or ["full text", "", "", ""])
     now = datetime.now(UTC)
     c = Cluster(id="c1", items=[_item("Some long headline here ok fine", "https://a.com/1", 1, now)])
     s = {"fetch": {"user_agent": "UA"}}
     cache: dict = {}
-    assert editorial.enrich(s, [c], cache) == {"c1": "full text"} and len(calls) == 1
+    assert articles.enrich(s, [c], cache)[0] == {"c1": "full text"} and len(calls) == 1
     save_texts(tmp_path / "t.json.gz", cache)
     again = load_texts(tmp_path / "t.json.gz")
-    assert editorial.enrich(s, [c], again) == {"c1": "full text"} and len(calls) == 1
+    assert articles.enrich(s, [c], again)[0] == {"c1": "full text"} and len(calls) == 1
     assert json.loads(gzip.decompress((tmp_path / "t.json.gz").read_bytes()))["texts"]
 
 
@@ -150,7 +150,7 @@ class FakeLLM:
 def test_edit_runs_pool_to_digest(monkeypatch, tmp_path):
     from factpack import config
     from factpack.pipeline import edit
-    monkeypatch.setattr(editorial, "read_page", lambda url, *a: ["text", "", "", ""])
+    monkeypatch.setattr(articles, "read_page", lambda url, *a: ["text", "", "", ""])
     s = config.load()
     now = datetime(2026, 11, 26, 13, 0, tzinfo=UTC)
     titles = ["OpenAI ships a new reasoning model", "Nvidia reports record data center revenue",
@@ -216,7 +216,7 @@ def test_llm_provider_prefers_environment(monkeypatch, tmp_path):
 def test_a_polish_failure_never_stops_the_edition(monkeypatch, tmp_path):
     from factpack import config
     from factpack import pipeline
-    monkeypatch.setattr(editorial, "read_page", lambda url, *a: ["text", "", "", ""])
+    monkeypatch.setattr(articles, "read_page", lambda url, *a: ["text", "", "", ""])
 
     def boom(*a, **k):
         raise RuntimeError("bug in the last pass")
@@ -240,7 +240,7 @@ def test_edit_leaves_out_old_news_and_told_stories(monkeypatch, tmp_path):
               "c0003": "Marlow 议会表决关闭旧桥"}
     body = "这家公司今天发布了新的产品，并说明了它的用途和已知的限制。"
     items = [_item(x, f"https://x{i}.example/a", 1, now) for i, x in enumerate(titles.values())]
-    monkeypatch.setattr(editorial, "read_page",  # the second one is an April article that a feed dated today
+    monkeypatch.setattr(articles, "read_page",  # the second one is an April article that a feed dated today
                         lambda url, *a: ["text", "", "2026-04-13" if "x1." in url else "2026-11-26", ""])
     s = config.load()
     before = s.data_dir / "out" / "2026-11-24"
@@ -285,6 +285,6 @@ def test_edit_leaves_out_old_news_and_told_stories(monkeypatch, tmp_path):
     assert "新进展：扩大到全部批次" in next(c for c in d["cards"] if c["id"] == "c0002")["followup"]
     assert titles["c0002"] in llm.cover and titles["c0000"] not in llm.cover  # the cover is written from what is left
 
-    monkeypatch.setattr("factpack.memory.check", lambda *a: 1 / 0)  # a bug in it must not cost the edition
+    monkeypatch.setattr("factpack.memory.check", lambda *a, **k: 1 / 0)  # a bug in it must not cost the edition
     d = edit(s, pool, Model(), tmp_path, lambda n: None, {}, {}, generated_at=now)
     assert "c0000" in [c["id"] for c in d["cards"]]

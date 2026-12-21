@@ -3,7 +3,9 @@ as that organization's publication, whoever surfaced them."""
 from types import SimpleNamespace as NS
 
 from factpack import config
-from factpack.editorial import Plan, compatible, merge_events, wrap
+from factpack.cards import wrap
+from factpack.editorial import Plan
+from factpack.events import compatible, merge_events
 from factpack.llm import LLMError
 from factpack.render import official_name, official_places
 

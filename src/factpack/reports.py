@@ -15,7 +15,7 @@ from typing import Any
 
 from . import summaries
 from .config import Settings
-from .deliver import send_discord, targets
+from .deliver import send_messages, targets
 from .render import _pack, _wa
 
 log = logging.getLogger(__name__)
@@ -77,7 +77,7 @@ def send_reports(s: Settings, today: Date, keys: list[str] | None = None, dry_ru
                 continue
             msgs = _pack(blocks, 1900) if name in ("discord", "discord_webhook") else [_wa(m) for m in _pack(blocks, 3500)]
             try:
-                r = send_discord(s, day, msgs, attach, tag=f"report-{key}-{name}", dry_run=dry_run, target=tgt)
+                r = send_messages(s, day, msgs, attach, tag=f"report-{key}-{name}", dry_run=dry_run, target=tgt)
             except Exception as e:
                 r = {"ok": False, "error": f"{type(e).__name__}: {e}"}
             results[f"{key}/{name}"] = {"ok": r.get("ok"), "messages": r.get("messages"), "error": r.get("error")}

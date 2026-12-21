@@ -10,10 +10,9 @@ output:
 paths:
   data_dir: data            # sqlite + cache + outputs; relative to $FACTPACK_INSTANCE (or the repo without one)
   outbound_media: ~/.openclaw/media/factpack-outbound   # attachments are staged here for the OpenClaw sender
-  # optional legacy inputs (an older deployment): v1_targets (Discord target file), style, v1_digest_dir
 
 fetch:
-  concurrency: 16
+  concurrency: 32            # requests in flight in all; per_host below is what keeps it polite
   timeout: 12
   attempts: 2
   user_agent: "FactPack/0.1 (+https://github.com/Horace-Maxwell/factpack)"   # one honest UA for every request
@@ -29,7 +28,6 @@ rsshub:
 
 window:
   news_max_age_hours: 36        # items older than this are not "news" today
-  undated: drop_unless_first_seen
   recent_days_for_dedup: 3      # compare against the last N delivered digests
   page_max_age_days: 7          # drop an article whose own page says it is older than this, whatever date the feed gave
 
@@ -93,7 +91,6 @@ llm:
   triage_model: deepseek-v4-flash
   card_model: deepseek-v4-flash
   editor_model: deepseek-v4-pro
-  critic_model: deepseek-v4-pro
   verify_model: deepseek-v4-flash   # the optional semantic re-check (verify.mode: llm)
   fallback_model: deepseek-v4-flash
   thinking: disabled
@@ -101,7 +98,7 @@ llm:
   attempts: 3
   triage_batch: 70
   card_batch: 5
-  workers: 6
+  workers: 12                 # model calls at a time
 
 verify:
   # Second pass after the rules: a model judges the risky sentences (negations, done vs planned, causes, who said it,

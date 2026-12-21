@@ -100,7 +100,7 @@ class LLM:
             return None
 
     def json(self, role: str, system: str, user: str, max_tokens: int = 4000) -> Any:
-        """role = triage|card|editor|critic. Retries with backoff, then falls back to fallback_model."""
+        """role = triage|card|editor|verify. Retries with backoff, then falls back to fallback_model."""
         primary = self.cfg[f"{role}_model"]
         models = [primary]
         if self.cfg.get("fallback_model") and self.cfg["fallback_model"] != primary:
@@ -109,6 +109,7 @@ class LLM:
         last: Exception | None = None
         for mi, model in enumerate(models):
             for i in range(attempts):
+                pause = 0 if model == models[-1] and i + 1 == attempts else min(2 ** i * 2, 20)
                 self.stats.add(calls=1)
                 try:
                     out = self._call(model, system, user, max_tokens)
@@ -126,10 +127,10 @@ class LLM:
                         break
                     last = e
                     log.warning("llm %s %s attempt %d failed: %s", role, model, i + 1, e)
-                    time.sleep(min(2 ** i * 2, 20))
+                    time.sleep(pause)
                 except Exception as e:  # network, 5xx, bad JSON
                     last = e
                     log.warning("llm %s %s attempt %d failed: %s", role, model, i + 1, e)
-                    time.sleep(min(2 ** i * 2, 20))
+                    time.sleep(pause)
         self.stats.add(failed=1)
         raise LLMError(f"{role} failed after fallbacks: {last}")

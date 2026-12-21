@@ -186,14 +186,10 @@ def _remove(d: dict[str, Any], cid: str) -> None:
         d["headline"] = d["guide"][0]["id"] if d["guide"] else ""
 
 
-def same_day_duplicates(cards: list[dict[str, Any]]) -> list[str]:
-    return [drop for drop, _ in same_day_pairs(cards)]
-
-
 def same_day_pairs(cards: list[dict[str, Any]]) -> list[tuple[str, str]]:
-    """Ids to drop: a later, less important card about the same model/product, with a near-identical headline, or
-    whose body tells the same event (char-bigram Jaccard ≥ 0.2; on a week of real editions every such pair was one)."""
-    """(id to drop, id of the card it duplicates)."""
+    """(id to drop, id of the card it duplicates): a later, less important card about the same model/product, with a
+    near-identical headline, or whose body tells the same event (char-bigram Jaccard ≥ 0.2; on a week of real editions
+    every such pair was one)."""
     drop: list[tuple[str, str]] = []
     order = sorted(cards, key=lambda c: (-(c.get("importance") or 0), c.get("rank") or 0))
     kept: list[dict[str, Any]] = []

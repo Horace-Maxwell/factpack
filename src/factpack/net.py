@@ -12,8 +12,10 @@ from __future__ import annotations
 
 import ipaddress
 import socket
+import ssl
 import threading
 from dataclasses import dataclass
+from functools import lru_cache
 from urllib import robotparser
 from urllib.parse import urljoin, urlsplit
 
@@ -76,11 +78,17 @@ class Response:
             return self.content.decode("utf-8", errors="replace")
 
 
+@lru_cache(maxsize=1)
+def _tls() -> ssl.SSLContext:
+    """One TLS setup for every request: building it costs more than the rest of a client."""
+    return httpx.create_ssl_context()
+
+
 def safe_get(url: str, ua: str = DEFAULT_UA, timeout: float = 10, max_bytes: int = 4_000_000,
              client: httpx.Client | None = None) -> Response:
     """GET with public-host checks on every hop and a body cap. Raises UnsafeURL or httpx errors."""
     own = client is None
-    client = client or httpx.Client(timeout=timeout, follow_redirects=False)
+    client = client or httpx.Client(timeout=timeout, follow_redirects=False, verify=_tls())
     try:
         for _ in range(MAX_REDIRECTS + 1):
             check_url(url)

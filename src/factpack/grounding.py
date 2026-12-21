@@ -1153,11 +1153,11 @@ class Evidence:
     score: float
 
 
-def evidence(sentence: str, mat: Material, limit: int = 220, headline: bool = False) -> Evidence | None:
+def evidence(sentence: str, mat: Material, limit: int = 220) -> Evidence | None:
     """The source sentence that best supports `sentence`: shared numbers (by value) weigh most, then names, then word
     overlap. A sentence with a number is only matched to a source sentence with that number. None when nothing scores
     at least 2.5 (on 80 judged pairs from real editions, 89% of the pairs above that support the sentence fully or in
-    part). `headline` is kept for callers; every source line may serve as evidence."""
+    part). Every source line may serve as evidence."""
     text = norm(sentence)
     nums = [n for n in numbers(text) if n.checked]
     keys = {k for k in _claim_names(text, mat)[1]}
