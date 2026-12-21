@@ -3,8 +3,9 @@ from __future__ import annotations
 
 import os
 import tempfile
+import time
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 import yaml
 
@@ -17,6 +18,15 @@ _LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)  # the C parser is about
 
 def load_yaml(path: Path) -> Any:
     return yaml.load(path.read_text(encoding="utf-8"), _LOADER)
+
+
+def stopwatch(timings: dict[str, float]) -> Callable[[str], None]:
+    """A function that notes, under a name, the seconds since it was last called."""
+    start = time.time()
+
+    def lap(name: str) -> None:
+        timings[name] = round(time.time() - start - sum(timings.values()), 1)
+    return lap
 
 
 def atomic_write(path: Path, data: str | bytes) -> None:

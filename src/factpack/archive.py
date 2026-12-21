@@ -6,13 +6,13 @@ Only days with data/out/<day>/delivered.ok are archived. Everything written is a
 day outputs plus what is already in the repo, so a re-run with unchanged inputs makes no commit.
 Without --date: today (PT) plus any delivered day of the last `catchup_days` that is missing from the repo.
 
-Repo layout (v1 paths are frozen as of 2026-10-14 and never touched):
+Repo layout (`data/` and other files from before 2026-10-15 are read, never rewritten):
   v3/digests/YYYY/MM/YYYY-MM-DD.md   full markdown
   v3/days/YYYY/MM/YYYY-MM-DD.json    sanitized digest.json
   v3/stories/YYYY/YYYY-MM.jsonl      one line per card
   v3/feed.xml                        RSS 2.0, last 30 days
-  summaries/{weekly,monthly}/*.md   周报 / 月报 (see summaries.py; continues the v1 series)
-  digests/YYYY/MM/README.md, indexes/  month pages, calendar, entity/source/theme indexes over v1+v3 (site.py)
+  summaries/{weekly,monthly}/*.md   周报 / 月报 (see summaries.py)
+  digests/YYYY/MM/README.md, indexes/  month pages, calendar, entity/source/theme indexes (site.py)
   README.md                          block between <!-- v3:start --> / <!-- v3:end -->
 """
 from __future__ import annotations
@@ -324,7 +324,7 @@ def daily_note_block(day: str, theme: str) -> str:
 
 
 def upsert_daily_note(existing: str | None, block: str) -> str:
-    """Mirror of v1 sync_obsidian(): replace our section if present, else append it."""
+    """Replace our section if present, else append it."""
     if existing is None:
         return block + "\n"
     pat = re.compile(r"(?ms)^## 早报\n.*?(?=^#|\Z)")
@@ -474,7 +474,7 @@ def write_obsidian(cfg: ArchiveConfig, day: str, md: str, digest: dict[str, Any]
 
 
 def _daily_note_path(vault: Path, day: str) -> Path:
-    """Same resolution as v1 detect_daily_note_path()."""
+    """Where Obsidian keeps the day's note, by its own daily-notes settings."""
     cfg = vault / ".obsidian" / "daily-notes.json"
     if cfg.exists():
         try:

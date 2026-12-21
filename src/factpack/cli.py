@@ -13,14 +13,13 @@ import json
 import logging
 import os
 import sys
-import time
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from . import __version__, config, run
 from .util import (EXIT_BUSY, EXIT_CONFIG, EXIT_DELIVERY, EXIT_FINDINGS, EXIT_GATED, EXIT_LLM_ACCOUNT, EXIT_OK, EXIT_USAGE,
-                   atomic_write)
+                   atomic_write, stopwatch)
 
 log = logging.getLogger("factpack")
 
@@ -244,12 +243,8 @@ def replay_cmd(args: argparse.Namespace) -> int:
             continue
         out_dir = Path(args.out) / pool.day
         out_dir.mkdir(parents=True, exist_ok=True)
-        t0 = time.time()
         timings: dict[str, float] = {}
-
-        def lap(name: str) -> None:
-            timings[name] = round(time.time() - t0 - sum(timings.values()), 1)
-
+        lap = stopwatch(timings)
         texts = {} if args.fresh_text else load_texts(pool_path.parent / TEXTS_FILE)
         try:
             digest = edit(s, pool, llm, out_dir, lap, timings, texts, generated_at=pool.now)

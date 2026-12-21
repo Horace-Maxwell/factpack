@@ -104,7 +104,7 @@ login and at the prepare and send times. Around `factpack run` it adds:
 
 ```bash
 cp deploy/macos/env.example deploy/macos/env   # FACTPACK_INSTANCE, FACTPACK_SEND, service labels
-uv run python deploy/macos/install_launchd.py  # installs the job (and removes the old separate watchdog)
+uv run python deploy/macos/install_launchd.py  # installs the job
 uv run factpack doctor
 ```
 

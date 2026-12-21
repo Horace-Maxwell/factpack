@@ -33,7 +33,7 @@ class EntityMatcher:
             self.patterns.append((name, re.compile("|".join(parts))))
 
     def of(self, card: Card) -> list[str]:
-        if card.entity:  # v1
+        if card.entity:
             e = card.entity.strip()
             return [] if e in GENERIC else [self.canon.get(e.lower(), e)]
         text = f"{card.title} {card.match_text}"

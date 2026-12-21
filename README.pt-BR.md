@@ -99,7 +99,7 @@ Acompanhar as notícias costuma significar abrir dezenas de abas e feeds antes m
 
 | | Digest típico de IA | FactPack |
 |---|---|---|
-| **Fontes** | um punhado de feeds | 627 catalogadas; feeds mortos são desativados e novos veículos são sugeridos automaticamente |
+| **Fontes** | um punhado de feeds | 613 catalogadas; feeds mortos são desativados e novos veículos são sugeridos automaticamente |
 | **Seleção** | um prompt | triagem por LLM → editor-chefe LLM → cotas, diversidade e deduplicação impostas em código |
 | **Números inventados** | invisíveis | a frase é cortada se os números dela não estão nos artigos citados; a edição informa quantas foram cortadas |
 | **Injeção de prompt** | vale o que a página disser | o texto do artigo é passado como dado; menções, links e marcação são removidos da saída do modelo |
@@ -111,7 +111,7 @@ Acompanhar as notícias costuma significar abrir dezenas de abas e feeds antes m
 <table>
   <tr>
     <td width="33%" valign="top"><h3>📬 Boletim da manhã no chat</h3>Um boletim curto toda manhã no Discord, Telegram ou WhatsApp, além de Markdown, um feed RSS e um acervo em git. Nunca envia duas vezes.</td>
-    <td width="33%" valign="top"><h3>📡 Lê 400+ fontes à noite</h3>627 fontes catalogadas: cerca de 408 ativas por padrão e cerca de 485 com um RSSHub próprio. Feeds mortos saem, novos são sugeridos.</td>
+    <td width="33%" valign="top"><h3>📡 Lê 400+ fontes à noite</h3>613 fontes catalogadas: cerca de 407 ativas por padrão e cerca de 485 com um RSSHub próprio. Feeds mortos saem, novos são sugeridos.</td>
     <td width="33%" valign="top"><h3>🌐 Dois idiomas de saída</h3>Chinês simplificado em produção, inglês em versão prévia; fontes em qualquer idioma.</td>
   </tr>
   <tr>
@@ -277,7 +277,7 @@ Defina nas configurações da sua instância (`output: {language: en}`). As font
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/arch-overview-dark.png">
-  <img alt="Arquitetura do FactPack: na sua máquina ou no CI, uma execução diária chamada a cada 5 minutos aciona o pipeline da edição. O pipeline coleta 627 fontes, envia prompts a uma API de LLM compatível com OpenAI e recebe JSON, e passa cada rascunho pelas verificações (números, nomes, citações), que decidem o que é publicado no chat, em Markdown e em RSS. A entrada congelada de cada dia e o registro de envios ficam salvos localmente para serem reexecutados. Seu agente pode rodar factpack check, que usa o mesmo código de verificação." src="docs/assets/arch-overview-light.png" width="100%">
+  <img alt="Arquitetura do FactPack: na sua máquina ou no CI, uma execução diária chamada a cada 5 minutos aciona o pipeline da edição. O pipeline coleta 613 fontes, envia prompts a uma API de LLM compatível com OpenAI e recebe JSON, e passa cada rascunho pelas verificações (números, nomes, citações), que decidem o que é publicado no chat, em Markdown e em RSS. A entrada congelada de cada dia e o registro de envios ficam salvos localmente para serem reexecutados. Seu agente pode rodar factpack check, que usa o mesmo código de verificação." src="docs/assets/arch-overview-light.png" width="100%">
 </picture>
 
 Dentro de uma edição, o modelo e o código se revezam:
@@ -363,7 +363,7 @@ Os dias de referência foram rotulados às cegas por subagentes do Claude a part
 <details>
 <summary><b>Preciso de um RSSHub auto-hospedado para rodar?</b></summary>
 
-Não. Cerca de 408 fontes funcionam de cara. Umas 100 a mais precisam do RSSHub e ficam desativadas até você definir `rsshub.base_url`; o `docker compose` sobe um para você.
+Não. Cerca de 407 fontes funcionam de cara. Umas 80 a mais precisam do RSSHub e ficam desativadas até você definir `rsshub.base_url`; o `docker compose` sobe um para você.
 
 </details>
 

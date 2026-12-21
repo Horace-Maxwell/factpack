@@ -99,7 +99,7 @@ FactPack은 직접 호스팅하는 브리핑 에이전트입니다. 뉴스, AI �
 
 | | 일반적인 AI 다이제스트 | FactPack |
 |---|---|---|
-| **소스** | 피드 몇 개 | 카탈로그 627개. 죽은 피드는 끄고 새 매체는 자동으로 제안 |
+| **소스** | 피드 몇 개 | 카탈로그 613개. 죽은 피드는 끄고 새 매체는 자동으로 제안 |
 | **선정** | 프롬프트 하나 | LLM 1차 선별 → LLM 편집장 → 할당량·다양성·중복 제거를 코드로 강제 |
 | **지어낸 숫자** | 드러나지 않음 | 숫자가 출처 기사에 없으면 그 문장을 삭제하고, 몇 문장을 잘랐는지 해당 판에 표시 |
 | **프롬프트 인젝션** | 페이지에 적힌 대로 따름 | 기사 본문은 데이터로만 전달하고, 모델 출력에서 멘션·링크·마크업을 제거 |
@@ -111,7 +111,7 @@ FactPack은 직접 호스팅하는 브리핑 에이전트입니다. 뉴스, AI �
 <table>
   <tr>
     <td width="33%" valign="top"><h3>📬 아침마다 채팅으로 오는 브리핑</h3>매일 아침 짧은 브리핑 한 편을 Discord, Telegram, WhatsApp으로. Markdown, RSS 피드, git 아카이브도 남깁니다. 두 번 보내지 않습니다.</td>
-    <td width="33%" valign="top"><h3>📡 밤사이 400개 이상 소스 읽기</h3>627개 소스 카탈로그: 기본으로 약 408개, 셀프 호스팅 RSSHub를 쓰면 약 485개가 켜집니다. 죽은 피드는 빼고 새 피드는 제안합니다.</td>
+    <td width="33%" valign="top"><h3>📡 밤사이 400개 이상 소스 읽기</h3>613개 소스 카탈로그: 기본으로 약 407개, 셀프 호스팅 RSSHub를 쓰면 약 485개가 켜집니다. 죽은 피드는 빼고 새 피드는 제안합니다.</td>
     <td width="33%" valign="top"><h3>🌐 두 가지 출력 언어</h3>중국어 간체는 프로덕션, 영어는 프리뷰입니다. 소스는 어떤 언어든 됩니다.</td>
   </tr>
   <tr>
@@ -277,7 +277,7 @@ docker compose run --rm factpack daily --send     # 생성 + 전송
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/arch-overview-dark.png">
-  <img alt="FactPack 아키텍처: 내 컴퓨터나 CI에서 5분마다 호출되는 일일 실행이 발행 파이프라인을 돌린다. 파이프라인은 627개 소스를 가져오고, OpenAI 호환 LLM API에 프롬프트를 보내 JSON을 받으며, 모든 초안을 가드(숫자·이름·인용)에 넘긴다. 무엇을 채팅, Markdown, RSS로 발행할지는 가드가 정한다. 날마다 고정한 입력과 전송 기록은 로컬에 저장되어 다시 돌려 볼 수 있다. 에이전트는 factpack check를 실행할 수 있고, 같은 가드 코드를 쓴다." src="docs/assets/arch-overview-light.png" width="100%">
+  <img alt="FactPack 아키텍처: 내 컴퓨터나 CI에서 5분마다 호출되는 일일 실행이 발행 파이프라인을 돌린다. 파이프라인은 613개 소스를 가져오고, OpenAI 호환 LLM API에 프롬프트를 보내 JSON을 받으며, 모든 초안을 가드(숫자·이름·인용)에 넘긴다. 무엇을 채팅, Markdown, RSS로 발행할지는 가드가 정한다. 날마다 고정한 입력과 전송 기록은 로컬에 저장되어 다시 돌려 볼 수 있다. 에이전트는 factpack check를 실행할 수 있고, 같은 가드 코드를 쓴다." src="docs/assets/arch-overview-light.png" width="100%">
 </picture>
 
 한 호 안에서는 모델과 코드가 번갈아 일합니다:
@@ -363,7 +363,7 @@ uv run factpack eval pairwise-prepare --a eval/runs/main --b eval/runs/my-idea -
 <details>
 <summary><b>실행하려면 셀프 호스팅 RSSHub가 꼭 필요한가요?</b></summary>
 
-아닙니다. 약 408개 소스는 별도 설정 없이 바로 동작합니다. 나머지 약 100개는 RSSHub가 필요하며 `rsshub.base_url`을 설정하기 전까지 꺼져 있습니다. `docker compose`를 쓰면 RSSHub도 함께 띄워 줍니다.
+아닙니다. 약 407개 소스는 별도 설정 없이 바로 동작합니다. 나머지 약 80개는 RSSHub가 필요하며 `rsshub.base_url`을 설정하기 전까지 꺼져 있습니다. `docker compose`를 쓰면 RSSHub도 함께 띄워 줍니다.
 
 </details>
 

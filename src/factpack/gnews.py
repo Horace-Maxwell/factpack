@@ -19,7 +19,7 @@ def is_gnews(url: str) -> bool:
 
 
 def _offline(article_id: str) -> str | None:
-    """Older ids embed the URL directly in the base64 protobuf."""
+    """Some ids hold the URL itself, in a base64 protobuf."""
     try:
         raw = base64.urlsafe_b64decode(article_id + "=" * (-len(article_id) % 4))
     except Exception:

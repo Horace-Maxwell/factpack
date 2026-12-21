@@ -3,12 +3,10 @@
   uv run factpack summaries [--period 2026-W45 | 2026-10] [--no-llm] [--force] [--no-push]
 
 Also runs automatically at the end of every `factpack archive`: each complete ISO week / calendar month that
-ended after the v1 freeze and has no summary yet (or still has the LLM-pending marker) is written to
+ended since 2026-10-15 and has no summary yet (or still has the LLM-pending marker) is written to
   summaries/weekly/YYYY-Www.md
   summaries/monthly/YYYY-MM.md
-continuing the v1 series in the same folder. v1 files (≤ 2026-W41, ≤ 2026-09) are in data/manifest.json and are
-never rewritten. Days before V3_START are read from the frozen v1 data/stories/ so the transition week/month is
-complete.
+Earlier files are listed in data/manifest.json and never rewritten; days before V3_START are read from data/stories/.
 
 The skeleton (daily themes, AI sub-section heat, sources, deep-read list, forward calendar) is a pure function of
 the archived days. The narrative comes from the editor model in JSON mode, using only the archived cards; once it
@@ -31,7 +29,7 @@ from .config import Settings
 log = logging.getLogger("factpack.summaries")
 
 V3_START = Date(2026, 10, 15)
-FIRST_V3_PERIOD_END = Date(2026, 10, 12)  # W41 / 2026-09 and earlier are v1 files (manifest-pinned)
+FIRST_V3_PERIOD_END = Date(2026, 10, 12)  # the last period written before this layout
 SECTION_LABEL = {"ai": "AI", "global": "全球", "finance": "金融", "tech": "技术"}
 SECTION_ORDER = ("ai", "global", "finance", "tech")
 WEEKDAY = "一二三四五六日"
@@ -75,7 +73,7 @@ def summary_rel(key: str) -> str:
 
 
 def complete_keys(today: Date) -> list[str]:
-    """Every week / month that ended before `today` and after the v1 series stopped, oldest first."""
+    """Every week / month that ended before `today` since V3_START, oldest first."""
     keys = []
     start = Date.fromisocalendar(*FIRST_V3_PERIOD_END.isocalendar()[:2], 1)
     while start + timedelta(days=6) < today:
@@ -91,7 +89,7 @@ def complete_keys(today: Date) -> list[str]:
     return keys
 
 
-# ---------------------------------------------------------------- day records (v3 + frozen v1)
+# ---------------------------------------------------------------- day records
 
 
 @dataclass
@@ -103,8 +101,8 @@ class Card:
     sources: list[str]
     subsection: str = ""
     subsection_name: str = ""
-    entity: str = ""  # v1 only (v3 entities are matched by alias in site.py)
-    theme: str = ""   # v1 theme; v3 → sub-section name
+    entity: str = ""  # set in data/stories only; elsewhere names are matched by alias
+    theme: str = ""
     match_text: str = ""  # extra text for entity matching (original title, lede)
 
 
@@ -144,7 +142,7 @@ def _v1_record(d: dict[str, Any], include_trend: bool = False) -> DayRecord:
     cards = []
     for s in d.get("stories", []):
         if s.get("lane") not in SECTION_LABEL and not (include_trend and s.get("lane") == "trend"):
-            continue  # v1 "trend" lane has no v3 equivalent
+            continue
         rank = int(s.get("rank") or 10)
         cards.append(Card(section=s["lane"], title=s.get("title_zh") or s.get("title") or "",
                           why=s.get("why") or s.get("happened") or "", importance=max(10.0 - rank, 0.0),
@@ -254,7 +252,7 @@ def existing_narrative(text: str) -> str | None:
 
 
 def previous_digest(repo: Path, key: str) -> str:
-    """主线 + 一句话总结 of the previous period's summary (v1 or v3 format), for the 'changes' section."""
+    """主线 + 一句话总结 of the previous period's summary (either layout), for the 'changes' section."""
     p = repo / summary_rel(previous_key(key))
     if not p.exists():
         return ""

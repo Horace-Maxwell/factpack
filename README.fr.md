@@ -99,7 +99,7 @@ Suivre l'actualité, c'est souvent ouvrir des dizaines d'onglets et de flux avan
 
 | | Résumé IA classique | FactPack |
 |---|---|---|
-| **Sources** | quelques flux | 627 au catalogue ; flux morts désactivés et nouveaux éditeurs proposés automatiquement |
+| **Sources** | quelques flux | 613 au catalogue ; flux morts désactivés et nouveaux éditeurs proposés automatiquement |
 | **Sélection** | un seul prompt | tri par LLM → rédacteur en chef LLM → quotas, diversité et déduplication appliqués par le code |
 | **Nombres inventés** | invisibles | la phrase est supprimée si ses nombres ne figurent pas dans les articles cités ; l'édition indique combien |
 | **Injection de prompt** | ce que dit la page fait loi | le texte des articles est transmis comme des données ; mentions, liens et balisage sont retirés de la sortie des modèles |
@@ -111,7 +111,7 @@ Suivre l'actualité, c'est souvent ouvrir des dizaines d'onglets et de flux avan
 <table>
   <tr>
     <td width="33%" valign="top"><h3>📬 Le bulletin du matin dans votre chat</h3>Un bulletin court chaque matin sur Discord, Telegram ou WhatsApp, plus Markdown, un flux RSS et une archive git. Jamais d'envoi en double.</td>
-    <td width="33%" valign="top"><h3>📡 400+ sources lues la nuit</h3>627 sources cataloguées : environ 408 actives par défaut, environ 485 avec un RSSHub auto-hébergé. Les flux morts sont retirés, de nouveaux sont proposés.</td>
+    <td width="33%" valign="top"><h3>📡 400+ sources lues la nuit</h3>613 sources cataloguées : environ 407 actives par défaut, environ 485 avec un RSSHub auto-hébergé. Les flux morts sont retirés, de nouveaux sont proposés.</td>
     <td width="33%" valign="top"><h3>🌐 Deux langues de sortie</h3>Chinois simplifié en production, anglais en préversion ; sources dans n'importe quelle langue.</td>
   </tr>
   <tr>
@@ -277,7 +277,7 @@ Le réglage se fait dans les paramètres de votre instance (`output: {language: 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/arch-overview-dark.png">
-  <img alt="Architecture de FactPack : sur votre machine ou en CI, une exécution quotidienne appelée toutes les 5 minutes pilote le pipeline de l'édition. Le pipeline collecte 627 sources, envoie des prompts à une API de LLM compatible OpenAI et reçoit du JSON, puis transmet chaque brouillon aux garde-fous (nombres, noms, citations), qui décident de ce qui est publié en messagerie, en Markdown et en RSS. L'entrée figée de chaque jour et le registre des envois sont conservés en local pour être rejoués. Votre agent peut lancer factpack check, qui utilise le même code de garde-fous." src="docs/assets/arch-overview-light.png" width="100%">
+  <img alt="Architecture de FactPack : sur votre machine ou en CI, une exécution quotidienne appelée toutes les 5 minutes pilote le pipeline de l'édition. Le pipeline collecte 613 sources, envoie des prompts à une API de LLM compatible OpenAI et reçoit du JSON, puis transmet chaque brouillon aux garde-fous (nombres, noms, citations), qui décident de ce qui est publié en messagerie, en Markdown et en RSS. L'entrée figée de chaque jour et le registre des envois sont conservés en local pour être rejoués. Votre agent peut lancer factpack check, qui utilise le même code de garde-fous." src="docs/assets/arch-overview-light.png" width="100%">
 </picture>
 
 Au sein d'une édition, le modèle et le code travaillent à tour de rôle :
@@ -363,7 +363,7 @@ Les journées étalons ont été annotées à l'aveugle par des sous-agents Clau
 <details>
 <summary><b>Faut-il un RSSHub auto-hébergé pour le faire tourner ?</b></summary>
 
-Non. Environ 408 sources fonctionnent d'emblée. Environ 100 autres nécessitent RSSHub et restent désactivées tant que `rsshub.base_url` n'est pas défini ; `docker compose` en démarre un pour vous.
+Non. Environ 407 sources fonctionnent d'emblée. Environ 80 autres nécessitent RSSHub et restent désactivées tant que `rsshub.base_url` n'est pas défini ; `docker compose` en démarre un pour vous.
 
 </details>
 

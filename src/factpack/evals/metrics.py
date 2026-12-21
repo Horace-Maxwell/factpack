@@ -13,7 +13,8 @@ from collections import Counter
 from datetime import date, datetime, timedelta
 from typing import Any
 
-from .data import Card, Digest, bigrams, jaccard, lead_source
+from ..text import bigrams, jaccard
+from .data import Card, Digest, lead_source
 
 REPEAT_SIM = 0.5          # title_zh char-bigram Jaccard at which two cards count as the same story
 REPEAT_LOOKBACK_DAYS = 3  # matches the engine's window.recent_days_for_dedup

@@ -99,7 +99,7 @@ Wer bei den Nachrichten mitkommen will, öffnet meist Dutzende Tabs und Feeds, b
 
 | | Typischer KI-Digest | FactPack |
 |---|---|---|
-| **Quellen** | eine Handvoll Feeds | 627 im Katalog; tote Feeds werden deaktiviert, neue Verlage automatisch vorgeschlagen |
+| **Quellen** | eine Handvoll Feeds | 613 im Katalog; tote Feeds werden deaktiviert, neue Verlage automatisch vorgeschlagen |
 | **Auswahl** | ein Prompt | LLM-Triage → LLM-Chefredakteur → Quoten, Vielfalt und Deduplizierung per Code erzwungen |
 | **Erfundene Zahlen** | unsichtbar | der Satz wird gestrichen, wenn seine Zahlen nicht in den angegebenen Artikeln stehen; die Ausgabe nennt, wie viele |
 | **Prompt-Injection** | das Modell macht, was die Seite sagt | Artikeltext wird als Daten übergeben; Erwähnungen, Links und Markup werden aus der Modellausgabe entfernt |
@@ -111,7 +111,7 @@ Wer bei den Nachrichten mitkommen will, öffnet meist Dutzende Tabs und Feeds, b
 <table>
   <tr>
     <td width="33%" valign="top"><h3>📬 Morgenbriefing im Chat</h3>Jeden Morgen ein kurzes Briefing auf Discord, Telegram oder WhatsApp, dazu Markdown, ein RSS-Feed und ein Git-Archiv. Nichts wird doppelt verschickt.</td>
-    <td width="33%" valign="top"><h3>📡 Über Nacht 400+ Quellen</h3>627 Quellen im Katalog: rund 408 sind standardmäßig aktiv, rund 485 mit eigenem RSSHub. Tote Feeds fliegen raus, neue werden vorgeschlagen.</td>
+    <td width="33%" valign="top"><h3>📡 Über Nacht 400+ Quellen</h3>613 Quellen im Katalog: rund 407 sind standardmäßig aktiv, rund 485 mit eigenem RSSHub. Tote Feeds fliegen raus, neue werden vorgeschlagen.</td>
     <td width="33%" valign="top"><h3>🌐 Zwei Ausgabesprachen</h3>Vereinfachtes Chinesisch in Produktion, Englisch als Vorschau; Quellen in jeder Sprache.</td>
   </tr>
   <tr>
@@ -277,7 +277,7 @@ Du stellst das in den Einstellungen deiner Instanz ein (`output: {language: en}`
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/arch-overview-dark.png">
-  <img alt="FactPack-Architektur: Auf deinem Rechner oder in CI treibt ein täglicher Lauf, der alle 5 Minuten aufgerufen wird, die Ausgaben-Pipeline an. Die Pipeline holt 627 Quellen ab, schickt Prompts an eine OpenAI-kompatible LLM-API, bekommt JSON zurück und gibt jeden Entwurf an die Kontrollen (Zahlen, Namen, Zitate), die entscheiden, was im Chat, als Markdown und per RSS veröffentlicht wird. Die eingefrorene Eingabe jedes Tages und das Zustellprotokoll werden lokal gespeichert und lassen sich erneut abspielen. Dein Agent kann factpack check ausführen, das denselben Kontrollcode verwendet." src="docs/assets/arch-overview-light.png" width="100%">
+  <img alt="FactPack-Architektur: Auf deinem Rechner oder in CI treibt ein täglicher Lauf, der alle 5 Minuten aufgerufen wird, die Ausgaben-Pipeline an. Die Pipeline holt 613 Quellen ab, schickt Prompts an eine OpenAI-kompatible LLM-API, bekommt JSON zurück und gibt jeden Entwurf an die Kontrollen (Zahlen, Namen, Zitate), die entscheiden, was im Chat, als Markdown und per RSS veröffentlicht wird. Die eingefrorene Eingabe jedes Tages und das Zustellprotokoll werden lokal gespeichert und lassen sich erneut abspielen. Dein Agent kann factpack check ausführen, das denselben Kontrollcode verwendet." src="docs/assets/arch-overview-light.png" width="100%">
 </picture>
 
 Innerhalb einer Ausgabe wechseln sich Modell und Code ab:
@@ -363,7 +363,7 @@ Die Referenztage wurden von Claude-Subagenten blind anhand von Techmeme, Wikiped
 <details>
 <summary><b>Brauche ich einen selbst gehosteten RSSHub, um es zu betreiben?</b></summary>
 
-Nein. Etwa 408 Quellen funktionieren sofort. Rund 100 weitere brauchen RSSHub und bleiben deaktiviert, bis du `rsshub.base_url` setzt; `docker compose` startet einen für dich.
+Nein. Etwa 407 Quellen funktionieren sofort. Rund 80 weitere brauchen RSSHub und bleiben deaktiviert, bis du `rsshub.base_url` setzt; `docker compose` startet einen für dich.
 
 </details>
 

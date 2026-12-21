@@ -1,16 +1,14 @@
 """Browsable pages of the archive repo, rebuilt on every archive run.
 
-  Covers the older v1 layout (days up to 2026-10-14) as well as v3.
-
   README.md                 overview / 月历 / 近 30 天高频主体 / 周报月报 / 导航 (between <!-- site:start/end -->)
   digests/YYYY/MM/README.md month page: calendar, one row per day, weekly/monthly reports, earnings previews
   indexes/calendar.md       full calendar
   indexes/README.md         index home
   indexes/by-entity|by-source|by-theme/*.md
 
-All pages are pure functions of the archived day files (v3/days, frozen v1 data/stories) plus summaries/ and the
-weekly-earnings files, so re-running with unchanged inputs changes nothing. v1 day files themselves are never
-touched (they are pinned in data/manifest.json); only these generated pages are.
+All pages are pure functions of the archived day files (v3/days, and data/stories for days up to 2026-10-14) plus
+summaries/ and the weekly-earnings files, so re-running with unchanged inputs changes nothing. The day files
+themselves are never touched.
 """
 from __future__ import annotations
 
@@ -62,7 +60,7 @@ def all_records(repo: Path) -> list[DayRecord]:
 
 
 def earnings(repo: Path) -> list[tuple[str, str]]:
-    """[(date, repo-relative path)] of weekly-earnings previews (v1 digests/ + v3/weekly/), oldest first."""
+    """[(date, repo-relative path)] of weekly-earnings previews (digests/ and v3/weekly/), oldest first."""
     found: dict[str, str] = {}
     for p in sorted((repo / "digests").glob("*/*/*-weekly-earnings.md")) + sorted(
             (repo / "v3" / "weekly").glob("*/*-weekly-earnings.md")):
@@ -98,7 +96,7 @@ def files_for(repo: Path, r: DayRecord) -> list[tuple[str, str]]:
 
 
 def slug(name: str) -> str:
-    """Same as v1, so existing index URLs keep working."""
+    """File name of an index page. Changing this breaks published links."""
     cleaned = re.sub(r"[\\/:*?\"<>|\s#%]+", "-", (name or "").strip()).strip("-.")
     return cleaned[:80] or "unknown"
 
@@ -291,7 +289,7 @@ def apply_readme(text: str, site_block: str, layout_body: str | None = None, int
     """`layout_body` / `intro` override the defaults (archive.readme_layout / archive.readme_intro in settings)."""
     LAYOUT = f"{LAYOUT_START}\n{layout_body}\n{LAYOUT_END}" if layout_body else globals()["LAYOUT"]
     INTRO = intro or globals()["INTRO"]
-    """Refresh the layout block and the site block; on first run drop the frozen v1 tail after the layout block."""
+    """Refresh the layout block and the site block; on first run drop what followed the layout block."""
     text = _swap(text, LAYOUT_START, LAYOUT_END, LAYOUT) or text
     swapped = _swap(text, SITE_START, SITE_END, site_block)
     if swapped is not None:

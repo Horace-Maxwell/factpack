@@ -99,7 +99,7 @@ FactPack 是一个自己部署的简报助手：每晚读约 400 个信源，覆
 
 | | 常见的 AI 新闻摘要 | FactPack |
 |---|---|---|
-| **信源** | 寥寥几个订阅源 | 目录里 627 个；失效的源自动停用，新媒体自动提名 |
+| **信源** | 寥寥几个订阅源 | 目录里 613 个；失效的源自动停用，新媒体自动提名 |
 | **选稿** | 一个 prompt | 模型初筛 → 模型总编 → 配额、多样性、去重由代码强制执行 |
 | **编造数字** | 看不出来 | 句中数字在所引文章里找不到，这句就删掉，简报里注明删了几句 |
 | **提示注入** | 网页说什么就听什么 | 原文只作为数据传给模型；模型输出会去掉 @提及、链接和标记 |
@@ -111,7 +111,7 @@ FactPack 是一个自己部署的简报助手：每晚读约 400 个信源，覆
 <table>
   <tr>
     <td width="33%" valign="top"><h3>📬 每天早上发到聊天</h3>每天早上一份简短的简报，发到 Discord、Telegram 或 WhatsApp，另有 Markdown、RSS 和 git 存档。不会重复发送。</td>
-    <td width="33%" valign="top"><h3>📡 每晚读 400+ 信源</h3>目录里有 627 个信源：默认启用约 408 个，自建 RSSHub 后约 485 个。失效的源自动停用，新的源自动提名。</td>
+    <td width="33%" valign="top"><h3>📡 每晚读 400+ 信源</h3>目录里有 613 个信源：默认启用约 407 个，自建 RSSHub 后约 485 个。失效的源自动停用，新的源自动提名。</td>
     <td width="33%" valign="top"><h3>🌐 两种输出语言</h3>生产环境用简体中文，英文是预览版；信源可以是任何语言。</td>
   </tr>
   <tr>
@@ -277,7 +277,7 @@ docker compose run --rm factpack daily --send     # 生成并投递
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/arch-overview-dark.png">
-  <img alt="FactPack 架构：在你的机器或 CI 上，每 5 分钟调用一次的每日运行驱动出刊流水线。流水线抓取 627 个信源，向兼容 OpenAI 接口的模型 API 发提示词并取回 JSON，每份草稿都交给核验（数字、人名、引语），由核验决定哪些内容发到聊天、Markdown 和 RSS。每天的冻结输入和投递记录保存在本地，可以重跑。你的 agent 可以运行 factpack check，用的是同一套核验代码。" src="docs/assets/arch-overview-light.png" width="100%">
+  <img alt="FactPack 架构：在你的机器或 CI 上，每 5 分钟调用一次的每日运行驱动出刊流水线。流水线抓取 613 个信源，向兼容 OpenAI 接口的模型 API 发提示词并取回 JSON，每份草稿都交给核验（数字、人名、引语），由核验决定哪些内容发到聊天、Markdown 和 RSS。每天的冻结输入和投递记录保存在本地，可以重跑。你的 agent 可以运行 factpack check，用的是同一套核验代码。" src="docs/assets/arch-overview-light.png" width="100%">
 </picture>
 
 在一期早报里，模型和代码轮流干活：
@@ -363,7 +363,7 @@ uv run factpack eval pairwise-prepare --a eval/runs/main --b eval/runs/my-idea -
 <details>
 <summary><b>一定要自建 RSSHub 吗？</b></summary>
 
-不用。约 408 个信源开箱即用。另有约 100 个需要 RSSHub，设置 `rsshub.base_url` 之前保持关闭；`docker compose` 会顺带启动一个。
+不用。约 407 个信源开箱即用。另有约 80 个需要 RSSHub，设置 `rsshub.base_url` 之前保持关闭；`docker compose` 会顺带启动一个。
 
 </details>
 

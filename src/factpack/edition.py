@@ -19,7 +19,7 @@ from .pipeline import edit
 from .pool import POOL_FILE, TEXTS_FILE, build_pool, save_texts
 from .process import Seen
 from .render import discord_messages, edition_filename, markdown
-from .util import EXIT_DELIVERY, EXIT_GATED, EXIT_LLM_ACCOUNT, EXIT_NETWORK, EXIT_OK, atomic_write
+from .util import EXIT_DELIVERY, EXIT_GATED, EXIT_LLM_ACCOUNT, EXIT_NETWORK, EXIT_OK, atomic_write, stopwatch
 
 log = logging.getLogger("factpack")
 LOW_BALANCE_CNY = 10.0
@@ -51,11 +51,8 @@ def write_edition(s: config.Settings, day: str, out_dir: Path, digest: dict) -> 
 def build(s: config.Settings, day: str, out_dir: Path, *, replay: bool = False,
           alert: Callable[[config.Settings, str], bool] = send_alert) -> tuple[dict | None, int]:
     """Fetch → pool → editorial → digest. Returns (digest, exit code)."""
-    t0 = time.time()
     timings: dict[str, float] = {}
-
-    def lap(name: str) -> None:
-        timings[name] = round(time.time() - t0 - sum(timings.values()), 1)
+    lap = stopwatch(timings)
 
     llm = LLM(s)  # resolves the API key now, before minutes of fetching
     if not replay and not network_ok():

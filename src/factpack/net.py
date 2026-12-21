@@ -12,10 +12,11 @@ from __future__ import annotations
 
 import ipaddress
 import socket
-import ssl
 import threading
+import time
 from dataclasses import dataclass
 from functools import lru_cache
+from http.cookiejar import CookieJar, DefaultCookiePolicy
 from urllib import robotparser
 from urllib.parse import urljoin, urlsplit
 
@@ -79,33 +80,31 @@ class Response:
 
 
 @lru_cache(maxsize=1)
-def _tls() -> ssl.SSLContext:
-    """One TLS setup for every request: building it costs more than the rest of a client."""
-    return httpx.create_ssl_context()
+def _shared() -> httpx.Client:
+    """One client for every page, so robots.txt and the article behind it share a connection. It keeps no cookies."""
+    return httpx.Client(follow_redirects=False, cookies=CookieJar(DefaultCookiePolicy(allowed_domains=[])))
 
 
 def safe_get(url: str, ua: str = DEFAULT_UA, timeout: float = 10, max_bytes: int = 4_000_000,
              client: httpx.Client | None = None) -> Response:
     """GET with public-host checks on every hop and a body cap. Raises UnsafeURL or httpx errors."""
-    own = client is None
-    client = client or httpx.Client(timeout=timeout, follow_redirects=False, verify=_tls())
-    try:
-        for _ in range(MAX_REDIRECTS + 1):
-            check_url(url)
-            with client.stream("GET", url, headers={"User-Agent": ua}, timeout=timeout, follow_redirects=False) as r:
-                if r.is_redirect and r.headers.get("location"):
-                    url = urljoin(url, r.headers["location"])
-                    continue
-                buf = bytearray()
-                for chunk in r.iter_bytes():
-                    buf += chunk
-                    if len(buf) > max_bytes:
-                        break
-                return Response(r.status_code, str(r.url), r.headers, bytes(buf[:max_bytes]))
-        raise UnsafeURL("too many redirects")
-    finally:
-        if own:
-            client.close()
+    client = client or _shared()
+    deadline = time.monotonic() + 4 * timeout
+    for _ in range(MAX_REDIRECTS + 1):
+        check_url(url)
+        with client.stream("GET", url, headers={"User-Agent": ua}, timeout=timeout, follow_redirects=False) as r:
+            if r.is_redirect and r.headers.get("location"):
+                url = urljoin(url, r.headers["location"])
+                continue
+            buf = bytearray()
+            for chunk in r.iter_bytes():
+                buf += chunk
+                if len(buf) > max_bytes:
+                    break
+                if time.monotonic() > deadline:  # `timeout` is per read, so a server that drips could hold us for hours
+                    raise httpx.ReadTimeout("too slow")
+            return Response(r.status_code, str(r.url), r.headers, bytes(buf[:max_bytes]))
+    raise UnsafeURL("too many redirects")
 
 
 class Robots:
@@ -113,33 +112,37 @@ class Robots:
 
     def __init__(self, ua: str = DEFAULT_UA):
         self.ua = ua
-        self._cache: dict[str, robotparser.RobotFileParser | None] = {}
+        self._rules: dict[str, robotparser.RobotFileParser | None] = {}
+        self._gates: dict[str, threading.Lock] = {}
         self._lock = threading.Lock()
 
     def allowed(self, url: str) -> bool:
         p = urlsplit(url)
-        key = f"{p.scheme}://{p.netloc}"
+        host = f"{p.scheme}://{p.netloc}"
         with self._lock:
-            known = key in self._cache
-            rp = self._cache.get(key)
-        if not known:
-            rp = None
-            try:
-                r = safe_get(key + "/robots.txt", self.ua, timeout=6, max_bytes=500_000)
-                if r.status < 400:
-                    rp = robotparser.RobotFileParser()
-                    rp.parse(r.text.splitlines())
-                elif r.status >= 500:  # RFC 9309: an unreachable robots.txt means "assume disallow"
-                    rp = robotparser.RobotFileParser()
-                    rp.disallow_all = True
-            except UnsafeURL:
-                rp = None
-            except Exception:  # timeouts / connection errors: unreachable → disallow
-                rp = robotparser.RobotFileParser()
-                rp.disallow_all = True
-            with self._lock:
-                self._cache[key] = rp
-        return True if rp is None else rp.can_fetch(self.ua, url)
+            gate = self._gates.setdefault(host, threading.Lock())
+        with gate:  # one request per host, however many of its pages are waiting
+            if host not in self._rules:
+                self._rules[host] = self._read(host)
+        rules = self._rules[host]
+        return rules is None or rules.can_fetch(self.ua, url)
+
+    def _read(self, host: str) -> robotparser.RobotFileParser | None:
+        rules = robotparser.RobotFileParser()
+        try:
+            r = safe_get(host + "/robots.txt", self.ua, timeout=6, max_bytes=500_000)
+        except UnsafeURL:
+            return None
+        except Exception:  # RFC 9309: an unreachable robots.txt means "assume disallow"
+            rules.disallow_all = True
+            return rules
+        if 400 <= r.status < 500:
+            return None
+        if r.status >= 500:
+            rules.disallow_all = True
+        else:
+            rules.parse(r.text.splitlines())
+        return rules
 
 
 ROBOTS = Robots()

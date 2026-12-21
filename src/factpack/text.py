@@ -80,6 +80,12 @@ def jaccard(a: set[str], b: set[str]) -> float:
     return len(a & b) / len(a | b)
 
 
+def bigrams(s: str) -> set[str]:
+    """Character pairs, spaces aside: the likeness of two headlines in any language."""
+    s = re.sub(r"\s+", "", (s or "").lower())
+    return {s[i:i + 2] for i in range(len(s) - 1)}
+
+
 def has_cjk(s: str) -> bool:
     return bool(CJK.search(s or ""))
 

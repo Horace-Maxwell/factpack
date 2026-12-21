@@ -99,7 +99,7 @@ FactPack はセルフホスト型のブリーフィングエージェントで�
 
 | | 一般的な AI ダイジェスト | FactPack |
 |---|---|---|
-| **ソース** | 少数のフィード | 627 をカタログ化。停止したフィードは自動で無効化し、新しい発行元を自動で提案 |
+| **ソース** | 少数のフィード | 613 をカタログ化。停止したフィードは自動で無効化し、新しい発行元を自動で提案 |
 | **選定** | プロンプト 1 つ | LLM トリアージ → LLM 編集長 → クォータ・多様性・重複排除をコードで強制 |
 | **捏造された数値** | 見えない | 数値が引用元の記事にない文は削除し、削除した件数を号に明記 |
 | **プロンプトインジェクション** | ページに書かれた指示のまま | 記事本文はデータとして渡し、モデル出力からメンション・リンク・マークアップを除去 |
@@ -111,7 +111,7 @@ FactPack はセルフホスト型のブリーフィングエージェントで�
 <table>
   <tr>
     <td width="33%" valign="top"><h3>📬 毎朝チャットに届くブリーフ</h3>毎朝 1 本の短いブリーフを Discord、Telegram、WhatsApp に。Markdown、RSS フィード、git アーカイブにも残せます。二重送信はしません。</td>
-    <td width="33%" valign="top"><h3>📡 夜のうちに 400 以上のソースを読む</h3>627 のソースをカタログ化。デフォルトで約 408、セルフホストの RSSHub で約 485 が有効に。止まったフィードは外し、新しいフィードを提案します。</td>
+    <td width="33%" valign="top"><h3>📡 夜のうちに 400 以上のソースを読む</h3>613 のソースをカタログ化。デフォルトで約 407、セルフホストの RSSHub で約 485 が有効に。止まったフィードは外し、新しいフィードを提案します。</td>
     <td width="33%" valign="top"><h3>🌐 2 つの出力言語</h3>簡体字中国語は本番、英語はプレビューです。ソースの言語は問いません。</td>
   </tr>
   <tr>
@@ -277,7 +277,7 @@ docker compose run --rm factpack daily --send     # 生成して配信
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/arch-overview-dark.png">
-  <img alt="FactPack のアーキテクチャ：自分のマシンまたは CI 上で、5 分ごとに呼ばれる日次実行が編集パイプラインを動かす。パイプラインは 627 のソースを取得し、OpenAI 互換の LLM API にプロンプトを送って JSON を受け取り、すべての下書きをガード（数値・人名・引用）に渡す。チャット、Markdown、RSS に何を公開するかはガードが決める。毎日の凍結した入力と配信台帳はローカルに保存され、リプレイできる。エージェントは factpack check を実行でき、同じガードのコードが使われる。" src="docs/assets/arch-overview-light.png" width="100%">
+  <img alt="FactPack のアーキテクチャ：自分のマシンまたは CI 上で、5 分ごとに呼ばれる日次実行が編集パイプラインを動かす。パイプラインは 613 のソースを取得し、OpenAI 互換の LLM API にプロンプトを送って JSON を受け取り、すべての下書きをガード（数値・人名・引用）に渡す。チャット、Markdown、RSS に何を公開するかはガードが決める。毎日の凍結した入力と配信台帳はローカルに保存され、リプレイできる。エージェントは factpack check を実行でき、同じガードのコードが使われる。" src="docs/assets/arch-overview-light.png" width="100%">
 </picture>
 
 1 回の号の中では、モデルとコードが交互に動きます：
@@ -363,7 +363,7 @@ uv run factpack eval pairwise-prepare --a eval/runs/main --b eval/runs/my-idea -
 <details>
 <summary><b>セルフホストの RSSHub は必要ですか？</b></summary>
 
-いいえ。約 408 のソースはそのまま使えます。これとは別に約 100 のソースは RSSHub が必要で、`rsshub.base_url` を設定するまで無効のままです。`docker compose` を使えば RSSHub も一緒に起動します。
+いいえ。約 407 のソースはそのまま使えます。これとは別に約 80 のソースは RSSHub が必要で、`rsshub.base_url` を設定するまで無効のままです。`docker compose` を使えば RSSHub も一緒に起動します。
 
 </details>
 

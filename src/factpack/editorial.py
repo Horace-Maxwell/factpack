@@ -14,7 +14,7 @@ from .i18n import lang_of, t
 from .llm import LLM, LLMError, LLMFatal
 from .process import Cluster
 from .prompts import cap, num, prompt, reply_rows, split_retry, system_prompt
-from .text import clean_llm_text, title_sim
+from .text import bigrams, clean_llm_text, jaccard, title_sim
 
 MAIN_SECTIONS = ("global", "finance", "tech")
 
@@ -163,11 +163,6 @@ def editor(settings: Settings, llm: LLM, events: list[Cluster], recent: list[str
 REPEAT_SIM = 0.5  # same threshold as the eval's cross-day repeat metric (char-bigram Jaccard of the headlines)
 
 
-def _bigrams(s: str) -> set[str]:
-    s = re.sub(r"\s+", "", (s or "").lower())
-    return {s[i:i + 2] for i in range(len(s) - 1)}
-
-
 def leave_out(plan: Plan, ids: set[str]) -> None:
     """Take stories out of a finished lineup."""
     for sec, v in plan.lineup.items():
@@ -184,17 +179,16 @@ def label_repeats(plan: Plan, by_id: dict[str, Cluster], heads: list[str], lang:
     said so: label it, naming the earlier headline, so the reader never gets yesterday's news as new."""
     if not heads:
         return
-    hb = [(h, _bigrams(h)) for h in heads]
+    hb = [(h, bigrams(h)) for h in heads]
     for cid in plan.ordered_ids():
         if cid in plan.followups or cid not in by_id:
             continue
         c = by_id[cid]
         title = c.title_zh or c.lead.title
-        tb = _bigrams(title)
+        tb = bigrams(title)
         best, score = "", 0.0
         for h, b in hb:
-            sim = len(tb & b) / len(tb | b) if tb and b else 0.0
-            sim = max(sim, title_sim(title, h))
+            sim = max(jaccard(tb, b), title_sim(title, h))
             if sim > score:
                 best, score = h, sim
         if score >= REPEAT_SIM:

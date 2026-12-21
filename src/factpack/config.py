@@ -140,16 +140,16 @@ class Settings:
         return datetime.now(ZoneInfo(self["timezone"])).strftime("%Y-%m-%d")
 
     def discord_target(self) -> dict[str, Any]:
-        """Discord delivery target. Preferred: `delivery.discord.{channel,account,target}` in the instance settings.
-        Legacy: read from an external targets file (`paths.v1_targets`), never copied."""
+        """Discord delivery target. `delivery.discord.{channel,account,target}` in the instance settings, or the
+        "discord" entry of a targets file kept elsewhere (`paths.v1_targets`)."""
         d = self.raw.get("delivery", {}).get("discord", {})
         if d.get("target"):
             return {"channel": d.get("channel", "discord"), "account_id": d.get("account", "default"),
                     "target": d["target"], **({"force_document": True} if d.get("force_document") else {})}
-        legacy = self.raw.get("paths", {}).get("v1_targets")
-        if not legacy:
+        path = self.raw.get("paths", {}).get("v1_targets")
+        if not path:
             raise ConfigError("no Discord target: set delivery.discord.target in your instance settings")
-        return json.loads(expand(legacy).read_text())["targets"]["discord"]
+        return json.loads(expand(path).read_text())["targets"]["discord"]
 
 
 def _load_sources(paths: list[Path]) -> list[Source]:
