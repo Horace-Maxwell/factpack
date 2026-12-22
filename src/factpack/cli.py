@@ -134,12 +134,13 @@ def serve(s: config.Settings, root: Path, data: Path, port: int, lan: bool = Fal
           browser: bool = True) -> int:
     """Show the app until Ctrl+C."""
     from . import reader
-    if not (data / "index.json").exists() and (n := len(reader.find_editions(root))) > 5:
-        print(f"Preparing {n} editions for the first time…", flush=True)
+    n = 0 if (data / "index.json").exists() else len(reader.find_editions(root))
     try:
-        server, here, there = reader.make_server(s, root, data, port, lan, hosts)
+        server, here, there = reader.make_server(s, root, data, port, lan, hosts,
+                                                 ready=lambda: n > 5 and print(f"Preparing {n} editions for the first time…", flush=True))
     except OSError as e:
-        print(f"factpack: port {port} can't be used ({e.strerror}); try --port {port + 1}", file=sys.stderr)
+        print(f"factpack: port {port} can't be used ({e.strerror}). If the app is already open, it is at http://localhost:{port}/; "
+              f"otherwise try --port {port + 1}", file=sys.stderr)
         return EXIT_USAGE
     print(f"Your editions: {here}")
     if there:

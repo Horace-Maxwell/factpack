@@ -3,6 +3,7 @@ reader's own choices (interests.py), which it edits."""
 import http.client
 import json
 import shutil
+import socket
 import subprocess
 import threading
 from datetime import datetime, timezone
@@ -151,6 +152,14 @@ def test_it_serves_the_app_and_nothing_else(ask):
     assert ask("GET", "/data/days/2026-11-24.json")[0] == 200
     for path in ("/data/built.json", "/../interests.json", "/data/../../2026-11-24/digest.json", "/data/days/..%2f..%2fx.json", "/__init__.py", "/app/"):
         assert ask("GET", path)[0] == 404, path
+
+
+def test_a_taken_port_says_so_before_any_work(tmp_path, capsys):
+    from factpack.cli import EXIT_USAGE, serve
+    s = demo.settings_for(tmp_path, "en")
+    with socket.create_server(("127.0.0.1", 0)) as taken:
+        assert serve(s, tmp_path, tmp_path / "app", taken.getsockname()[1], browser=False) == EXIT_USAGE
+    assert "already open" in capsys.readouterr().err and not (tmp_path / "app").exists()
 
 
 def test_another_website_cannot_read_or_change_it(ask):

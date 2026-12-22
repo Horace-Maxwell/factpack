@@ -15,7 +15,7 @@ from collections import Counter, defaultdict
 from functools import partial
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any, Callable, Iterator
 from urllib.parse import parse_qs, urlsplit
 
 from .. import __version__, interests
@@ -361,8 +361,9 @@ def lan_address() -> str:
 
 
 def make_server(settings: Settings, root: Path, data: Path, port: int, lan: bool = False,
-                hosts: tuple[str, ...] = ()) -> tuple[ThreadingHTTPServer, str, str]:
-    """(server, its address on this machine, its address for other devices or "")."""
+                hosts: tuple[str, ...] = (), ready: Callable[[], Any] = lambda: None) -> tuple[ThreadingHTTPServer, str, str]:
+    """(server, its address on this machine, its address for other devices or ""). `ready` is called once the port is ours,
+    before the editions are prepared."""
     names = {"localhost", "127.0.0.1", "::1", *(h.lower() for h in hosts)}
     key = ip = ""
     if lan:
@@ -373,10 +374,15 @@ def make_server(settings: Settings, root: Path, data: Path, port: int, lan: bool
             atomic_write(kept, secrets.token_urlsafe(12))
             kept.chmod(0o600)
         key = kept.read_text().strip()
-    build(settings, find_editions(root), data)
     handler = partial(Handler, settings=settings, root=root, data=data, hosts=names, key=key)
-    server = ThreadingHTTPServer(("0.0.0.0" if lan else "127.0.0.1", port), handler)
+    server = ThreadingHTTPServer(("0.0.0.0" if lan else "127.0.0.1", port), handler)  # first: a taken port should say so at once
     server.daemon_threads = True
+    try:
+        ready()
+        build(settings, find_editions(root), data)
+    except BaseException:
+        server.server_close()
+        raise
     port = server.server_address[1]
     return server, f"http://localhost:{port}/", f"http://{ip}:{port}/?key={key}" if ip else ""
 
