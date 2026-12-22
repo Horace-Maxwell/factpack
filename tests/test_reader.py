@@ -154,6 +154,19 @@ def test_it_serves_the_app_and_nothing_else(ask):
         assert ask("GET", path)[0] == 404, path
 
 
+def test_a_page_closed_while_it_loads_leaves_no_error_trace(capsys):
+    server = reader.Server(("127.0.0.1", 0), None)
+    try:
+        for error, shown in ((BrokenPipeError(), False), (ConnectionResetError(), False), (ValueError("a real one"), True)):
+            try:
+                raise error
+            except Exception:
+                server.handle_error(None, ("127.0.0.1", 1))
+            assert ("Traceback" in capsys.readouterr().err) == shown
+    finally:
+        server.server_close()
+
+
 def test_a_taken_port_says_so_before_any_work(tmp_path, capsys):
     from factpack.cli import EXIT_USAGE, serve
     s = demo.settings_for(tmp_path, "en")

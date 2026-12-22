@@ -11,6 +11,7 @@ import logging
 import re
 import secrets
 import socket
+import sys
 from collections import Counter, defaultdict
 from functools import partial
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -350,6 +351,14 @@ class Handler(BaseHTTPRequestHandler):
         return self.reply(200, json.dumps({"follow": who.follow, "hide": who.hide}).encode(), "application/json")
 
 
+class Server(ThreadingHTTPServer):
+    daemon_threads = True
+
+    def handle_error(self, request: Any, client_address: Any) -> None:
+        if not isinstance(sys.exc_info()[1], ConnectionError):  # a page closed while it loads is not an error
+            super().handle_error(request, client_address)
+
+
 def lan_address() -> str:
     """This machine's address on the local network ("" when there is none). Nothing is sent."""
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
@@ -375,8 +384,7 @@ def make_server(settings: Settings, root: Path, data: Path, port: int, lan: bool
             kept.chmod(0o600)
         key = kept.read_text().strip()
     handler = partial(Handler, settings=settings, root=root, data=data, hosts=names, key=key)
-    server = ThreadingHTTPServer(("0.0.0.0" if lan else "127.0.0.1", port), handler)  # first: a taken port should say so at once
-    server.daemon_threads = True
+    server = Server(("0.0.0.0" if lan else "127.0.0.1", port), handler)  # first: a taken port should say so at once
     try:
         ready()
         build(settings, find_editions(root), data)
