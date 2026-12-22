@@ -21,7 +21,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, Callable
 
-from ..grounding import (ALIASES, SENT_SPLIT, Material, check_sentence, numbers, quote_supported,
+from ..grounding import (ALIASES, SENT_SPLIT, Material, check_sentence, latin_names, numbers, quote_supported,
                          speaker_supported)
 from .data import Card, Digest
 
@@ -116,7 +116,9 @@ def plant(kind: str, s: str, src: str, rng: random.Random) -> str | None:
         others = [n for n in _ZH_NAMES if n in src and n not in s and all(n not in p and p not in n for p in present)]
         return s.replace(present[0], others[0], 1) if present and others else None
     if kind == "company_not_in_source":
-        m = re.search(r"(?<![A-Za-z])([A-Z][a-z]+[A-Za-z0-9]*)(?![A-Za-z])", s)
+        names = {pos for _, pos in latin_names(s)}  # not the "The" that starts an English sentence
+        m = next((m for m in re.finditer(r"(?<![A-Za-z])([A-Z][a-z]+[A-Za-z0-9]*)(?![A-Za-z])", s)
+                  if re.search(r"[\u4e00-\u9fff]", s) or m.start() in names), None)
         if not m:
             return None
         fake = next((f for f in _FAKE_COMPANIES if f.lower() not in src.lower()), None)

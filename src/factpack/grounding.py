@@ -27,9 +27,14 @@ from dataclasses import dataclass, field, replace
 from difflib import SequenceMatcher
 from functools import cached_property, lru_cache
 
+from .config import DEFAULTS_DIR
+
 # ------------------------------------------------------------------ text helpers
 
-SENT_SPLIT = re.compile(r"(?<=[。！？；])|(?<=[.!?])(?=\s+[A-Z0-9“\"(\[])")
+# a full stop after these ends no sentence: "Gov. Abbott", "Ms. Vale", "J. Marlow", "the U.S. Senate", "Kestrel Inc. said"
+_NOT_END = "".join(rf"(?<!\b{w}\.)" for w in """Mr Mrs Ms Dr Prof Sen Sens Rep Reps Gov Gen Lt Col Capt Sgt Maj St Jr Sr Rev Hon
+    vs No Inc Corp Ltd Co Jan Feb Mar Apr Jun Jul Aug Sept Sep Oct Nov Dec [A-Z]""".split())
+SENT_SPLIT = re.compile(rf"(?<=[。！？；])|(?<=[.!?]){_NOT_END}(?=\s+[A-Z0-9“\"(\[])")
 # clause boundaries inside a sentence: Chinese commas, semicolons, an English ", " (not 6,100) and contrast words
 _CLAUSE_SPLIT = re.compile(r"[。！？!?\n，；;：:、]|\.\s|(?<!\d),|,(?!\d{3})|\s(?:while|whereas|but|compared with|versus|vs\.?)\s|而|但|相比")
 
@@ -556,6 +561,8 @@ def _direction(text: str, n: Num) -> set[str]:
 # For these, a number in the sentence needs positive support: the source sentence where it appears must be about the
 # same thing ("10 人死亡" is not supported by an unrelated "10" elsewhere in the article).
 _STRICT_METRICS = {"deaths", "injured", "incidents"}
+# "连续 65 年的纪录面临中断", "a 3-day outage": a length of time counts nobody and nothing
+_DURATION = re.compile(r"[\s-]?(?:年|个?月|周|天|小时|分钟|(?:years?|months?|weeks?|days?|hours?|minutes?)\b)")
 _PART_SPLIT = re.compile(r"[。！？!?\n，；;、]|\.\s|,\s|\s(?:and|while|but)\s|和|及|与|并")
 
 
@@ -616,7 +623,7 @@ Coding Vibe Demo Beta Alpha Pro Max Mini Ultra Plus Lite Flash Nano Air Open Sou
 Diffusion Copilot Chat Studio Cloud Labs Lab Inc Inc. Ltd Corp Co Group Holdings Agentic MCP CLI IDE Web Wi-Fi WiFi 5G 4G 6G
 LTE USB HDMI SSD HDD RAM DRAM HBM NAND EUV DUV OTA ADAS SUV EV EVs PHEV BEV ICE Ph.D PhD MBA CBD VC PE LP GP IRR P/E
 YoY QoQ MoM Mr Mrs Ms Dr Prof Sr Jr St IC POS CAD CDN PCE NFP DNS VPN SSL TLS SQL GPS IoT NFT ICO KYC AML DAO
-DeFi CUDA FPGA ASIC SoC OEM ODM SKU B2G Science AIGC""".split()}
+DeFi CUDA FPGA ASIC SoC OEM ODM SKU B2G Science AIGC CO2 CO2e""".split()}
 _STOPCAP = {w.lower() for w in """The This That These Those It Its He She They We I You A An In On At For But And Or So As If
 When While After Before With Without From To By Of Not No Yes Our Their His Her My Your Is Are Was Were Has Have Had Will
 Would Can Could May Might Should Also Still Just Only Even More Most Some Many All Both Each Every Other Another Such Here
@@ -626,6 +633,34 @@ October November December Jan Feb Mar Apr Jun Jul Aug Sep Sept Oct Nov Dec Today
 _MEDIA = {w.lower() for w in """Reuters Bloomberg CNBC AP AFP WSJ FT CNN BBC Axios TechCrunch Verge Wired Engadget
 9to5Google 9to5Mac MacRumors Politico NPR NYT Guardian Economist Fortune Forbes Nikkei Xinhua SCMP Semafor Information
 Gizmodo Ars Technica ZDNet VentureBeat Business Insider Yahoo MarketWatch Barron's Benzinga Seeking Alpha""".split()}
+# Institutions whose abbreviation has one meaning in the news: a source that says "FDA" supports a sentence that spells it
+# out. (The other way round needs no table: initials() reads the abbreviation off the full name.) No entry for one that
+# stands for several bodies ("ICC": a court and a cricket council): there a wrong expansion must still be caught.
+INSTITUTIONS: dict[str, tuple[str, ...]] = {
+    "FDA": ("Food and Drug Administration",), "CDC": ("Centers for Disease Control and Prevention", "Centers for Disease Control"),
+    "NIH": ("National Institutes of Health",), "WHO": ("World Health Organization", "World Health Organisation"),
+    "NHS": ("National Health Service",), "EPA": ("Environmental Protection Agency",),
+    "NOAA": ("National Oceanic and Atmospheric Administration",), "FAA": ("Federal Aviation Administration",),
+    "NTSB": ("National Transportation Safety Board",), "FCC": ("Federal Communications Commission",),
+    "FTC": ("Federal Trade Commission",), "SEC": ("Securities and Exchange Commission",),
+    "CFTC": ("Commodity Futures Trading Commission",), "FBI": ("Federal Bureau of Investigation",),
+    "CIA": ("Central Intelligence Agency",), "NSA": ("National Security Agency",), "DOJ": ("Department of Justice", "Justice Department"),
+    "DHS": ("Department of Homeland Security",), "ICE": ("Immigration and Customs Enforcement",),
+    "IRGC": ("Islamic Revolutionary Guard Corps", "Islamic Revolutionary Guards Corps", "Revolutionary Guard Corps",
+             "Revolutionary Guards", "Revolutionary Guard"),
+    "IDF": ("Israel Defense Forces", "Israel Defence Forces", "Israeli Defense Forces"), "IMF": ("International Monetary Fund",),
+    "WTO": ("World Trade Organization", "World Trade Organisation"), "ECB": ("European Central Bank",),
+    "OECD": ("Organisation for Economic Co-operation and Development", "Organization for Economic Cooperation and Development"),
+    "OPEC": ("Organization of the Petroleum Exporting Countries",), "IAEA": ("International Atomic Energy Agency",),
+    "ICJ": ("International Court of Justice",), "UNHCR": ("UN Refugee Agency",), "ESA": ("European Space Agency",),
+    "ONS": ("Office for National Statistics",), "BLS": ("Bureau of Labor Statistics",), "RBI": ("Reserve Bank of India",),
+    "NATO": ("North Atlantic Treaty Organization",), "NBA": ("National Basketball Association",), "NFL": ("National Football League",),
+}
+_FULL_NAMES = {full: short for short, fulls in INSTITUTIONS.items() for full in fulls}
+_FULL_NAME_RX = re.compile(r"\b(?:" + "|".join(sorted(map(re.escape, _FULL_NAMES), key=len, reverse=True)) + r")\b")
+# the full names of outlets in _MEDIA: who reported it, not a claim about the world
+_OUTLET_RX = re.compile(r"\b(?:Wall Street Journal|New York Times|Washington Post|Financial Times|Associated Press|"
+                        r"Los Angeles Times|Straits Times|Agence France-Presse)\b")
 # English words that name a country, people or institution in many forms ("Chinese" for a source that says "China");
 # they are not checked as names
 _PLACE_WORDS = {w.lower() for w in """Chinese American Americans European Europeans Japanese Korean Koreans Indian Indians
@@ -639,6 +674,12 @@ Beijing Washington Brussels Moscow Tokyo Kyiv Kiev London Paris Berlin Seoul Del
 _LATIN = re.compile(r"(?<![A-Za-z0-9])([A-Za-z][A-Za-z0-9]*(?:[-.&'+][A-Za-z0-9]+)*)")
 
 
+# "CFTC-regulated markets", "Trump-backed bill": the name is the first part. Only words that describe, never one that could
+# name a version ("GPT-5-turbo", "R1-distilled")
+_DESCRIBES = re.compile(r"-(?:affiliated|aligned|approved|backed|based|built|controlled|designed|era|funded|held|imposed|led|like|"
+                        r"linked|listed|made|occupied|only|owned|regulated|run|style|supported|wide)$")
+
+
 def _compact(s: str) -> str:
     return re.sub(r"[-.\s'&+]", "", s.lower())
 
@@ -646,14 +687,34 @@ def _compact(s: str) -> str:
 _TITLE_BEFORE = re.compile(r"\b(?:Mr|Mrs|Ms|Dr|Prof|Sen|Rep|Gov|Gen|Lt|Col|Capt|St|Jr|Sr)\.\s*$")
 
 
-def _latin_names(text: str, strict: bool = False) -> list[tuple[str, int]]:
-    """Latin-script names in the sentence: capitalized or mixed-case words (not at the start of an English sentence
-    unless they are clearly names; strict=True keeps those too), minus generic acronyms, media outlets and tickers."""
+@lru_cache(maxsize=1)
+def _word_list() -> frozenset[str]:
+    return frozenset((DEFAULTS_DIR / "words.en.txt").read_text(encoding="utf-8").split())
+
+
+_ENDINGS = (("ies", "y"), ("es", ""), ("s", ""), ("ed", ""), ("ed", "e"), ("ing", ""), ("ing", "e"), ("ly", ""), ("er", ""),
+            ("er", "e"), ("ers", ""), ("ers", "e"), ("ors", "or"), ("ier", "y"))
+
+
+@lru_cache(maxsize=4096)
+def _ordinary(word: str) -> bool:
+    """An everyday English word, not a name. Every English sentence starts with a capital, so there "Kestrel said" and
+    "Officials said" look alike; this tells them apart. The list holds words that news and textbooks write in lower case."""
+    low = word.lower()
+    words = _word_list()
+    stems = {low[:-len(a)] + b for a, b in _ENDINGS if low.endswith(a) and len(low) - len(a) >= 3}
+    stems |= {x[:-1] for x in stems if len(x) > 3 and x[-1] == x[-2]}  # "planned" → plann → plan
+    return low in words or bool(stems & words)
+
+
+def latin_names(text: str, strict: bool = False) -> list[tuple[str, int]]:
+    """Latin-script names in the sentence: capitalized or mixed-case words (at the start of an English sentence only
+    those that are no ordinary word; strict=True keeps them all), minus generic acronyms, media outlets and tickers."""
     out = []
     cjk = bool(re.search(r"[\u4e00-\u9fff]", text))
     for m in _LATIN.finditer(text):
         w = m.group(1)
-        base = re.sub(r"'s$", "", w)
+        base = _DESCRIBES.sub("", re.sub(r"'s$", "", w))
         low = base.lower()
         if (low in _GENERIC or low in _STOPCAP or low in _PLACE_WORDS or low in _MEDIA or len(base) < 2
                 or re.fullmatch(r"q[1-4]|h[12]|l[0-5]|v\d[\d.]*", low) or text[max(0, m.start() - 1):m.start()] == "$"):
@@ -664,7 +725,7 @@ def _latin_names(text: str, strict: bool = False) -> list[tuple[str, int]]:
         if not cjk and not strict:
             before = text[:m.start()]
             at_start = not before.strip() or (re.search(r"[.!?]\s*[\"“(]?$", before) and not _TITLE_BEFORE.search(before))
-            if at_start and not has_upper_inside and low not in ALIAS_INDEX:
+            if at_start and not has_upper_inside and low not in ALIAS_INDEX and _ordinary(low):
                 continue
         out.append((base, m.start()))
     return out
@@ -739,6 +800,10 @@ class Material:
             return True
         return bool(re.fullmatch(r"[A-Z]{2,6}", name)) and name.lower() in self.initials
 
+    def abbreviates(self, full: str) -> bool:
+        """The source has the capitalised abbreviation of this institution ("WHO", never the word "who")."""
+        return re.search(rf"(?<![A-Za-z]){_FULL_NAMES[full]}(?![A-Za-z])", self.text) is not None
+
     @cached_property
     def mostly_cjk(self) -> bool:
         """A Chinese source: an English sentence written from it translates names ("飞隼半导体" → "Kestrel
@@ -779,7 +844,7 @@ class Material:
         Product and model names are left out: "GPT-6 scored 85%" does not make 85% belong to someone else."""
         lo, _ = _clause(self.text, n.start)
         seg = self.text[lo:n.start]
-        keys = {ALIAS_INDEX[w.lower()] for w, _ in _latin_names(seg) if w.lower() in ALIAS_INDEX}
+        keys = {ALIAS_INDEX[w.lower()] for w, _ in latin_names(seg) if w.lower() in ALIAS_INDEX}
         keys |= {ALIAS_INDEX[m.group(0).lower()] for m in _zh_aliases(seg)}
         return keys
 
@@ -806,10 +871,11 @@ def _claim_names(text: str, mat: Material, strict: bool = False) -> tuple[list[s
     """(names missing from the source, canonical keys of names the source does have). Names inside an attribution
     are skipped. Adjacent names ("Ada Morrow", "Orca 3 Mini") are one name: it passes if the whole of it or its last
     part is in the source. strict=True (a quote's speaker) needs every part."""
-    text = _strip_attribution(text)
+    text = _OUTLET_RX.sub(lambda m: " " * len(m.group(0)), _strip_attribution(text))
+    text = _FULL_NAME_RX.sub(lambda m: " " * len(m.group(0)) if mat.abbreviates(m.group(0)) else m.group(0), text)
     missing, found = [], set()
     translated = mat.mostly_cjk and not re.search(r"[\u4e00-\u9fff]", text)  # English sentence, Chinese source
-    names = _latin_names(text, strict)
+    names = latin_names(text, strict)
     runs: list[list[tuple[str, int]]] = []
     for w, pos in names:
         if runs and re.fullmatch(r"[\s\d.-]{1,4}", text[runs[-1][-1][1] + len(runs[-1][-1][0]):pos]):
@@ -878,7 +944,7 @@ def check_numbers(sentence: str, mat: Material, bind: bool = True) -> list[Issue
         cands = [m for m in mat.nums if same_number(n, m)]
         label = text[n.start:n.end].strip()
         cm = _metrics(text, n)
-        strict = cm & _STRICT_METRICS
+        strict = frozenset() if _DURATION.match(text, n.end) else cm & _STRICT_METRICS
         if not cands and not strict and not _serious_count(text, n) and _enumerated(text, n):
             continue
         if not cands:
@@ -890,7 +956,10 @@ def check_numbers(sentence: str, mat: Material, bind: bool = True) -> list[Issue
         if _RESPECTIVELY.search(text):
             cm = frozenset()  # "营收和净利润分别增长 10% 和 20%": which metric goes with which number is positional
         if strict:  # a casualty or incident count needs the source to give this number for the same thing
-            if not any(_strict_label(mat.text, m) & strict for m in cands):
+            # "one patient has died and two other cases": in the sentence and in the source alike, the two are nobody's deaths
+            loose = not _strict_label(text, n)
+            if not any(_strict_label(mat.text, m) & strict or loose and not _strict_label(mat.text, m)
+                       and _metrics(mat.text, m) & strict for m in cands):
                 issues.append(Issue("number", label, f"no source sentence gives it for {'/'.join(sorted(strict))}"))
             continue
         if claim_keys is None:
@@ -977,7 +1046,7 @@ _SAYS_AFTER_NAME = re.compile(rf"\s?(?:在[^，,。]{{0,12}}中)?\s?(?:{_SAY_ZH}
 _SAY_ANY = re.compile(rf"{_SAY_ZH_SOURCE}|(?i:\b(?:{_SAY_EN})\b)|[\"“”「」]")
 _NOT_SPEAKERS = {"arxiv", "github", "hugging", "huggingface", "reddit", "x", "youtube", "news", "research", "blog",
                  "hacker", "openreview", "medium", "substack", "chatgpt"}
-_SENT_RX = re.compile(r"[。！？!?\n]|\.\s")
+_SENT_RX = re.compile(rf"[。！？!?\n]|\.{_NOT_END}\s")
 
 
 def _sentences(text: str) -> list[tuple[int, int]]:
@@ -1037,7 +1106,7 @@ def check_attribution(sentence: str, mat: Material) -> list[Issue]:
     lines = mat.text.split("\n")
     # the headline, then "Outlet: headline" lines: is the source X's own blog, release or post?
     head = " ".join([lines[0], *(ln.split(": ", 1)[0] for ln in lines[1:7] if len(ln) < 160)]).lower()
-    for w, pos in _latin_names(text) + [(m.group(0), m.start()) for m in _zh_aliases(text)]:
+    for w, pos in latin_names(text) + [(m.group(0), m.start()) for m in _zh_aliases(text)]:
         end = pos + len(w)
         if not _SAYS_AFTER_NAME.match(text, end) or w.lower() in _MEDIA or w.lower() in _NOT_SPEAKERS:
             continue

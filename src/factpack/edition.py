@@ -14,6 +14,7 @@ from . import config
 from .deliver import send_alert, send_all
 from .evolve import last_evolve_summary
 from .fetch import PREFLIGHT_HOSTS, Fetcher, network_ok
+from .i18n import lang_of, t
 from .llm import LLM, LLMFatal
 from .pipeline import edit
 from .pool import POOL_FILE, TEXTS_FILE, build_pool, save_texts
@@ -81,13 +82,13 @@ def build(s: config.Settings, day: str, out_dir: Path, *, replay: bool = False,
     # 3. LLM editorial
     balance = llm.balance()
     if balance is not None and balance < LOW_BALANCE_CNY:
-        alert(s, f"DeepSeek 余额只剩 ¥{balance:.2f}，快用完了，请尽快充值，否则早报会发不出去。")
+        alert(s, t(lang_of(s), "low_balance", n=f"{balance:.2f}"))
     text_cache: dict = {}
     try:
         digest = edit(s, pool, llm, out_dir, lap, timings, text_cache)
     except LLMFatal as e:
         log.error("llm account failure: %s", e)
-        alert(s, f"早报 {day} 暂时发不出去：{e}。修好之后会自动重试（已生成的部分不会重复）。")
+        alert(s, t(lang_of(s), "model_down", day=day, e=e))
         return None, EXIT_LLM_ACCOUNT
     if digest is None:
         log.error("triage produced no stories")
@@ -95,12 +96,17 @@ def build(s: config.Settings, day: str, out_dir: Path, *, replay: bool = False,
     save_texts(out_dir / TEXTS_FILE, text_cache)  # replays reuse the same article text
     digest["meta"]["evolve"] = last_evolve_summary(s)
     written = sum(c.get("quality") == "llm" for c in digest["cards"])
-    if written < s["quality_gate"]["min_total_items"]:  # count written cards, not just selected stories
+    if written < least(s):  # count written cards, not just selected stories
         atomic_write(out_dir / "digest.gated.json", json.dumps(digest, ensure_ascii=False, indent=1))
         log.error("gated: only %d written stories (of %d selected)", written, len(digest["cards"]))
         return None, EXIT_GATED
     lap("render")
     return digest, EXIT_OK
+
+
+def least(s: config.Settings) -> int:
+    """Fewer written stories than this and the edition is held back: half of what its sections ask for, in a short one."""
+    return min(int(s["quality_gate"]["min_total_items"]), max(2, sum(x.get("quota", 0) for x in s.sections) // 2))
 
 
 def build_edition(s: config.Settings, day: str, out_dir: Path, *, replay: bool = False,
@@ -133,6 +139,8 @@ def deliver_edition(s: config.Settings, day: str, out_dir: Path, digest: dict, m
             md_path, _ = write_edition(s, day, out_dir, digest)
     res = send_all(s, day, digest, md_path, tag=tag, dry_run=dry_run, label=label)
     atomic_write(out_dir / f"delivery-{tag}-result.json", json.dumps(res, ensure_ascii=False, indent=1))
+    if not res["targets"] and s["delivery"].get("app"):  # read in the app: written is delivered
+        res = {**res, "ok": True, "targets": {"app": {"ok": True}}}
     if not res["targets"]:
         log.error("no delivery target is configured (see docs/configuration.md#delivery)")
         return EXIT_DELIVERY, res

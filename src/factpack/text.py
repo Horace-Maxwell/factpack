@@ -121,5 +121,8 @@ def clean_llm_text(s: object, limit: int | None = None) -> str:
     s = re.sub(r"(?m)^\s{0,3}#{1,6}\s+", "", s)
     s = re.sub(r"\s+", " ", s).strip()
     if limit and len(s) > limit:
-        s = s[: limit - 1].rstrip() + "…"
+        head = s[: limit - 1]
+        if s[limit - 1].isascii() and head[-1:].isascii() and head[-1:].isalnum() and s[limit - 1].isalnum() and " " in head[-25:]:
+            head = head[: head.rindex(" ")]  # not in the middle of an English word
+        s = head.rstrip(" ,;:") + "…"
     return s

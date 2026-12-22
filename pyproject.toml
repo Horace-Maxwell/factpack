@@ -1,7 +1,7 @@
 [project]
 name = "factpack"
-version = "0.9.0"
-description = "Your personal daily news briefing agent. Reads 400+ sources overnight and sends one short, checked brief with links to Discord, Telegram or WhatsApp. Self-hosted, under $1 a day."
+version = "0.10.0"
+description = "Your personal daily news briefing agent. Choose the topics; it reads hundreds of sources and writes one short edition, checked against them, for its own app or your chat. Self-hosted, free to start."
 readme = "docs/pypi.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]

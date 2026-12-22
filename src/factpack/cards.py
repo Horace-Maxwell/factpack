@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
@@ -9,10 +10,11 @@ from .config import Settings
 from .editorial import Plan
 from .grounding import (SENT_SPLIT, Material, check_names, check_sentence, evidence, numbers, numbers_supported, quote_supported,
                         speaker_supported)
-from .interests import Interests, introduce
+from .interests import Interests
 from .llm import LLM, LLMError, LLMFatal
 from .process import Cluster
-from .prompts import cap, length_factor, prompt, reply_rows, split_retry, system_prompt
+from .prompts import (cap, card_brief, is_original, leads_with_ai, length_factor, prompt, reader, reply_rows, split_retry, system_prompt,
+                      wrap_brief)
 from .text import clean_llm_text
 from .verify import verify_cards
 
@@ -44,7 +46,10 @@ def grounded(card: dict[str, Any], material: str) -> dict[str, Any]:
 
     for key in ("lede", "body", "why", "context", "next"):
         parts = [x for x in SENT_SPLIT.split(card.get(key) or "") if x.strip()]
-        card[key] = "".join(x for x, k in zip(parts, keep(parts, facts=key not in JUDGMENT_FIELDS)) if k).strip()
+        kept = keep(parts, facts=key not in JUDGMENT_FIELDS)
+        card[key] = "".join(x for x, k in zip(parts, kept) if k).strip()
+        if kept and not kept[0]:
+            card[key] = _opening(card[key])
     persp = card.get("perspectives") or []
     if isinstance(persp, list):
         card["perspectives"] = [x for x, k in zip(persp, keep(persp)) if k]
@@ -64,6 +69,17 @@ def grounded(card: dict[str, Any], material: str) -> dict[str, Any]:
         card["speaker"] = ""
     card["_evidence"] = card_evidence(card, mat)
     return card
+
+
+_CARRY_ON = re.compile(r"(?:Separately|Meanwhile|However|Additionally|Moreover|Furthermore|In addition|Also|But|And|Still),?\s+|"
+                       r"(?:此外|另外|同时|与此同时|不过|然而|而且|但是|但)[，,]?\s*")
+
+
+def _opening(text: str) -> str:
+    """A text whose first sentence was cut starts with the next one: without the "Separately," that led on from it."""
+    m = _CARRY_ON.match(text)
+    rest = text[m.end():] if m else ""
+    return rest[:1].upper() + rest[1:] if rest else text
 
 
 EVIDENCE_FIELDS = ("title_zh", "body", "context", "next")  # statements of fact; why and lede are the editor's reading
@@ -120,13 +136,15 @@ def _material(c: Cluster, text: str, previous: str) -> tuple[str, str]:
     return json.dumps(obj, ensure_ascii=False), grounding
 
 
-def write_cards(settings: Settings, llm: LLM, clusters: list[Cluster], texts: dict[str, str], followups: dict[str, str]) -> dict[str, dict[str, Any]]:
+def write_cards(settings: Settings, llm: LLM, clusters: list[Cluster], texts: dict[str, str], followups: dict[str, str],
+                who: Interests | None = None) -> dict[str, dict[str, Any]]:
     mats: dict[str, tuple[str, str]] = {c.id: _material(c, texts.get(c.id, ""), followups.get(c.id, "")) for c in clusters}
     size = settings["llm"]["card_batch"]
     batches = [clusters[i : i + size] for i in range(0, len(clusters), size)]
+    brief = {} if is_original(settings) else {"reader": reader(settings, who), **card_brief(settings)}
 
     def run_one(batch: list[Cluster]) -> list[dict[str, Any]]:
-        p = prompt("card", n=str(len(batch)), items="\n".join(mats[c.id][0] for c in batch))
+        p = prompt(settings, "card", n=str(len(batch)), **brief, items="\n".join(mats[c.id][0] for c in batch))
         return reply_rows(llm.json("card", system_prompt(settings), p, max_tokens=6000), "cards")
 
     with ThreadPoolExecutor(settings["llm"]["workers"]) as ex:  # LLMFatal propagates: no edition of empty cards
@@ -134,6 +152,8 @@ def write_cards(settings: Settings, llm: LLM, clusters: list[Cluster], texts: di
     out = {}
     for card in cards:
         cid = str(card.get("id"))
+        if "headline" in card:  # what the English prompt calls it
+            card["title_zh"] = card.pop("headline")
         if cid in mats:
             out[cid] = grounded(sanitize_card(card, length_factor(settings)), mats[cid][1])
     # optional second pass: a model re-checks the sentences the rules cannot judge (verify.mode: llm)
@@ -165,8 +185,9 @@ def wrap(settings: Settings, llm: LLM, plan: Plan, cards: dict[str, dict[str, An
     plan.theme, plan.ai_theme = (t if nums_ok(t, all_nums) else "" for t in (plan.theme, plan.ai_theme))
     plan.guide = [g for g in plan.guide if nums_ok(g["judgment"], card_nums.get(g["id"], Material("")))]
     plan.risks = [x for x in plan.risks if nums_ok(x, all_nums)]
+    brief = {} if is_original(settings) else wrap_brief(settings)
     try:
-        r = llm.json("editor", system_prompt(settings), prompt("wrap", reader=introduce(who or Interests()), cards=rows), max_tokens=3000)
+        r = llm.json("editor", system_prompt(settings), prompt(settings, "wrap", reader=reader(settings, who), **brief, cards=rows), max_tokens=3000)
     except LLMFatal:
         raise
     except LLMError:
@@ -175,8 +196,9 @@ def wrap(settings: Settings, llm: LLM, plan: Plan, cards: dict[str, dict[str, An
         return plan
     valid = set(ids)
     tldr = [t for t in reply_rows(r, "tldr") if str(t.get("id")) in valid][:5]
-    ai_first = sorted(tldr, key=lambda t: by_id[str(t["id"])].section != "ai")  # stable: AI items lead
-    plan.guide = [{"id": str(t["id"]), "judgment": line} for t in ai_first
+    if leads_with_ai(settings):  # stable: AI items lead
+        tldr.sort(key=lambda t: by_id[str(t["id"])].section != "ai")
+    plan.guide = [{"id": str(t["id"]), "judgment": line} for t in tldr
                   if nums_ok(line := clean_llm_text(t.get("line"), cap(settings, 100)), card_nums.get(str(t["id"]), Material("")))]
     if plan.guide:
         plan.headline = plan.guide[0]["id"]

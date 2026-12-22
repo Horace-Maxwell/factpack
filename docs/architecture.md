@@ -34,6 +34,7 @@ The main ones in detail. [COMPASS.md](../COMPASS.md) has one line for every modu
 | `fetch.py` | Source adapters (RSS/Atom, HN Algolia, Hugging Face papers/models/spaces, GitHub search, sitemaps, HTML lists, WordPress JSON, alphaXiv…), per-day raw cache, filters |
 | `process.py` | Seen store (first-seen dates for undated items, delivered URLs), freshness window, near-duplicate clustering, heuristic pre-score |
 | `pool.py` | The frozen daily input; rebuild a past day from the raw cache |
+| `sections.py`, `providers.py`, `init.py` | What a reader chooses: the sections on offer and the feeds each brings, the model services and how each is asked, and the questions of `factpack init` |
 | `editorial.py` | Choosing: LLM triage, the editor-in-chief, and the quotas and diversity rules code enforces on its lineup |
 | `events.py` | Which reports are one story: merging, and the check that refuses to merge different subjects |
 | `articles.py` | Article pages: the publisher's address behind a Google News link, the text, and the day the page says it was published; articles older than `window.page_max_age_days` are taken off their story |
@@ -45,12 +46,12 @@ The main ones in detail. [COMPASS.md](../COMPASS.md) has one line for every modu
 | `reader/` | The app (`factpack open`): turns saved digests into small files, finds the earlier days of each story, and serves them on this machine only ([guide](app.md)) |
 | `pipeline.py` | Pool → digest; shared by `daily` and `replay` so replays measure the shipping code |
 | `edition.py`, `run.py` | One day's edition built, written and delivered once; the five-minute step that decides what is due |
-| `llm.py`, `prompts.py` | OpenAI-compatible JSON calls, retries, same-provider fallback, usage stats; the prompt files, length caps and tolerant reading of replies |
+| `llm.py`, `prompts.py` | OpenAI-compatible JSON calls, retries, same-provider fallback, usage stats; the prompt files (one set for the original Chinese edition, one general set per language that is filled from the sections), length caps and tolerant reading of replies |
 | `render.py`, `deliver.py`, `reports.py` | Markdown and chat rendering; delivery to Discord webhooks, Telegram, or Discord/WhatsApp via OpenClaw, with a per-message ledger (retries never double-send); weekly and monthly reports |
 | `archive.py`, `site.py`, `summaries.py` | Git archive with sanitization and secret scan, browsable indexes, LLM-written weekly and monthly summaries |
 | `evolve.py` | Source health (auto-disable/re-enable), publisher feed discovery, people discovery, taxonomy signals |
 | `entities.py` | The table of known names with their aliases in every language, shared by merging, memory and the archive indexes |
-| `i18n.py` | Output language: labels, dates and section names for the written brief (`zh` production, `en` preview) |
+| `i18n.py` | Output language: labels, dates and section names for the written brief (`en`, `zh`) |
 | `check.py` | `factpack check`: the grounding guards on any text against given sources, as a CLI (`--json`) and a function |
 | `demo/` | `factpack demo`: fictional fixture plus a scripted model, run through the real pipeline, guards verified |
 | `net.py` | Safe fetching of third-party pages: http(s) only, public hosts only (re-checked on redirects), size caps, robots.txt, one honest User-Agent |

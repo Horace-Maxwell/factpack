@@ -49,7 +49,7 @@ INSTRUCTIONS = """# 卡片事实核查任务
 
 
 def sample_cards(digests: dict[str, Digest], days: list[str], per_day: int, seed: int) -> list[tuple[str, Card]]:
-    """Per day: 1 global, 1 finance, 1 tech (if present), the rest AI spread over distinct subsections."""
+    """Per day: one from each section (if present), the rest AI spread over distinct subsections, or any section."""
     out = []
     for day in days:
         d = digests.get(day)
@@ -58,11 +58,11 @@ def sample_cards(digests: dict[str, Digest], days: list[str], per_day: int, seed
         rng = random.Random(f"{seed}:{day}")
         cards = [c for c in d.get("cards", []) if c.get("quality") != "triage_only"]
         picked: list[Card] = []
-        for sec in ("global", "finance", "tech"):
+        for sec in dict.fromkeys(["global", "finance", "tech", *(c.get("section") for c in cards if c.get("section") != "ai")]):
             pool = [c for c in cards if c.get("section") == sec]
             if pool and len(picked) < per_day:
                 picked.append(rng.choice(pool))
-        ai = [c for c in cards if c.get("section") == "ai"]
+        ai = [c for c in cards if c.get("section") == "ai"] or [c for c in cards if c not in picked]
         rng.shuffle(ai)
         first, rest, subs = [], [], set()
         for c in ai:  # one card per AI subsection first, then the rest

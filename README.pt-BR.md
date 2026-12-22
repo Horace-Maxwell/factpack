@@ -9,7 +9,7 @@
   <img alt="FactPack: seu agente pessoal de notícias diárias" src="docs/assets/banner-light.png" width="100%">
 </picture>
 
-### Auto-hospedado. Leia no próprio aplicativo ou no seu chat, por menos de US$ 1 por dia.
+### Auto-hospedado. Escolha os temas e leia no próprio aplicativo ou no seu chat. Um modelo gratuito já basta para começar.
 
 [![CI](https://img.shields.io/github/actions/workflow/status/Horace-Maxwell/factpack/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/Horace-Maxwell/factpack/actions/workflows/ci.yml)
 [![Licença](https://img.shields.io/badge/license-Apache--2.0-2a78d6?style=for-the-badge&logo=apache&logoColor=white)](LICENSE)
@@ -17,7 +17,8 @@
 [![Skill de agente](https://img.shields.io/badge/agent%20skill-Claude%20Code%20%C2%B7%20Codex-cc785c?style=for-the-badge&logo=anthropic&logoColor=white)](#-use-no-seu-agente-de-ia)
 
 [![Demo](https://img.shields.io/badge/demo-offline%20%C2%B7%20no%20key-0b0b0b?style=flat-square)](#-veja-as-verificações-em-ação)
-[![DeepSeek](https://img.shields.io/badge/DeepSeek-default-4d6bfe?style=flat-square&logo=deepseek&logoColor=white)](docs/configuration.md#secrets)
+[![Gemini](https://img.shields.io/badge/Gemini-free%20tier-4285f4?style=flat-square&logo=googlegemini&logoColor=white)](docs/configuration.md#models)
+[![Ollama](https://img.shields.io/badge/Ollama-on%20your%20computer-0b0b0b?style=flat-square&logo=ollama&logoColor=white)](docs/configuration.md#models)
 [![Discord](https://img.shields.io/badge/Discord-5865f2?style=flat-square&logo=discord&logoColor=white)](docs/configuration.md#delivery)
 [![Telegram](https://img.shields.io/badge/Telegram-26a5e4?style=flat-square&logo=telegram&logoColor=white)](docs/configuration.md#delivery)
 [![WhatsApp](https://img.shields.io/badge/WhatsApp-25d366?style=flat-square&logo=whatsapp&logoColor=white)](docs/configuration.md#delivery)
@@ -33,11 +34,11 @@
 /plugin install factpack --marketplace Horace-Maxwell/factpack
 ```
 
-**Codex, Cursor, Gemini CLI e outros hosts de [Agent Skills](https://agentskills.io):** `npx skills add Horace-Maxwell/factpack -g` · **Na sua máquina:** `uvx factpack demo`
+**Codex, Cursor, Gemini CLI e outros hosts de [Agent Skills](https://agentskills.io):** `npx skills add Horace-Maxwell/factpack -g` · **Na sua máquina:** `uv tool install factpack && factpack init`
 
 ---
 
-FactPack é um agente de boletins auto-hospedado que lê cerca de 400 fontes durante a noite: notícias, laboratórios de IA, Hacker News, GitHub, arXiv e mercados. Ele escolhe o que importa e envia toda manhã um boletim curto para o Discord, Telegram ou WhatsApp. Cada notícia leva às suas fontes, os números são conferidos com elas e tudo custa menos de US$ 1 por dia.
+FactPack é um agente de boletins auto-hospedado. Você escolhe do que o seu boletim trata: o mundo, o seu país, ciência, esporte, IA, um tema seu. Ele lê centenas de fontes, escolhe o que importa e escreve uma edição curta por dia, em inglês ou chinês. Cada notícia leva às suas fontes, e uma frase cujos números, nomes ou citações não estejam nelas é cortada.
 
 <details>
 <summary><kbd>Sumário</kbd></summary>
@@ -78,7 +79,7 @@ FactPack é um agente de boletins auto-hospedado que lê cerca de 400 fontes dur
 </table>
 
 <details>
-<summary><b>Em chinês simplificado</b>, o idioma usado em produção</summary>
+<summary><b>Em chinês simplificado</b></summary>
 <br>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/app-zh-dark.png">
@@ -88,8 +89,9 @@ FactPack é um agente de boletins auto-hospedado que lê cerca de 400 fontes dur
 
 ## 💡 O que dá para fazer com ele
 
+- **Deixar do seu jeito.** `factpack init` pergunta sobre o que você quer ler, uma linha sobre você e o tamanho que a edição pode ter, e então escreve a edição de hoje. Seções, países e temas: [você quem escolhe](docs/configuration.md#sections) (em inglês).
 - **Ler em um aplicativo só seu.** `factpack open` mostra no navegador todas as edições que você tem. Ele roda na sua máquina, sem conta e sem enviar nada ([guia](docs/app.md), em inglês).
-- **Receber um boletim matinal que você consegue conferir.** `factpack daily --send` publica um boletim curto no Discord, no Telegram ou no WhatsApp. Cada notícia traz links para as fontes, e todo número está nelas.
+- **Receber no seu chat.** A mesma edição, em versão curta, no Discord, no Telegram ou no WhatsApp toda manhã. Cada notícia traz links para as fontes.
 - **Conferir um resumo feito por IA antes de publicar.** `factpack check draft.md -s <article-url>` marca cada frase cujos números, nomes ou citações a fonte não sustenta.
 - **Dar ao seu agente uma etapa de checagem de fatos.** A skill do FactPack ensina o Claude Code, o Codex e outros agentes a rodar a verificação e corrigir o que ela apontar antes de responder.
 - **Medir uma mudança de prompt ou de modelo.** Reexecute qualquer dia congelado no pipeline alterado e avalie recall, uma auditoria de frases e um A/B cego.
@@ -100,7 +102,8 @@ Acompanhar as notícias costuma significar abrir dezenas de abas e feeds antes m
 
 | | Digest típico de IA | FactPack |
 |---|---|---|
-| **Fontes** | um punhado de feeds | 613 catalogadas; feeds mortos são desativados e novos veículos são sugeridos automaticamente |
+| **Temas** | os de outra pessoa | 10 seções gerais, 37 países ou um tema que você indicar |
+| **Fontes** | um punhado de feeds | 808 catalogadas; feeds mortos são desativados e novos veículos são sugeridos automaticamente |
 | **Seleção** | um prompt | triagem por LLM → editor-chefe LLM → cotas, diversidade e deduplicação impostas em código |
 | **Números inventados** | invisíveis | a frase é cortada se os números dela não estão nos artigos citados; a edição informa quantas foram cortadas |
 | **Injeção de prompt** | vale o que a página disser | o texto do artigo é passado como dado; menções, links e marcação são removidos da saída do modelo |
@@ -117,8 +120,8 @@ Acompanhar as notícias costuma significar abrir dezenas de abas e feeds antes m
   </tr>
   <tr>
     <td width="33%" valign="top"><h3>📬 Boletim da manhã no chat</h3>Um boletim curto toda manhã no Discord, Telegram ou WhatsApp, além de Markdown, um feed RSS e um acervo em git. Nunca envia duas vezes.</td>
-    <td width="33%" valign="top"><h3>📡 Lê 400+ fontes à noite</h3>613 fontes catalogadas: cerca de 407 ativas por padrão e cerca de 485 com um RSSHub próprio. Feeds mortos saem, novos são sugeridos.</td>
-    <td width="33%" valign="top"><h3>🌐 Dois idiomas de saída</h3>Chinês simplificado em produção, inglês em versão prévia; fontes em qualquer idioma.</td>
+    <td width="33%" valign="top"><h3>📡 Centenas de fontes</h3>808 catalogadas, de agências de notícias a periódicos científicos. Suas seções decidem quais são lidas, de 50 a 400 por dia. Feeds mortos saem, novos são sugeridos.</td>
+    <td width="33%" valign="top"><h3>🌐 Inglês e chinês</h3>Cada um escrito com prompts próprios, a partir de fontes em qualquer idioma.</td>
   </tr>
   <tr>
     <td width="33%" valign="top"><h3>✂️ Cotas rígidas e sem duplicatas</h3>Os modelos escolhem e escrevem; código determinístico impõe cotas, deduplicação e diversidade antes de qualquer coisa ser publicada.</td>
@@ -241,17 +244,30 @@ Medido em 47 dias de produção (saída em chinês simplificado), 8 dias de refe
 ## 🚀 Início rápido
 
 ```bash
-git clone https://github.com/Horace-Maxwell/factpack && cd factpack
-uv sync
-export FACTPACK_DEEPSEEK_API_KEY=sk-...   # ou qualquer provedor compatível com OpenAI, veja docs/configuration.md
-uv run factpack status                    # o que está configurado: chave, fontes, RSSHub, destinos de entrega
-uv run factpack daily                     # gera o boletim de hoje em data/out/<date>/ (nada é enviado)
-uv run factpack open                      # ler no aplicativo, no navegador
+uv tool install factpack     # ou: pipx install factpack
+factpack init                # algumas perguntas, e a edição de hoje abre no aplicativo
 ```
 
-Roda em macOS e Linux (ou em Docker, em qualquer lugar) com Python 3.12+. Uma execução leva alguns minutos e usa cerca de 220k tokens de entrada e 60k de saída, bem menos de US$1 por dia nos preços da DeepSeek. Atrás de um proxy, defina `HTTPS_PROXY`.
+Ele pergunta quais seções você quer, uma linha sobre você, o tamanho que a edição pode ter, qual modelo vai escrevê-la e se é para enviá-la também a um chat. Enter aceita a sugestão. Depois:
 
-| Saída em `data/out/<date>/` | O que é |
+```bash
+factpack open                # ler suas edições, quando quiser
+factpack schedule install    # escrever uma toda manhã
+factpack init                # mudar qualquer resposta
+```
+
+**O modelo.** Três destas opções podem ser usadas de graça ([detalhes](docs/configuration.md#models), em inglês):
+
+| | Custo | Suas notícias ficam |
+|---|---|---|
+| **Gemini** | plano gratuito, sem cartão; não em todos os países | com o Google, que pode usá-las para melhorar os produtos dele |
+| **Ollama** | grátis, cerca de 8 GB em disco, mais lento | no seu computador |
+| **OpenRouter** | modelos gratuitos, o bastante para cerca de 2 edições por dia | com quem hospeda o modelo |
+| **DeepSeek**, **OpenAI**, **Anthropic** | alguns centavos de dólar por edição | com o serviço |
+
+Roda em macOS e Linux (ou em Docker, em qualquer lugar) com Python 3.12+. Atrás de um proxy, defina `HTTPS_PROXY`.
+
+| A pasta de cada dia, em `~/.factpack/data/out/` | O que é |
 |---|---|
 | `digest.json` | a edição estruturada canônica |
 | `<date>-早报.md` / `<date>-brief.md` | a edição completa em Markdown (chinês / inglês) |
@@ -276,16 +292,16 @@ Cerca de 100 fontes precisam de um [RSSHub](https://github.com/DIYgod/RSSHub) au
 
 | `output.language` | Status | O que está coberto |
 |---|---|---|
-| `zh` chinês simplificado | produção, padrão | 47 dias de edições diárias, a baseline publicada |
-| `en` inglês | versão prévia | renderizador, verificações e demo; ainda não medido em dias de produção |
+| `en` inglês | com suporte | medido ao lado do chinês em um dia real ([resultados](eval/README.en.md#general-editions), em inglês) |
+| `zh` chinês simplificado | em produção | edições diárias, a baseline publicada |
 
-Defina nas configurações da sua instância (`output: {language: en}`). As fontes podem estar em qualquer idioma: os números são comparados pelo valor entre idiomas, então uma frase em inglês pode se apoiar em um comunicado de imprensa em chinês. Mais idiomas estão no roadmap.
+`factpack init` pergunta qual deles. As fontes podem estar em qualquer idioma: os números são comparados pelo valor entre idiomas, então uma frase em inglês pode se apoiar em um comunicado de imprensa em chinês. Mais idiomas estão no roadmap.
 
 ## 🧭 Como funciona
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/arch-overview-dark.png">
-  <img alt="Arquitetura do FactPack: na sua máquina ou no CI, uma execução diária chamada a cada 5 minutos aciona o pipeline da edição. O pipeline coleta 613 fontes, envia prompts a uma API de LLM compatível com OpenAI e recebe JSON, e passa cada rascunho pelas verificações (números, nomes, citações), que decidem o que é publicado no chat, em Markdown e em RSS. A entrada congelada de cada dia e o registro de envios ficam salvos localmente para serem reexecutados. Seu agente pode rodar factpack check, que usa o mesmo código de verificação." src="docs/assets/arch-overview-light.png" width="100%">
+  <img alt="Arquitetura do FactPack: na sua máquina ou no CI, uma execução diária chamada a cada 5 minutos aciona o pipeline da edição. O pipeline coleta 600+ fontes, envia prompts a uma API de LLM compatível com OpenAI e recebe JSON, e passa cada rascunho pelas verificações (números, nomes, citações), que decidem o que é publicado no chat, em Markdown e em RSS. A entrada congelada de cada dia e o registro de envios ficam salvos localmente para serem reexecutados. Seu agente pode rodar factpack check, que usa o mesmo código de verificação." src="docs/assets/arch-overview-light.png" width="100%">
 </picture>
 
 Dentro de uma edição, o modelo e o código se revezam:
@@ -302,7 +318,7 @@ Os modelos escolhem e escrevem; o código decide o que pode ser publicado. Cotas
 - **Entrega** no Discord (webhook), no Telegram, no Feishu, no WeCom ou no DingTalk, ou no Discord e no WhatsApp via OpenClaw: `factpack daily --send`. É idempotente e nunca envia duas vezes.
 - **Arquivamento** de cada dia em um repositório git, com feed RSS, índices de entidades e de fontes e relatórios semanais e mensais. Um vault do Obsidian é opcional.
 - **Automanutenção:** `factpack evolve` desativa feeds mortos e coloca os veículos recém-descobertos numa fila para você revisar.
-- **Sem servidor:** faça um fork, adicione suas chaves e o GitHub Actions gera e envia o boletim toda manhã ([docs/github-actions.md](docs/github-actions.md)).
+- **Sem servidor:** faça um fork, adicione sua chave, escolha suas seções e o GitHub Actions gera e envia o boletim toda manhã ([docs/github-actions.md](docs/github-actions.md)).
 - **Deploy** com `factpack schedule install` (launchd ou systemd), Docker Compose ou GitHub Actions. Uma execução perdida por reinício, suspensão ou queda de rede é retomada sozinha, e `factpack doctor` verifica a máquina ([docs/deployment.md](docs/deployment.md)).
 
 <picture>
@@ -310,11 +326,7 @@ Os modelos escolhem e escrevem; o código decide o que pode ser publicado. Cotas
   <img alt="Ciclo de vida do factpack run: Aguardar (antes de prepare_at) → Gerar → Segurar (até send_at) → Enviar (nunca duas vezes) → Entregue. Se a geração ou o envio falhar, espera de 0 a 60 minutos conforme a causa e tenta de novo a mesma etapa. Depois de give_up_at, o dia termina em desistência, com um alerta no chat e um heartbeat de falha. Uma reinicialização ou queda de rede é só uma chamada perdida: a próxima continua a partir dos arquivos em disco." src="docs/assets/arch-daily-run-light.png" width="100%">
 </picture>
 
-Suas configurações, destinos de entrega e o estado do evolve ficam em um diretório de instância privado, fora deste repositório:
-
-```bash
-cp -r instance.example ~/my-factpack && export FACTPACK_INSTANCE=~/my-factpack
-```
+Suas configurações, chaves e edições ficam em `~/.factpack`, fora deste repositório. Aponte `FACTPACK_INSTANCE` para outra pasta se quiser guardá-las em outro lugar, como um repositório git privado.
 
 ## 🔬 Meça cada mudança
 
@@ -331,7 +343,7 @@ uv run factpack eval pairwise-prepare --a eval/runs/main --b eval/runs/my-idea -
 
 ## 📍 Roadmap
 
-- [ ] **Mais idiomas de saída.** Verificar os fatos uma vez e depois escrever de forma nativa para cada idioma (todos os idiomas da UE, japonês, coreano, …), e medir o inglês em dias de produção.
+- [ ] **Mais idiomas de saída.** Verificar os fatos uma vez e depois escrever de forma nativa para cada idioma (todos os idiomas da UE, japonês, coreano, …).
 - [ ] **Checklist de cobertura obrigatória.** Calendários de balanços, de indicadores macroeconômicos e de decisões regulatórias alimentam o editor, mirando nas maiores falhas da nossa própria avaliação.
 - [ ] **Clustering semântico e acompanhamento de notícias.** Embeddings multilíngues e um grafo persistente de notícias; uma continuação precisa dizer o que há de novo.
 - [ ] **Evidência para cada frase factual.** Hoje 71% trazem a frase da fonte; as demais também devem trazer, verificadas por uma segunda família de modelos.
@@ -340,16 +352,16 @@ uv run factpack eval pairwise-prepare --a eval/runs/main --b eval/runs/my-idea -
 ## ❓ Perguntas frequentes
 
 <details>
-<summary><b>O FactPack gera saída em inglês ou em outros idiomas?</b></summary>
+<summary><b>Em quais idiomas ele escreve?</b></summary>
 
-Em inglês, sim, como versão prévia: defina `output.language: en`. O renderizador, as verificações e a demo já dão suporte, mas o inglês ainda não foi medido em dias de produção. O chinês simplificado é o padrão em produção. Mais idiomas estão no roadmap.
+Inglês e chinês simplificado: `factpack init` pergunta qual. Cada um tem seus próprios prompts, e as verificações são testadas nos dois. Mais idiomas estão no roadmap.
 
 </details>
 
 <details>
 <summary><b>Quais modelos funcionam e quanto custa o uso diário?</b></summary>
 
-DeepSeek por padrão: modelos flash para a triagem e os cards, um modelo pro para o editor. Funciona qualquer modelo compatível com OpenAI que tenha modo JSON; endpoints da OpenRouter e da OpenAI já vêm integrados. Uma execução usa cerca de 220k tokens de entrada e 60k de saída, bem menos de US$1 por dia nos preços da DeepSeek.
+Gemini, Ollama, OpenRouter, DeepSeek, OpenAI e Anthropic já vêm integrados, e qualquer serviço com uma API no estilo da OpenAI funciona. Os três primeiros podem sair de graça. Uma edição longa usa cerca de 220k tokens de entrada e 60k de saída, alguns centavos de dólar com os modelos pequenos dos serviços pagos; uma curta usa menos. A edição diária do próprio FactPack roda na DeepSeek. Os outros foram testados contra simulações dos serviços, ainda não por semanas a fio: [o que foi testado](docs/configuration.md#models) (em inglês).
 
 </details>
 
@@ -370,7 +382,7 @@ Os dias de referência foram rotulados às cegas por subagentes do Claude a part
 <details>
 <summary><b>Preciso de um RSSHub auto-hospedado para rodar?</b></summary>
 
-Não. Cerca de 407 fontes funcionam de cara. Umas 80 a mais precisam do RSSHub e ficam desativadas até você definir `rsshub.base_url`; o `docker compose` sobe um para você.
+Não. 710 das 808 fontes funcionam sem ele. As demais, a maioria sites chineses, ficam desativadas até você definir `rsshub.base_url`; o `docker compose` sobe um para você.
 
 </details>
 

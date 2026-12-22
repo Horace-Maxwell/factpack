@@ -221,7 +221,7 @@ FOLLOWED_EXTRA = 20  # stories about followed subjects that reach triage beyond 
 
 
 def triage_pool(settings: Settings, clusters: list[Cluster], now: datetime | None = None) -> list[Cluster]:
-    caps = settings["selection"]["triage_pool"]
+    caps, other = settings["selection"]["triage_pool"], int(settings["selection"].get("pool_per_section", 60))
     for c in clusters:
         c.score = prescore(c, now)
     out = []
@@ -230,6 +230,6 @@ def triage_pool(settings: Settings, clusters: list[Cluster], now: datetime | Non
         by_sec.setdefault(c.lead.section, []).append(c)
     for sec, cs in by_sec.items():
         cs.sort(key=lambda c: c.score, reverse=True)
-        n = caps.get(sec, 60)
+        n = caps.get(sec, other)
         out.extend(cs[:n] + [c for c in cs[n:] if c.followed][:FOLLOWED_EXTRA])
     return out

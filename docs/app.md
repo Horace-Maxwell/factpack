@@ -4,7 +4,7 @@
 factpack open
 ```
 
-It opens in your browser and shows every edition this machine has written (`data/out/`). To look around first, without a
+It opens in your browser and shows every edition this machine has written (`data/out/`). `factpack init` sets up your own and opens the first one. To look around first, without a
 key, `factpack demo --open` fills it with invented news.
 
 It is a small web server on your own machine, at `http://localhost:8017`. There is no account, nothing is uploaded, and

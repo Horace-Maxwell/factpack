@@ -1,7 +1,7 @@
 """The grounding rules one by one, plus the false alarms found on real editions (each has a test so it stays fixed)."""
 import pytest
 
-from factpack.grounding import Material, check_sentence, numbers, quote_supported, speaker_supported
+from factpack.grounding import SENT_SPLIT, Material, check_names, check_sentence, evidence, numbers, quote_supported, speaker_supported
 
 SRC = ("Revenue rose 34% to $6.1 billion while net profit fell 12%. AMD revenue rose 20%; Nvidia revenue rose 50%. "
        "Three people were killed and 12 were injured. The company cut 2,000 jobs. Shares were 5% higher.")
@@ -302,3 +302,51 @@ def test_rounded_number_on_the_cover():
 ])
 def test_a_rounded_count_is_backed_by_a_count(sentence, source, kept):
     assert ok(sentence, source) is kept
+
+
+@pytest.mark.parametrize("claim, source, ok", [
+    ("The US Food and Drug Administration approved Orlistan.", "FDA approves Orlistan", True),
+    ("The Revolutionary Guards said they struck an air base.", "IRGC says it struck an air base", True),
+    ("The Food and Drug Administration warned of a new strain.", "The CDC warned of a new strain", False),
+    ("The World Health Organization warned of a new strain.", "Doctors who saw it warned of a new strain", False),
+    ("The Wall Street Journal also reports higher forecasts.", "WSJ World: Korea raises its forecasts", True),
+    ("It bars CFTC-regulated markets such as Kestrel.", "The CFTC will bar markets such as Kestrel", True),
+    ("It bars Vexa-regulated markets.", "The CFTC will bar such markets", False),
+    ("Orrin released GPT-5-turbo.", "Orrin released GPT-5", False),
+    ("The plant emits 2 tonnes of CO2e.", "The plant emits 2 tonnes of carbon dioxide equivalent", True),
+])
+def test_an_abbreviation_in_the_source_supports_the_full_name(claim, source, ok):
+    assert (not check_names(claim, Material(source))) is ok
+
+
+@pytest.mark.parametrize("claim, source, ok", [
+    ("One patient has died and two other cases have been reported.",
+     "One patient has died and two other cases of the virus, which can cause pneumonia, have been reported.", True),
+    ("One patient has died and four other cases have been reported.",
+     "One patient has died and two other cases of the virus, which can cause pneumonia, have been reported.", False),
+    ("The fire killed two men and 10 women.", "The fire killed two men and 8 women, and 10 were injured.", False),
+    ("国会连续 65 年通过该法案的纪录面临中断。", "The vote puts Congress' 65-year streak of passing the bill at risk.", True),
+    ("国会连续 60 年通过该法案的纪录面临中断。", "The vote puts Congress' 65-year streak of passing the bill at risk.", False),
+    ("本周发生 65 起中断。", "The vote puts Congress' 65-year streak of passing the bill at risk.", False),
+])
+def test_a_count_beside_a_death_is_not_a_death_toll(claim, source, ok):
+    assert (not check_sentence(claim, Material(source))) is ok
+
+
+@pytest.mark.parametrize("claim, source, ok", [
+    ("Wexford said it bought the plant.", "Kestrel said it bought the plant", False),  # an English sentence starts with who did it
+    ("Wexford Labs bought the plant.", "Kestrel bought the plant", False),
+    ("Kestrel's plant was sold.", "The plant of Kestrel was sold", True),
+    ("Officials said the plant was sold.", "The ministry said the plant was sold", True),
+    ("Planned layoffs were called off.", "The company called off its layoffs", True),
+])
+def test_the_name_an_english_sentence_starts_with_is_checked(claim, source, ok):
+    assert (not check_names(claim, Material(source))) is ok
+
+
+def test_an_abbreviation_does_not_end_a_sentence():
+    text = "Gov. Ada Vale picked Rep. J. Marlow for the U.S. Senate. The vote is on Jan. 5. She agreed."
+    assert [x.strip() for x in SENT_SPLIT.split(text)] == [
+        "Gov. Ada Vale picked Rep. J. Marlow for the U.S. Senate.", "The vote is on Jan. 5.", "She agreed."]
+    got = evidence("Ada Vale picked J. Marlow for the Senate.", Material("It rained. Gov. Ada Vale said she had picked Rep. J. Marlow. It was cold."))
+    assert got and got.text.startswith("Gov. Ada Vale said she had picked Rep. J. Marlow")

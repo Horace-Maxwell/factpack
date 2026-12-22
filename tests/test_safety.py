@@ -116,7 +116,8 @@ def test_write_cards_propagates_account_failure(monkeypatch):
     now = datetime.now(timezone.utc)
     it = Item(id="u", source_id="s", source_name="S", section="ai", subsection=None, tier="editorial", priority=5,
               lang="en", title="t", url="https://a.com/1", summary="", published=now, fetched=now)
-    s = {"llm": {"card_batch": 5, "workers": 2}}
+    from factpack import config
+    s = config.load()
     with pytest.raises(LLMFatal):
         cards.write_cards(s, Dead(), [Cluster(id="c1", items=[it])], {}, {})
 
@@ -393,7 +394,7 @@ def test_english_edition_labels_and_guards(tmp_path, capsys):
     assert run(tmp_path, color=False, lang="en") == 0
     md = next(tmp_path.glob("*/*-brief.md")).read_text()
     assert "# Morning brief · Thursday, 2026-11-26" in md and "**Why it matters**: " in md
-    assert "Net profit rose 48%" not in md and "1 sentence(s) cut" in md
+    assert "Net profit rose 48%" not in md and "1 sentence cut" in md
     assert "Bank of Valdoria holds its rate at 3.25%" in md and "$1.2bn" in md
     assert not re.search(r"[早报为什么重要来源印证]", md.replace("飞隼半导体", ""))
 
@@ -405,12 +406,12 @@ def test_english_sentences_are_cut_one_at_a_time():
     assert out["_dropped_facts"] == [" Net profit rose 48%."]
 
 
-def test_system_prompt_adds_language_rule_only_for_english():
+def test_system_prompt_is_in_the_output_language():
     from factpack import config
     s = config.load()
     assert prompts.system_prompt(s) == prompts.SYSTEM
     s.raw["output"]["language"] = "en"
-    assert "OUTPUT LANGUAGE: English" in prompts.system_prompt(s) and prompts.cap(s, 100) == 220
+    assert prompts.system_prompt(s) == prompts.SYSTEM_EN and prompts.cap(s, 100) == 220
 
 
 def test_check_flags_numbers_quotes_and_markup():

@@ -87,6 +87,35 @@ only a 900-character window cut 15% of real sentences, mostly because the suppor
 Combining the two layers on the planted set gives an estimated 86% across all 15 kinds. Not yet measured with
 DeepSeek, the production model; turn it on for a week and compare before relying on these rates.
 
+<a name="general-editions"></a>
+### 0.10.0: general editions, in English and Chinese
+
+One real day (21 December 2026; 160 feeds, 1,798 fresh items) through the pipeline twice, once per language, with the same
+eight sections: world, United States, business, technology, science, health, sport, culture. 22 stories each. The model was a small
+one (Claude Haiku). The judges were three separate Claude Sonnet sessions that saw each story beside the material its writer
+was given, and didn't know which prompts had written it. For the last column the same English day was written with 0.9's
+prompts (Chinese, with a line asking for English) and today's guards.
+
+| | English | Chinese | English, 0.9's prompts |
+|---|---|---|---|
+| Fact sentences the material doesn't support | 6 of 93 | 6 of 70 | 4 of 80 |
+| Faults: unclear, a term unexplained, a fact told twice, stiff, thin, an empty "why it matters" | 12 | 25 | 24 |
+| Stories without a fault | 11 of 22 | 9 of 22 | 7 of 22 |
+
+Side by side, without knowing which was which, the judges preferred the new English story in 15 of 22 pairs and the old one in
+6, with one tie. Two earlier rounds, while the prompts were being tuned, went 13 to 9 and 13 to 8.
+
+**What this doesn't show is fewer wrong sentences.** Counting all three rounds, 12 of 261 English sentences and 12 of 224 Chinese
+ones went further than their material (4.6% and 5.4%), and the old prompts were no worse. Most were small: a claim without the
+person who made it, an outlet credited with another's line. The rules can't see those; the goal is 2%.
+
+**Names in English.** `factpack eval guards` planted 84 wrong names in the first English edition. The 0.9 rules caught 55, because they
+skipped the first word of a sentence; 0.10 catches all 84. On the same edition the 0.9 rules cut six correct sentences, 0.10
+none. On the eight Chinese test days (329 cards, 2,009 sentences) 0.10 cuts the same 94 sentences as 0.9.
+
+Limits: one day, one small model, 22 stories, and judges that are models too. It says that English is no longer behind
+Chinese. It doesn't say what a week looks like, or what another model does with the same prompts.
+
 ## Frozen input and replay
 
 - After the deterministic filters, `factpack daily` saves the day's input as `data/out/<day>/pool.json.gz` and the extracted article text as `texts.json.gz`.

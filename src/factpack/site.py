@@ -14,17 +14,16 @@ from __future__ import annotations
 
 import calendar
 import re
+from collections import Counter
 from datetime import date as Date
 from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
-from . import summaries
+from . import sections, summaries
 from .entities import GENERIC, load_entities
 from .summaries import Card, DayRecord
 
-LABEL = {**summaries.SECTION_LABEL, "trend": "趋势"}
-ORDER = (*summaries.SECTION_ORDER, "trend")
 SITE_START, SITE_END = "<!-- site:start -->", "<!-- site:end -->"
 LAYOUT_START, LAYOUT_END = "<!-- layout:start -->", "<!-- layout:end -->"
 PAGE_CAP = 500
@@ -104,7 +103,7 @@ def slug(name: str) -> str:
 def theme_of(card: Card) -> str:
     if card.theme:
         return card.theme
-    return f"{LABEL.get(card.section, card.section)}动态" if card.section else ""
+    return f"{sections.label(card.section)}动态" if card.section else ""
 
 
 Item = tuple[DayRecord, Card]
@@ -148,11 +147,8 @@ def months_of(records: list[DayRecord]) -> list[tuple[int, int]]:
 
 
 def counts_cell(r: DayRecord) -> str:
-    n = {k: sum(1 for c in r.cards if c.section == k) for k in ORDER}
-    parts = [f"{LABEL[k]} {n[k]}" for k in summaries.SECTION_ORDER]
-    if n["trend"]:
-        parts.append(f"趋势 {n['trend']}")
-    return " / ".join(parts)
+    n = Counter(c.section for c in r.cards)
+    return " / ".join(f"{sections.label(k)} {n[k]}" for k in sections.shown(n))
 
 
 def render_month(repo: Path, year: int, month: int, records: list[DayRecord], gaps: set[str],
@@ -203,7 +199,7 @@ def render_group_page(name: str, kind: str, items: list[Item]) -> str:
             out += ["", f"## {month}", ""]
         why = _cell(c.why, 110)
         src = f" （{_cell(c.sources[0])}）" if c.sources else ""
-        out.append(f"- {r.date[5:]} · [{LABEL.get(c.section, c.section)}] [{_cell(c.title, 100)}](../../{r.link})"
+        out.append(f"- {r.date[5:]} · [{sections.label(c.section)}] [{_cell(c.title, 100)}](../../{r.link})"
                    + (f" — {why}" if why else "") + src)
     return "\n".join(out) + "\n"
 

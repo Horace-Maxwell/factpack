@@ -9,7 +9,7 @@
   <img alt="FactPack：你的个人每日新闻简报助手" src="docs/assets/banner-light.png" width="100%">
 </picture>
 
-### 自己部署，在它自己的阅读器或聊天里读，每天不到 1 美元。
+### 自己部署，看什么由你定，在它自己的阅读器或聊天里读。免费模型就能用起来。
 
 [![CI](https://img.shields.io/github/actions/workflow/status/Horace-Maxwell/factpack/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/Horace-Maxwell/factpack/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-2a78d6?style=for-the-badge&logo=apache&logoColor=white)](LICENSE)
@@ -17,7 +17,9 @@
 [![Agent Skill](https://img.shields.io/badge/agent%20skill-Claude%20Code%20%C2%B7%20Codex-cc785c?style=for-the-badge&logo=anthropic&logoColor=white)](#-在-ai-agent-里使用)
 
 [![Demo](https://img.shields.io/badge/demo-offline%20%C2%B7%20no%20key-0b0b0b?style=flat-square)](#-亲眼看核验怎么拦错)
-[![DeepSeek](https://img.shields.io/badge/DeepSeek-default-4d6bfe?style=flat-square&logo=deepseek&logoColor=white)](docs/configuration.md#secrets)
+[![DeepSeek](https://img.shields.io/badge/DeepSeek-4d6bfe?style=flat-square&logo=deepseek&logoColor=white)](docs/configuration.md#models)
+[![Gemini](https://img.shields.io/badge/Gemini-%E5%85%8D%E8%B4%B9%E9%A2%9D%E5%BA%A6-4285f4?style=flat-square&logo=googlegemini&logoColor=white)](docs/configuration.md#models)
+[![Ollama](https://img.shields.io/badge/Ollama-%E6%9C%AC%E6%9C%BA%E8%BF%90%E8%A1%8C-0b0b0b?style=flat-square&logo=ollama&logoColor=white)](docs/configuration.md#models)
 [![Discord](https://img.shields.io/badge/Discord-5865f2?style=flat-square&logo=discord&logoColor=white)](docs/configuration.md#delivery)
 [![Telegram](https://img.shields.io/badge/Telegram-26a5e4?style=flat-square&logo=telegram&logoColor=white)](docs/configuration.md#delivery)
 [![WhatsApp](https://img.shields.io/badge/WhatsApp-25d366?style=flat-square&logo=whatsapp&logoColor=white)](docs/configuration.md#delivery)
@@ -33,11 +35,11 @@
 /plugin install factpack --marketplace Horace-Maxwell/factpack
 ```
 
-**Codex、Cursor、Gemini CLI 等支持 [Agent Skills](https://agentskills.io) 的工具：**`npx skills add Horace-Maxwell/factpack -g` · **在本机跑：**`uvx factpack demo --lang zh`
+**Codex、Cursor、Gemini CLI 等支持 [Agent Skills](https://agentskills.io) 的工具：**`npx skills add Horace-Maxwell/factpack -g` · **在本机跑：**`uv tool install factpack && factpack init`
 
 ---
 
-FactPack 是一个自己部署的简报助手：每晚读约 400 个信源，覆盖新闻、AI 实验室、Hacker News、GitHub、arXiv 和市场，挑出重要的事，每天早上把一份简短的简报发到 Discord、Telegram 或 WhatsApp。每条新闻都链接到来源，数字都对照来源核过，每天成本不到 1 美元。
+FactPack 是一个自己部署的简报助手，看什么由你定：国际、你所在的国家、科学、体育、AI，或者你自己的话题。它读几百个信源，挑出重要的事，每天写一份简短的早报，中文或英文。每条新闻都链接到来源；数字、人名或引语在来源里找不到的句子，会被删掉。
 
 <details>
 <summary><kbd>目录</kbd></summary>
@@ -78,7 +80,7 @@ FactPack 是一个自己部署的简报助手：每晚读约 400 个信源，覆
 </table>
 
 <details>
-<summary><b>英文版</b>（预览）</summary>
+<summary><b>英文版</b></summary>
 <br>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/app-dark.png">
@@ -88,8 +90,9 @@ FactPack 是一个自己部署的简报助手：每晚读约 400 个信源，覆
 
 ## 💡 能用它做什么
 
+- **做一份自己的早报。** `factpack init` 问你想看什么、你是谁、多长，然后写好今天的一份。版块、国家和话题都[由你选](docs/configuration.md#sections)。
 - **在自己的阅读器里读。** `factpack open` 在浏览器里打开你所有的日报。它运行在你自己的电脑上，不用注册，也不上传任何内容（[说明](docs/app.md)）。
-- **每天早上收一份能核对的简报。** `factpack daily --send` 把一份简短的简报发到 Discord、Telegram 或 WhatsApp。每条新闻都链接到来源，每个数字都能在来源里找到。
+- **发到聊天里。** 同一份早报的短版，每天早上发到 Discord、Telegram 或 WhatsApp。每条新闻都链接到来源。
 - **发 AI 摘要之前先核一遍。** `factpack check draft.md -s <article-url>` 会标出数字、名字或引语得不到来源支持的句子。
 - **给你的 Agent 加一道核验。** FactPack 的 Skill 会教 Claude Code、Codex 等 Agent 在回答前先跑核验，把标出的问题改掉。
 - **量化一次 prompt 或模型的改动。** 用改过的流水线回放任意一天的冻结输入，再给召回、逐句核查和盲评 A/B 打分。
@@ -100,7 +103,8 @@ FactPack 是一个自己部署的简报助手：每晚读约 400 个信源，覆
 
 | | 常见的 AI 新闻摘要 | FactPack |
 |---|---|---|
-| **信源** | 寥寥几个订阅源 | 目录里 613 个；失效的源自动停用，新媒体自动提名 |
+| **话题** | 别人选好的 | 10 个通用版块、37 个国家，或你自己起名的话题 |
+| **信源** | 寥寥几个订阅源 | 目录里 808 个；失效的源自动停用，新媒体自动提名 |
 | **选稿** | 一个 prompt | 模型初筛 → 模型总编 → 配额、多样性、去重由代码强制执行 |
 | **编造数字** | 看不出来 | 句中数字在所引文章里找不到，这句就删掉，简报里注明删了几句 |
 | **提示注入** | 网页说什么就听什么 | 原文只作为数据传给模型；模型输出会去掉 @提及、链接和标记 |
@@ -117,8 +121,8 @@ FactPack 是一个自己部署的简报助手：每晚读约 400 个信源，覆
   </tr>
   <tr>
     <td width="33%" valign="top"><h3>📬 每天早上发到聊天</h3>每天早上一份简短的简报，发到 Discord、Telegram 或 WhatsApp，另有 Markdown、RSS 和 git 存档。不会重复发送。</td>
-    <td width="33%" valign="top"><h3>📡 每晚读 400+ 信源</h3>目录里有 613 个信源：默认启用约 407 个，自建 RSSHub 后约 485 个。失效的源自动停用，新的源自动提名。</td>
-    <td width="33%" valign="top"><h3>🌐 两种输出语言</h3>生产环境用简体中文，英文是预览版；信源可以是任何语言。</td>
+    <td width="33%" valign="top"><h3>📡 几百个信源</h3>目录里有 808 个，从通讯社到学术期刊。选了哪些版块就读哪些信源，每天约 50 到 400 个。失效的源自动停用，新的源自动提名。</td>
+    <td width="33%" valign="top"><h3>🌐 中文和英文</h3>各有各的 prompt，不是互相翻译；信源可以是任何语言。</td>
   </tr>
   <tr>
     <td width="33%" valign="top"><h3>✂️ 严格配额与去重</h3>模型负责挑选和写作；配额、去重和多样性由确定性代码在发布前执行。</td>
@@ -241,17 +245,30 @@ FactPack 自带一个 [Agent Skill](skills/factpack/SKILL.md)：它教你的 Age
 ## 🚀 快速开始
 
 ```bash
-git clone https://github.com/Horace-Maxwell/factpack && cd factpack
-uv sync
-export FACTPACK_DEEPSEEK_API_KEY=sk-...   # 也可以用任意 OpenAI 兼容的服务，见 docs/configuration.md
-uv run factpack status                    # 查看配置情况：key、信源、RSSHub、投递目标
-uv run factpack daily                     # 生成当天简报到 data/out/<date>/，不会发送
-uv run factpack open                      # 在浏览器里用阅读器打开
+uv tool install factpack     # 或者：pipx install factpack
+factpack init                # 回答几个问题，今天的早报写好后会在阅读器里打开
 ```
 
-支持 macOS 和 Linux（其他系统用 Docker），需要 Python 3.12+。跑一次要几分钟，约 22 万输入 token、6 万输出 token，按 DeepSeek 的价格每天远不到 1 美元（几块钱人民币）。需要代理时设置 `HTTPS_PROXY`；在国内，多数英文信源都要走代理。
+它会问你想看哪些版块、你是谁（一句话，可以不填）、早报多长、用哪个模型写、要不要同时发到聊天。直接回车就用建议的答案。之后：
 
-| `data/out/<date>/` 里的文件 | 是什么 |
+```bash
+factpack open                # 随时打开以往的早报
+factpack schedule install    # 每天早上写一份
+factpack init                # 改任何一个答案
+```
+
+**模型。** 前三种可以免费用（[详情](docs/configuration.md#models)）：
+
+| | 费用 | 新闻内容交给谁 |
+|---|---|---|
+| **Gemini** | 有免费额度，不用绑卡；部分国家和地区不可用 | Google，免费额度下它可能用来改进产品 |
+| **Ollama** | 免费，约占 8 GB 硬盘，较慢 | 不离开你的电脑 |
+| **OpenRouter** | 有免费模型，每天够写约 2 份 | 该模型的托管方 |
+| **DeepSeek**、**OpenAI**、**Anthropic** | 每份几美分 | 该服务 |
+
+支持 macOS 和 Linux（其他系统用 Docker），需要 Python 3.12+。需要代理时设置 `HTTPS_PROXY`；在国内，多数英文信源都要走代理。
+
+| `~/.factpack/data/out/` 里每天一个文件夹 | 是什么 |
 |---|---|
 | `digest.json` | 结构化的标准简报 |
 | `<date>-早报.md` / `<date>-brief.md` | 完整 Markdown 版（中文 / 英文） |
@@ -276,16 +293,16 @@ docker compose run --rm factpack daily --send     # 生成并投递
 
 | `output.language` | 状态 | 覆盖范围 |
 |---|---|---|
-| `zh` 简体中文 | 生产，默认 | 47 天的每日简报，公开基线就是在这上面测的 |
-| `en` 英文 | 预览 | 渲染、核验和演示已支持；还没有在生产数据上测过 |
+| `zh` 简体中文 | 生产中 | 每天出刊，公开基线就是在这上面测的 |
+| `en` 英文 | 已支持 | 和中文在同一天的真实新闻上对比测过（[结果](eval/README.md#general-editions)） |
 
-在实例设置里配置（`output: {language: en}`）。信源可以是任何语言：数字跨语言按数值匹配，所以一句英文也能以一份中文新闻稿为依据。更多语言已列入路线图。
+`factpack init` 会问用哪种。信源可以是任何语言：数字跨语言按数值匹配，所以一句英文也能以一份中文新闻稿为依据。更多语言已列入路线图。
 
 ## 🧭 工作原理
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/arch-overview-dark.png">
-  <img alt="FactPack 架构：在你的机器或 CI 上，每 5 分钟调用一次的每日运行驱动出刊流水线。流水线抓取 613 个信源，向兼容 OpenAI 接口的模型 API 发提示词并取回 JSON，每份草稿都交给核验（数字、人名、引语），由核验决定哪些内容发到聊天、Markdown 和 RSS。每天的冻结输入和投递记录保存在本地，可以重跑。你的 agent 可以运行 factpack check，用的是同一套核验代码。" src="docs/assets/arch-overview-light.png" width="100%">
+  <img alt="FactPack 架构：在你的机器或 CI 上，每 5 分钟调用一次的每日运行驱动出刊流水线。流水线抓取 600 多个信源，向兼容 OpenAI 接口的模型 API 发提示词并取回 JSON，每份草稿都交给核验（数字、人名、引语），由核验决定哪些内容发到聊天、Markdown 和 RSS。每天的冻结输入和投递记录保存在本地，可以重跑。你的 agent 可以运行 factpack check，用的是同一套核验代码。" src="docs/assets/arch-overview-light.png" width="100%">
 </picture>
 
 在一期早报里，模型和代码轮流干活：
@@ -310,11 +327,7 @@ docker compose run --rm factpack daily --send     # 生成并投递
   <img alt="factpack run 的生命周期：等待（prepare_at 之前）→ 生成 → 待发（等到 send_at）→ 发送（不会重复发）→ 已送达。生成或发送失败时，按原因等 0 到 60 分钟，再重试同一步。过了 give_up_at 当天就放弃，在聊天里提醒一次，心跳报失败。重启或断网只是错过了几次调用：下一次调用会从磁盘上的文件接着做。" src="docs/assets/arch-daily-run-light.png" width="100%">
 </picture>
 
-你的设置、投递目标和 evolve 状态放在私有的实例目录里，不在这个仓库：
-
-```bash
-cp -r instance.example ~/my-factpack && export FACTPACK_INSTANCE=~/my-factpack
-```
+你的设置、密钥和早报都在 `~/.factpack` 里，不在这个仓库。想放在别处（比如私有的 git 仓库），把 `FACTPACK_INSTANCE` 指过去。
 
 ## 🔬 每次改动都要量化
 
@@ -331,7 +344,7 @@ uv run factpack eval pairwise-prepare --a eval/runs/main --b eval/runs/my-idea -
 
 ## 📍 路线图
 
-- [ ] **更多输出语言。** 事实只核一次，再按每种语言用母语成稿（欧盟各语言、日语、韩语……），并在生产数据上测英文。
+- [ ] **更多输出语言。** 事实只核一次，再按每种语言用母语成稿（欧盟各语言、日语、韩语……）。
 - [ ] **必收清单。** 财报、宏观和监管日历喂给总编，针对评测里漏得最多的几类。
 - [ ] **语义聚类与故事线追踪。** 多语言向量加持久的故事图谱；后续报道必须说明新在哪里。
 - [ ] **每个事实句都有出处。** 现在 71% 的事实句附有原文原句，目标是全部都有，并由另一家的模型交叉核验。
@@ -340,16 +353,16 @@ uv run factpack eval pairwise-prepare --a eval/runs/main --b eval/runs/my-idea -
 ## ❓ 常见问题
 
 <details>
-<summary><b>能输出英文或其他语言吗？</b></summary>
+<summary><b>能用哪些语言写？</b></summary>
 
-英文可以，目前是预览版：设置 `output.language: en`。渲染、核验和演示都支持英文，但还没有在生产数据上测过。生产默认用简体中文。更多语言已列入路线图。
+简体中文和英文，`factpack init` 会问用哪种。两种语言各有各的 prompt，核验也都测过。更多语言已列入路线图。
 
 </details>
 
 <details>
 <summary><b>支持哪些模型？每天要花多少钱？</b></summary>
 
-默认 DeepSeek：flash 模型负责初筛和写卡片，pro 模型当总编。任何支持 JSON 模式的 OpenAI 兼容模型都能换上，内置 OpenRouter 和 OpenAI 的接口地址。通义千问、Kimi、GLM 这类国内模型也可以：在实例设置里写 `llm.provider: qwen`（名字随意）和各个模型名，再设置 `FACTPACK_QWEN_API_KEY` 与 `FACTPACK_QWEN_BASE_URL`。跑一次约 22 万输入 token、6 万输出 token，按 DeepSeek 的价格每天远不到 1 美元。
+内置 Gemini、Ollama、OpenRouter、DeepSeek、OpenAI 和 Anthropic，前三种可以免费用；任何兼容 OpenAI 接口的服务也能用。通义千问、Kimi、GLM 这类国内模型也可以：在实例设置里写 `llm.provider: qwen`（名字随意）和各个模型名，再设置 `FACTPACK_QWEN_API_KEY` 与 `FACTPACK_QWEN_BASE_URL`。长的一份约用 22 万输入 token、6 万输出 token，付费服务的小模型只要几美分；短的更少。FactPack 自己的每日早报用的是 DeepSeek，其余服务是对照模拟的接口测的，还没有长期跑过：[测了什么](docs/configuration.md#models)。
 
 </details>
 
@@ -370,7 +383,7 @@ uv run factpack eval pairwise-prepare --a eval/runs/main --b eval/runs/my-idea -
 <details>
 <summary><b>一定要自建 RSSHub 吗？</b></summary>
 
-不用。约 407 个信源开箱即用。另有约 80 个需要 RSSHub，设置 `rsshub.base_url` 之前保持关闭；`docker compose` 会顺带启动一个。
+不用。808 个信源里有 710 个不需要它。其余的多是中文网站，设置 `rsshub.base_url` 之前保持关闭；`docker compose` 会顺带启动一个。
 
 </details>
 

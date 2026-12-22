@@ -1,7 +1,7 @@
 ---
 name: factpack
-version: "0.9.0"
-description: "Fact-check any AI-written text's numbers, names and quotes against its sources, or build FactPack's self-checking daily AI news brief. Use when the user asks to verify a summary, newsletter, report or answer against the articles it cites, or to run the FactPack demo or brief."
+version: "0.10.0"
+description: "Fact-check any AI-written text's numbers, names and quotes against its sources, or set up and build the user's own self-checking daily news brief on the topics they choose. Use when the user asks to verify a summary, newsletter, report or answer against the articles it cites, wants a daily news brief, or asks for the FactPack demo or brief."
 argument-hint: 'factpack check my summary against these links | factpack demo | factpack daily brief'
 allowed-tools: Bash, Read, Write
 homepage: https://github.com/Horace-Maxwell/factpack
@@ -59,19 +59,31 @@ writes a wrong headline, misquotes a CEO and obeys a prompt injection. It prints
 writes a full brief to `data/demo/`. Add `--lang zh` for the Chinese edition, and `--open` to read it in the app (this
 keeps running until stopped).
 
-## Build the daily brief
+## Set up and build the user's own brief
 
-Needs an LLM key in the environment (for example `FACTPACK_DEEPSEEK_API_KEY`; any OpenAI-compatible provider works).
+Ask the user what they want in it (sections, a country, topics of their own), a line about themselves if they like, how long,
+and which model service; `docs/configuration.md` in the repository lists the choices. Then write it down without questions:
+
+```bash
+factpack init --yes --language en --sections "world, uk, science, climbing: ukclimbing.com" \
+  --about "a nurse in Leeds" --length short --provider gemini
+```
+
+- `gemini` and `openrouter` have free tiers, `ollama` is free and runs on the user's computer, `deepseek`, `openai` and
+  `anthropic` cost a few cents an edition. Tell the user before choosing a service that sees their text.
+- Never ask for the key in the chat, and never type it yourself: the user runs `factpack key <service>` in a terminal, which
+  asks without showing it, tries it and stores it privately.
+- Running `factpack init` again changes only what you pass and keeps the rest.
 
 - `factpack status` shows what is configured.
-- `factpack daily` builds today's brief into `data/out/<date>/` and sends nothing.
+- `factpack run --now` writes today's edition, and sends it if a chat is set up (then ask first). `factpack daily` builds it into
+  `data/out/<date>/` and never sends.
 - `factpack open` shows the editions in the app at `http://localhost:8017`, for this machine only. It runs until stopped,
   so start it in the background. `--lan` also lets the user's phone in: ask first.
 - `factpack daily --send` delivers to the configured Discord, Telegram, Feishu, WeCom, DingTalk or WhatsApp targets.
   It posts messages for the user, so ask before running it.
 - `factpack send-test` sends one short test message to every configured target (also a message for the user: ask first).
-- The brief is written in Simplified Chinese by default; set `output.language: en` in the instance settings (or
-  `FACTPACK_LANGUAGE=en`) for the English preview.
+- Without `factpack init` it is the original edition: AI in depth, world, markets and tech, in Simplified Chinese.
 - To run it every day on the user's machine: `factpack schedule install` (launchd on macOS, systemd on Linux) calls
   `factpack run` every 5 minutes, which builds and sends when due and catches up after reboots, sleep and network
   outages. It changes the user's scheduled jobs, so ask first. `factpack doctor` explains what could still stop it.

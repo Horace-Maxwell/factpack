@@ -1,0 +1,244 @@
+# The sections an edition can be made of. An edition lists the ones it wants, in order, in settings.yaml:
+#
+#   sections: [world, country-gb, science, {key: sport, quota: 6}]
+#
+# or with a section of its own: {key: climbing, name: Climbing, desc: "Climbing: competitions, first ascents, gear"}.
+# `factpack init` writes that list from a few questions.
+#
+# desc / desc_en: what belongs there, for the model that sorts the stories. quota: stories a day. sources: feeds of the
+# catalogue filed here when the section is in use, whatever section they are listed under; feeds whose own `section` is
+# this one need no mention. reserve: candidates the editor always gets to see. cover: one of these leads the one-minute
+# version. search / search_en: words to follow in a news search, for a topic without feeds of its own. pick / pick_en and write /
+# write_en: extra rules for the model that chooses and the one that writes. fields: card fields only this section fills.
+
+ai:
+  name: AI
+  name_en: AI
+  emoji: "🤖"
+  quota: 44
+  groups:
+    - {name: 模型与研究, name_en: "Models & research", subs: [llm, open_models, research, world_models, multimodal, generative]}
+    - {name: 工具与工程, name_en: "Tools & engineering", subs: [agents, tools, infra]}
+    - {name: 落地, name_en: "In the field",       subs: [applications, consumer, science, health, hardware, embodied, autonomous, compute]}
+    - {name: 人与社会, name_en: "People & society",   subs: [people, business, policy, safety, society]}
+  subsections:
+    - {key: llm,          name: 大模型, name_en: "Frontier models",           emoji: "🧠", max: 3, desc: "前沿闭源模型发布与升级、能力评测与榜单、API 定价", desc_en: "New and updated closed frontier models, capability evaluations and leaderboards, API prices"}
+    - {key: open_models,  name: 开源模型, name_en: "Open models",         emoji: "🔓", max: 2, desc: "开放权重模型发布（DeepSeek/Qwen/Llama/Mistral 等）、开源模型生态与下载热度", desc_en: "Open-weight model releases (DeepSeek, Qwen, Llama, Mistral and others) and what people run"}
+    - {key: research,     name: 研究前沿, name_en: "Research",         emoji: "🔬", max: 3, desc: "论文与实验室研究成果、新方法/新架构/新基准（训练、推理、可解释性等）", desc_en: "Papers and lab results: new methods, architectures and benchmarks"}
+    - {key: world_models, name: 世界模型, name_en: "World models",         emoji: "🌍", max: 2, desc: "世界模型、3D/空间智能、仿真与可交互环境", desc_en: "World models, 3D and spatial intelligence, simulation, interactive environments"}
+    - {key: multimodal,   name: 视觉与语音, name_en: "Vision & speech",       emoji: "👁️", max: 2, desc: "计算机视觉、语音识别/合成、多模态理解", desc_en: "Computer vision, speech recognition and synthesis, multimodal understanding"}
+    - {key: generative,   name: 生成式创作, name_en: "Generative media",       emoji: "🎨", max: 2, desc: "图像/视频/音乐/3D 生成模型与创作工具", desc_en: "Models and tools that make images, video, music or 3D"}
+    - {key: agents,       name: 智能体与编程, name_en: "Agents & coding",     emoji: "🛠️", max: 3, desc: "Agent 产品与框架、coding agent（Claude Code/Codex/Cursor）、MCP、计算机使用", desc_en: "Agent products and frameworks, coding agents, MCP, computer use"}
+    - {key: tools,        name: 工具与 Skill, name_en: "Tools & skills",     emoji: "🧩", max: 3, desc: "AI 开发工具、Skills/插件生态、SDK、热门开源 AI 项目", desc_en: "AI developer tools, skills and plugins, SDKs, popular open-source AI projects"}
+    - {key: infra,        name: AI Infra 与部署, name_en: "Infra & deployment",  emoji: "🏗️", max: 2, desc: "推理/训练框架（vLLM/SGLang 等）、推理优化、模型服务平台、MLOps、数据工程", desc_en: "Inference and training frameworks, optimisation, model serving, MLOps, data engineering"}
+    - {key: applications, name: 企业与行业应用, name_en: "Enterprise",   emoji: "🏭", max: 3, desc: "企业采用、行业落地（金融/法律/制造/零售/教育）、营收与用量数据", desc_en: "Companies putting AI to work (finance, law, factories, shops, schools), with revenue or usage figures"}
+    - {key: consumer,     name: 消费级产品, name_en: "Consumer apps",       emoji: "📲", max: 2, desc: "面向个人的 AI 应用与功能（ChatGPT/豆包/Gemini App 等）、用户量与排行", desc_en: "AI apps and features for individuals, user numbers and rankings"}
+    - {key: science,      name: AI for Science, name_en: "AI for science",   emoji: "🧪", max: 2, desc: "AI 用于生物、药物、材料、数学、物理、气候等科学发现", desc_en: "AI used for discoveries in biology, drugs, materials, maths, physics or climate"}
+    - {key: health,       name: 医疗健康 AI, name_en: "Health AI",      emoji: "🏥", max: 2, desc: "医疗诊断、临床、医药研发、医疗 AI 监管审批", desc_en: "AI in diagnosis, clinics and drug development, and its approval by regulators"}
+    - {key: hardware,     name: AI 硬件与终端, name_en: "Devices",    emoji: "📱", max: 2, desc: "AI 眼镜、手机、PC、可穿戴、智能家居等终端设备", desc_en: "AI glasses, phones, PCs, wearables, smart homes"}
+    - {key: embodied,     name: 具身智能与机器人, name_en: "Robotics", emoji: "🦾", max: 2, desc: "人形机器人、机器人基础模型(VLA)、灵巧操作、工业/服务机器人", desc_en: "Humanoid robots, robot foundation models, dexterous hands, industrial and service robots"}
+    - {key: autonomous,   name: 自动驾驶, name_en: "Autonomous driving",         emoji: "🚗", max: 2, desc: "Robotaxi、辅助驾驶（FSD/城市 NOA）、自动驾驶模型与监管", desc_en: "Robotaxis, driver assistance, self-driving models and their regulation"}
+    - {key: compute,      name: 算力与芯片, name_en: "Compute & chips",       emoji: "⚡", max: 2, desc: "GPU/ASIC、数据中心、云算力、能源与电力", desc_en: "GPUs and other AI chips, data centres, cloud capacity, energy and power"}
+    - {key: people,       name: 人物与观点, name_en: "People & views",       emoji: "🗣️", max: 3, desc: "AI 领袖/研究者的公开发言、访谈、播客、博客观点", desc_en: "What AI leaders and researchers say on the record: speeches, interviews, podcasts, essays"}
+    - {key: business,     name: 产业与资本, name_en: "Business & funding",       emoji: "💰", max: 3, desc: "融资、并购、营收、IPO、人事变动、商业合作", desc_en: "Funding, acquisitions, revenue, listings, departures, partnerships"}
+    - {key: policy,       name: 政策与监管, name_en: "Policy & regulation",       emoji: "⚖️", max: 2, desc: "AI 立法与监管、出口管制、版权与诉讼", desc_en: "AI laws and regulators, export controls, copyright and court cases"}
+    - {key: safety,       name: AI 安全与对齐, name_en: "Safety & alignment",    emoji: "🛡️", max: 2, desc: "对齐研究、模型安全评估、红队、AI 风险与事故", desc_en: "Alignment research, safety evaluations, red-teaming, AI risks and incidents"}
+    - {key: society,      name: 社会影响与就业, name_en: "Society & work",   emoji: "👥", max: 2, desc: "AI 对就业、教育、社会与舆论的影响，调查与民意", desc_en: "AI's effect on jobs, education, society and public opinion; surveys"}
+  desc: "AI 行业新闻：模型、产品、研究、算力、AI 公司与 AI 政策；核心事实必须涉及 AI"
+  desc_en: "The AI industry: models, products, research, compute, AI companies and AI policy. AI must be the point of the story"
+  pick: |
+    people（人物与观点）只收 AI 领袖和研究者有明确发言人的发言、访谈、播客、文章；转述传闻的不要。
+    research 只收论文与实验室研究成果，优先高赞论文（upvotes 高）；访谈、观点和营销稿不放。tools 收开发工具、Skills、SDK 和新热开源项目。
+    ai 只收核心事实涉及 AI 模型、产品、算力或 AI 公司的事件。每个子栏目先放最重要的一条，再考虑第二条。
+  pick_en: |
+    In ai, `people` takes only what a named AI leader or researcher said on the record (a speech, an interview, a podcast, an essay), never hearsay.
+    `research` takes papers and lab results, the most upvoted first, not interviews, opinion or marketing. `tools` takes developer tools, skills, SDKs and rising open-source projects.
+    ai takes only stories whose main fact is about AI models, products, computing power or AI companies. Give each sub-section its best story before giving any a second.
+  write: |
+    子栏目是 people 时填写 quote 和 speaker：quote 是材料中的原话（逐字；英文原话写中文译文，再在括号中附不超过 25 个英文词的原文），speaker 是"姓名，身份"。引语必须来自本条新闻的当事方，不与正文重复；没有就留空。其他新闻这两个字段留空。
+  write_en: |
+    when the sub-section is people, fill quote and speaker. quote is what the person said, copied word for word from the material; speaker is "name, role". It must come from someone in this story and not repeat the body; otherwise leave both empty. Leave both empty in every other story.
+  fields: [quote, speaker]
+
+global:
+  name: 全球
+  name_en: World
+  emoji: "🌐"
+  quota: 10
+  cover: true
+  desc: "国际政治、地缘、冲突、外交、重大社会事件"
+  desc_en: "International politics, conflicts, diplomacy and major events"
+finance:
+  name: 金融
+  name_en: Markets
+  emoji: "💹"
+  quota: 5
+  cover: true
+  write: 第一句必须给出水平值和变动（指数点位和涨跌幅、利率区间、基点、价格）；央行决议写成"加息/降息 X 个基点至 A%–B%"或"维持在 A%–B%"。
+  write_en: the first sentence gives both the level and the change (index points and percent, the rate range, basis points, the price). A central bank "raised rates by X basis points to A%–B%" or "held them at A%–B%".
+  desc: "宏观经济、央行、利率、汇率、大宗商品、市场、公司财报与资本市场"
+  desc_en: "The economy, central banks, rates, currencies, commodities, markets and company results"
+tech:
+  name: 技术雷达
+  name_en: Tech radar
+  emoji: "📡"
+  quota: 5
+  reserve: 12
+  pick: tech 只收平台、框架、语言的版本发布与破坏性变更，弃用与截止日，CVE 与补丁，供应链安全事件；建厂、财报和科研成果不收。
+  pick_en: tech takes releases and breaking changes of platforms, frameworks and languages, end-of-life dates, CVEs and patches, and supply-chain attacks. Not factories, earnings or research.
+  write: 填写 breaking（"是"/"否"/"未明确"）和 upgrade（≤40 字，"动作 + 对象 + 版本或日期"）；只有现有代码、配置或证书会失效才写"是"。其他版块这两个字段留空。
+  write_en: fill breaking ("yes", "no" or "unclear") and upgrade (at most 15 words, "action + what + version or date", such as "Upgrade OpenSSL to 3.4.1"). It is "yes" only when existing code, settings or certificates stop working. Leave both empty in every other section.
+  fields: [breaking, upgrade]
+  desc: "非 AI 的开发者平台/SDK 发布与破坏性变更、网络安全漏洞与攻击事件"
+  desc_en: "For developers, AI aside: platform and SDK releases, breaking changes, security holes and attacks"
+
+# ---- for any reader
+
+world:
+  name: 国际
+  name_en: World
+  emoji: "🌍"
+  quota: 5
+  reserve: 14
+  cover: true
+  desc: "国际政治、战争与外交、选举、灾害、影响多国的社会事件"
+  desc_en: "War and diplomacy, elections, disasters and events that matter beyond one country"
+  sources: [bbc-world, al-jazeera, nyt-world, guardian-world, wsj-world, npr-world, ft-world, economist-international,
+            washington-post-world, cbs-world, france-24, dw-world, bloomberg-politics, semafor, politico-europe, euobserver,
+            foreign-policy, rferl, al-monitor, nikkei-asia, the-diplomat, un-news, cna-asia, straits-times-asia]
+business:
+  name: 商业与经济
+  name_en: Business & economy
+  emoji: "💼"
+  quota: 4
+  reserve: 12
+  cover: true
+  write: 写价格、指数、利率时，同时给出现在的水平和变动；说明对普通人的钱包意味着什么，材料里有才写。
+  write_en: give both the level and the change of any price, index or rate; say what it means for people's money when the material does.
+  desc: "经济数据、央行与利率、市场、公司的重大动作（业绩、并购、裁员、关店）、影响钱包的价格与政策"
+  desc_en: "Economic data, central banks, markets, what big companies do (results, deals, layoffs), prices and rules that reach people's wallets"
+  sources: [bbc-business, nyt-business, guardian-business, cnbc-top-news, wsj-us-business, wsj-markets, marketwatch-top,
+            bloomberg-economics, bloomberg-markets, bloomberg-business, ft-economy, ft-markets, economist-finance,
+            economist-business, nyt-economy, cnbc-economy, guardian-economics, npr-economy, fed-monetary, ecb-press,
+            bank-of-england-news, bls-latest, bea-news, xueqiu-hot-rss]
+technology:
+  name: 科技
+  name_en: Technology
+  emoji: "💻"
+  quota: 4
+  reserve: 12
+  desc: "科技公司与产品、AI、互联网平台、芯片、网络安全、科技监管；版本更新这类只有开发者关心的不算"
+  desc_en: "Tech companies and products, AI, online platforms, chips, security, tech regulation. Not routine version releases that only developers care about"
+  sources: [techmeme, ars-technica, bbc-technology-ai, nyt-technology-ai, engadget-ai, 404-media-ai, rest-of-world-ai,
+            ithome-rss, ifanr-ai, hn-algolia-frontpage, openai-news, anthropic-news, deepmind-blog, google-ai-blog,
+            krebsonsecurity, bleepingcomputer, the-record]
+ai-news:
+  name: AI
+  name_en: AI
+  emoji: "🤖"
+  quota: 4
+  reserve: 12
+  desc: "AI 的重要进展：模型与产品、AI 公司、芯片与算力、AI 政策与安全、对工作和生活的影响；AI 必须是这件事的核心"
+  desc_en: "What matters in AI: models and products, AI companies, chips, rules and safety, and what it changes in work and life. AI must be the point of the story"
+  sources: [openai-news, anthropic-news, deepmind-blog, google-ai-blog, microsoft-official-blog, nvidia-news, hugging-face-blog,
+            deepseek-news, nyt-ai, ft-ai, bloomberg-technology, techmeme, qbitai-news]
+science:
+  name: 科学
+  name_en: Science
+  emoji: "🔬"
+  quota: 4
+  reserve: 12
+  write: 写明研究者是怎么知道的（实验、望远镜、化石、调查），以及还不确定什么；"可能""提示"不能写成已经证实。
+  write_en: say how the researchers know it (an experiment, a telescope, a fossil, a survey) and what is still uncertain. "May" and "suggests" never become "proves".
+  desc: "各学科的新发现与研究、太空、考古与自然；必须是具体的发现或任务，科普旧知识不算"
+  desc_en: "New findings in any field, space, archaeology and nature. A specific finding or mission, not an explainer of things long known"
+  sources: [nature, science-news-aaas, quanta-all-ai, mit-news-ai]
+health:
+  name: 健康
+  name_en: Health
+  emoji: "🩺"
+  quota: 3
+  reserve: 12
+  pick: health 优先选会改变治疗、用药或公共卫生做法的消息；只有动物或细胞实验的，除非意义重大，不选。
+  pick_en: health prefers news that changes treatment, medicines or public-health practice. Results only in animals or cells are chosen only when they are remarkable.
+  write: 研究类写明对象是谁、多少人、什么类型的研究；动物实验、预印本、观察性研究要说清楚。相关不能写成因果，不给个人用药建议。
+  write_en: for a study, say who was studied, how many, and what kind of study it was; say so when it was in animals, a preprint or observational. A link is never written as a cause. No personal medical advice.
+  desc: "医学研究、公共卫生、疾病与疫情、药物与监管、医疗制度；偏方、减肥与美容推广不算"
+  desc_en: "Medical research, public health, outbreaks, drugs and their regulators, health systems. Not fad diets, beauty or product promotion"
+climate:
+  name: 气候与能源
+  name_en: Climate & energy
+  emoji: "🌱"
+  quota: 3
+  reserve: 12
+  desc: "气候变化、极端天气、能源转型、环境与生物多样性、相关政策"
+  desc_en: "Climate change, extreme weather, the energy transition, nature and biodiversity, and the policies around them"
+sport:
+  name: 体育
+  name_en: Sport
+  emoji: "🏅"
+  quota: 4
+  reserve: 14
+  pick: sport 选不同的项目，同一项目最多 2 条；常规赛的普通比赛，除非有纪录或争议，不选。
+  pick_en: sport covers different sports, at most 2 stories from one of them. An ordinary league match is chosen only for a record, an upset or a controversy.
+  write: 比赛的第一句写出比分或成绩、赛事名称。
+  write_en: for a match or a race, the first sentence has the score or the result and the name of the competition.
+  desc: "重要比赛的结果、纪录、转会、伤病与体育组织的决定；没有结果的赛前猜测和八卦不算"
+  desc_en: "Results of matches that matter, records, transfers, injuries, decisions by governing bodies. Not previews without news, and not gossip"
+culture:
+  name: 文化
+  name_en: Culture
+  emoji: "🎭"
+  quota: 3
+  reserve: 12
+  desc: "书、电影、剧集、音乐、艺术与设计的新作、奖项、人物与行业事件；明星私生活不算"
+  desc_en: "Books, film, television, music, art and design: new work, prizes, people and the industry. Not celebrities' private lives"
+games:
+  name: 游戏
+  name_en: Games
+  emoji: "🎮"
+  quota: 3
+  reserve: 12
+  desc: "电子游戏的发布与延期、平台与厂商动态、行业事件；攻略和打折信息不算"
+  desc_en: "Video game releases and delays, platforms, studios and the industry. Not guides or sales"
+
+# country-<code>: news of one country, from feeds in English or Chinese. For a country that is not here, make the section:
+# {key: norway, name: Norway, search: Norway, desc: "News inside Norway"}.
+countries:
+  us: {name: 美国, name_en: United States, emoji: "🇺🇸", sources: [axios, politico-us, npr-news, white-house, doj-press, cnbc-top-news]}
+  gb: {name: 英国, name_en: United Kingdom, emoji: "🇬🇧"}
+  ca: {name: 加拿大, name_en: Canada, emoji: "🇨🇦"}
+  au: {name: 澳大利亚, name_en: Australia, emoji: "🇦🇺"}
+  nz: {name: 新西兰, name_en: New Zealand, emoji: "🇳🇿"}
+  ie: {name: 爱尔兰, name_en: Ireland, emoji: "🇮🇪"}
+  in: {name: 印度, name_en: India, emoji: "🇮🇳", sources: [times-of-india]}
+  sg: {name: 新加坡, name_en: Singapore, emoji: "🇸🇬"}
+  za: {name: 南非, name_en: South Africa, emoji: "🇿🇦"}
+  de: {name: 德国, name_en: Germany, emoji: "🇩🇪", sources: [spiegel-international]}
+  fr: {name: 法国, name_en: France, emoji: "🇫🇷"}
+  es: {name: 西班牙, name_en: Spain, emoji: "🇪🇸"}
+  it: {name: 意大利, name_en: Italy, emoji: "🇮🇹"}
+  jp: {name: 日本, name_en: Japan, emoji: "🇯🇵", sources: [japan-times, kyodo-news]}
+  kr: {name: 韩国, name_en: South Korea, emoji: "🇰🇷", sources: [korea-herald, yonhap]}
+  cn: {name: 中国, name_en: China, emoji: "🇨🇳", sources: [scmp-china, scmp-economy]}
+  hk: {name: 香港, name_en: Hong Kong, emoji: "🇭🇰", sources: [hkfp]}
+  tw: {name: 台湾, name_en: Taiwan, emoji: "🌏"}
+  my: {name: 马来西亚, name_en: Malaysia, emoji: "🇲🇾"}
+  ph: {name: 菲律宾, name_en: Philippines, emoji: "🇵🇭"}
+  ng: {name: 尼日利亚, name_en: Nigeria, emoji: "🇳🇬"}
+  il: {name: 以色列, name_en: Israel, emoji: "🇮🇱", sources: [haaretz-middle-east]}
+  pk: {name: 巴基斯坦, name_en: Pakistan, emoji: "🇵🇰"}
+  br: {name: 巴西, name_en: Brazil, emoji: "🇧🇷"}
+  mx: {name: 墨西哥, name_en: Mexico, emoji: "🇲🇽"}
+  nl: {name: 荷兰, name_en: the Netherlands, emoji: "🇳🇱"}
+  se: {name: 瑞典, name_en: Sweden, emoji: "🇸🇪"}
+  fi: {name: 芬兰, name_en: Finland, emoji: "🇫🇮"}
+  pl: {name: 波兰, name_en: Poland, emoji: "🇵🇱"}
+  pt: {name: 葡萄牙, name_en: Portugal, emoji: "🇵🇹"}
+  ua: {name: 乌克兰, name_en: Ukraine, emoji: "🇺🇦"}
+  ar: {name: 阿根廷, name_en: Argentina, emoji: "🇦🇷"}
+  id: {name: 印度尼西亚, name_en: Indonesia, emoji: "🇮🇩"}
+  th: {name: 泰国, name_en: Thailand, emoji: "🇹🇭"}
+  vn: {name: 越南, name_en: Vietnam, emoji: "🇻🇳"}
+  ke: {name: 肯尼亚, name_en: Kenya, emoji: "🇰🇪"}
+  gh: {name: 加纳, name_en: Ghana, emoji: "🇬🇭"}

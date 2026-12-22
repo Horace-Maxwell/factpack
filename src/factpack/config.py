@@ -4,7 +4,8 @@ Two layers:
 
 - **defaults** — `src/factpack/defaults/` (shipped in the package): settings.yaml, the public source catalog, prompts,
   seed people list.
-- **instance** — your private deployment, a directory named by `FACTPACK_INSTANCE`:
+- **instance** — your own settings and data: the directory named by `FACTPACK_INSTANCE`, else `~/.factpack` (or
+  `$FACTPACK_HOME`) once `factpack init` has written a settings.yaml there:
 
       <instance>/settings.yaml      deep-merged over defaults/settings.yaml (delivery targets, archive repo, contact)
       <instance>/sources*.yaml      extra sources of your own
@@ -29,33 +30,26 @@ from typing import Any
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from .util import load_yaml
+from . import providers
+from . import sections as sections_
+from .util import ConfigError, load_yaml
 
 PACKAGE_DIR = Path(__file__).resolve().parent
 DEFAULTS_DIR = PACKAGE_DIR / "defaults"
 ROOT = Path(os.environ.get("FACTPACK_ROOT", PACKAGE_DIR.parents[1]))  # repo root in a source checkout
+USER_HOME = Path.home() / ".factpack"  # where `factpack init` puts your settings
 OPENCLAW_HOME = Path(os.environ.get("OPENCLAW_HOME", Path.home() / ".openclaw"))
-
-# OpenAI-compatible endpoints; override with FACTPACK_<PROVIDER>_BASE_URL
-DEFAULT_BASE_URLS = {
-    "deepseek": "https://api.deepseek.com",
-    "openrouter": "https://openrouter.ai/api/v1",
-    "openai": "https://api.openai.com/v1",
-}
 
 
 def expand(p: str | Path) -> Path:
     return Path(os.path.expanduser(str(p)))
 
 
-class ConfigError(RuntimeError):
-    """A configuration problem the user must fix (printed without a traceback by the CLI)."""
-
-
 def instance_dir() -> Path | None:
     v = os.environ.get("FACTPACK_INSTANCE")
-    if not v:
-        return None
+    if not v:  # what `factpack init` wrote, if it was run
+        d = expand(os.environ.get("FACTPACK_HOME") or USER_HOME)
+        return d if (d / "settings.yaml").is_file() else None
     d = expand(v)
     if not d.is_dir():  # never silently create a typo'd instance and run on defaults
         raise ConfigError(f"FACTPACK_INSTANCE points to {d}, which does not exist")
@@ -72,7 +66,7 @@ def data_home() -> Path:
         return expand(os.environ["FACTPACK_HOME"])
     if (ROOT / "pyproject.toml").exists() and (ROOT / "src" / "factpack").is_dir():
         return ROOT
-    return expand("~/.factpack")
+    return USER_HOME
 
 
 def state_dir() -> Path:
@@ -130,11 +124,21 @@ class Settings:
     def sections(self) -> list[dict[str, Any]]:
         return self.raw["sections"]
 
+    @property
+    def section_keys(self) -> list[str]:
+        return [s["key"] for s in self.sections]
+
     def section(self, key: str) -> dict[str, Any]:
-        return next(s for s in self.sections if s["key"] == key)
+        """{} when this edition doesn't have the section."""
+        return next((s for s in self.sections if s["key"] == key), {})
 
     def subsections(self, key: str = "ai") -> list[dict[str, Any]]:
-        return self.section(key).get("subsections", [])
+        return self.section(key).get("subsections") or []
+
+    @property
+    def cover_keys(self) -> set[str]:
+        """Sections one of which belongs in the one-minute version whenever it has news: the world, your country, markets."""
+        return {s["key"] for s in self.sections if s.get("cover")}
 
     def today(self) -> str:
         return datetime.now(ZoneInfo(self["timezone"])).strftime("%Y-%m-%d")
@@ -199,6 +203,8 @@ def _env_overrides(raw: dict[str, Any]) -> None:
         except (ZoneInfoNotFoundError, ValueError):
             raise ConfigError(f"FACTPACK_TIMEZONE={tz!r} is not a timezone name (e.g. Asia/Shanghai)") from None
         raw["timezone"] = tz
+    if chosen := os.environ.get("FACTPACK_SECTIONS", "").strip():
+        raw["sections"] = [x.strip() for x in chosen.split(",") if x.strip()]
     rsshub = os.environ.get("FACTPACK_RSSHUB_URL", "").strip()
     if rsshub:
         raw.setdefault("rsshub", {})["base_url"] = rsshub
@@ -209,6 +215,18 @@ def _env_overrides(raw: dict[str, Any]) -> None:
             if not re.fullmatch(r"\d{1,2}:\d{2}", v):
                 raise ConfigError(f"{key}={v!r}: use HH:MM, e.g. 07:30")
             raw.setdefault(block, {})[name] = v
+
+
+def model_service(raw: dict[str, Any], own: dict[str, Any]) -> dict[str, Any]:
+    """The defaults with the models and pace of the service in use, so that naming a provider is enough to switch."""
+    mine = own.get("llm") or {}
+    name = os.environ.get("FACTPACK_LLM_PROVIDER", "").strip().lower()
+    if name and name != mine.get("provider"):  # the file's models belong to another service
+        own["llm"] = {k: v for k, v in mine.items() if not k.endswith("model")} | {"provider": name}
+    if (own.get("llm") or {}).get("model"):  # one model for every role
+        own["llm"] = providers.use(own["llm"].pop("model")) | own["llm"]
+    name = str((own.get("llm") or {}).get("provider") or raw["llm"]["provider"])
+    return deep_merge(raw, {"llm": providers.about(name).get("llm") or {}})
 
 
 def load_env_file() -> Path | None:
@@ -233,15 +251,24 @@ def load_env_file() -> Path | None:
     return path
 
 
-def load(config_dir: Path | None = None) -> Settings:
+def load(config_dir: Path | None = None, own: bool = True) -> Settings:
+    """The settings and sources of this machine's reader, or with `own=False` the shipped ones alone."""
     load_env_file()
     cdir = config_dir or Path(os.environ.get("FACTPACK_CONFIG_DIR", DEFAULTS_DIR))
     raw = load_yaml(cdir / "settings.yaml")
     inst = instance_dir()
-    if inst is not None and (inst / "settings.yaml").exists():
-        raw = deep_merge(raw, load_yaml(inst / "settings.yaml") or {})
-    _env_overrides(raw)
+    mine = (load_yaml(inst / "settings.yaml") or {}) if own and inst is not None and (inst / "settings.yaml").exists() else {}
+    raw = deep_merge(model_service(raw, mine), mine)
+    if own:
+        _env_overrides(raw)
+    listed = cdir / "sections.yaml"
+    known = sections_.catalogue(listed if listed.exists() else DEFAULTS_DIR / "sections.yaml")
+    raw["sections"] = sections_.resolve(raw["sections"], known)
     sources = _load_sources(source_files(cdir))
+    lang = str((raw.get("output") or {}).get("language") or "zh")
+    sources += [Source(id=f"search-{s['key']}", name="Google News", url=sections_.search_url(s["search_en"] if lang == "en" and s.get("search_en") else s["search"], lang), section=s["key"],
+                       tier="aggregator", lang=lang) for s in raw["sections"] if s.get("search")]
+    sections_.assign(sources, raw["sections"], known)
     disabled: dict[str, Any] = {}
     ovs = [cdir / "overrides.yaml", state_dir() / "overrides.yaml"] + ([inst / "overrides.yaml"] if inst else [])
     for ov in dict.fromkeys(ovs):  # defaults, auto-disabled by evolve, and your own
@@ -260,22 +287,24 @@ def load(config_dir: Path | None = None) -> Settings:
 
 
 def llm_provider(name: str) -> tuple[str, str]:
-    """(base_url, api_key) for an OpenAI-compatible provider.
+    """(base_url, api_key) for a provider that speaks the OpenAI chat API, or for Ollama, which needs no key.
 
     1. Environment: FACTPACK_<NAME>_API_KEY (or <NAME>_API_KEY) and optional FACTPACK_<NAME>_BASE_URL.
     2. Opt-in fallback (FACTPACK_USE_OPENCLAW=1): an OpenClaw config file ($OPENCLAW_HOME/openclaw.json).
     Keys are never stored in this repository or in instance settings; non-local endpoints must use https."""
     up = name.upper()
     key = os.environ.get(f"FACTPACK_{up}_API_KEY") or os.environ.get(f"{up}_API_KEY")
-    base = os.environ.get(f"FACTPACK_{up}_BASE_URL") or DEFAULT_BASE_URLS.get(name)
+    base = os.environ.get(f"FACTPACK_{up}_BASE_URL") or providers.about(name).get("base_url")
+    if providers.about(name).get("local"):
+        key = key or "local"
     if not key and os.environ.get("FACTPACK_USE_OPENCLAW") == "1":
         cfg_path = OPENCLAW_HOME / "openclaw.json"
         if cfg_path.exists():
             entry = json.loads(cfg_path.read_text())["models"]["providers"][name]
             base, key = entry["baseUrl"], entry["apiKey"]
     if not key:
-        raise ConfigError(f"no API key for LLM provider {name!r}: set FACTPACK_{up}_API_KEY "
-                          f"(see docs/configuration.md#secrets)")
+        page = providers.about(name).get("key_page")
+        raise ConfigError(f"no API key for {name}: run `factpack init`, or set FACTPACK_{up}_API_KEY" + (f" (get one at {page})" if page else ""))
     if not base:
         raise ConfigError(f"no endpoint for LLM provider {name!r}: set FACTPACK_{up}_BASE_URL")
     u = urlsplit(base.strip())

@@ -1,7 +1,7 @@
 {
   "name": "factpack",
-  "version": "0.9.0",
-  "description": "Your personal daily news briefing agent: reads 400+ sources overnight and sends one short brief to your chat, with its numbers and quotes checked against the sources. Also checks the numbers and quotes in any AI-written text against the articles it cites.",
+  "version": "0.10.0",
+  "description": "Your personal daily news briefing agent: reads hundreds of sources on the topics you choose and writes one short edition, with its numbers and quotes checked against the sources. Also checks the numbers and quotes in any AI-written text against the articles it cites.",
   "author": {
     "name": "Horace Maxwell",
     "url": "https://github.com/Horace-Maxwell"

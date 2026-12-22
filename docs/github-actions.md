@@ -2,9 +2,9 @@
 
 [简体中文](github-actions.zh-CN.md)
 
-Your own copy of the repo builds the brief every morning on GitHub's machines and sends it to your chat. You need a GitHub account, a DeepSeek API key and one chat channel. Setup takes about ten minutes.
+Your own copy of the repo builds the brief every morning on GitHub's machines and sends it to your chat. You need a GitHub account, a key for one [model service](configuration.md#models) and one chat channel. Setup takes about ten minutes.
 
-What it costs: the DeepSeek usage (under US$1 a day). Actions minutes are free for public repos; a private repo gets 2,000 free minutes a month, and a daily run takes a few minutes.
+What it costs: the model, from nothing (free tiers) to a few cents a day. Actions minutes are free for public repos; a private repo gets 2,000 free minutes a month, and a daily run takes a few minutes.
 
 ## 1. Make your copy
 
@@ -17,7 +17,7 @@ In your copy: **Settings → Secrets and variables → Actions → Secrets → N
 
 | Secret | Needed for | Where to get it |
 |---|---|---|
-| `FACTPACK_DEEPSEEK_API_KEY` | always | [platform.deepseek.com](https://platform.deepseek.com) → API keys |
+| `FACTPACK_DEEPSEEK_API_KEY`, or `FACTPACK_GEMINI_API_KEY`, `FACTPACK_OPENROUTER_API_KEY`, `FACTPACK_OPENAI_API_KEY`, `FACTPACK_ANTHROPIC_API_KEY` | one of them, always | [DeepSeek](https://platform.deepseek.com/api_keys), [Gemini](https://aistudio.google.com/apikey) (free tier), [OpenRouter](https://openrouter.ai/settings/keys) (free models), [OpenAI](https://platform.openai.com/api-keys), [Anthropic](https://platform.claude.com/settings/keys) |
 | `FACTPACK_TELEGRAM_BOT_TOKEN`, `FACTPACK_TELEGRAM_CHAT_ID` | Telegram | Create a bot with [@BotFather](https://t.me/BotFather); send it a message, then open `https://api.telegram.org/bot<token>/getUpdates` to find your chat id |
 | `FACTPACK_DISCORD_WEBHOOK_URL` | Discord | Channel settings → Integrations → Webhooks → New webhook → Copy URL |
 | `FACTPACK_FEISHU_WEBHOOK_URL` (+ `FACTPACK_FEISHU_SECRET`) | Feishu / Lark | Group settings → Bots → Add bot → Custom bot. Add the secret only if you turned on signature verification |
@@ -26,14 +26,16 @@ In your copy: **Settings → Secrets and variables → Actions → Secrets → N
 
 Set only the channels you use.
 
-## 3. Choose channels and language (Variables)
+## 3. Choose channels, sections and language (Variables)
 
 Same page, **Variables** tab → **New repository variable**:
 
 | Variable | Example | Meaning |
 |---|---|---|
 | `FACTPACK_DELIVERY` | `telegram` or `feishu,wecom` | Which channels get the brief (`telegram`, `discord_webhook`, `feishu`, `wecom`, `dingtalk`) |
-| `FACTPACK_LANGUAGE` | `en` | Language of the brief: `en` (preview) or `zh` (default) |
+| `FACTPACK_LLM_PROVIDER` | `gemini` | The model service your key is for: `deepseek` (default), `gemini`, `openrouter`, `openai` or `anthropic` |
+| `FACTPACK_SECTIONS` | `world,country-us,science,sport` | What is in it ([the list](configuration.md#sections)). Default: AI in depth, world, markets and tech |
+| `FACTPACK_LANGUAGE` | `en` | Language of the brief: `en` or `zh` (default) |
 | `FACTPACK_TIMEZONE` | `America/New_York` | Decides what "today" is. Default `America/New_York`; use `Asia/Shanghai` for China |
 
 ## 4. Turn it on and test
@@ -59,12 +61,12 @@ GitHub may start scheduled runs 5 to 30 minutes late, more around the top of the
 
 - The workflow keeps a small state folder between runs in the Actions cache: what was already sent (so a re-run never sends twice), the last 14 days of editions (so a story you already got shows up as a follow-up, not as news) and feed health. Nothing is committed to your repo.
 - GitHub pauses scheduled workflows in public repos after 60 days without activity. The last step of each run switches the schedule back on, so this does not happen.
-- It never runs in the upstream repo, and it does nothing until `FACTPACK_DEEPSEEK_API_KEY` is set, so an unconfigured fork stays quiet.
+- It never runs in the upstream repo, and it does nothing until the key of the chosen service is set, so an unconfigured fork stays quiet.
 
 ## Optional
 
 - **More sources**: about 80 sources need a self-hosted [RSSHub](https://github.com/DIYgod/RSSHub). If you run one that GitHub can reach, put its URL in the variable `FACTPACK_RSSHUB_URL`.
-- **Other settings** (sections, quotas, archive): see [configuration.md](configuration.md). On Actions, the variables above cover the common ones; for more, run FactPack on your own machine or server ([deployment.md](deployment.md)).
+- **Other settings** (a line about you, topics of your own, quotas, archive): see [configuration.md](configuration.md). On Actions, the variables above cover the common ones; for more, run FactPack on your own machine or server ([deployment.md](deployment.md)).
 
 ## If a morning is missed
 

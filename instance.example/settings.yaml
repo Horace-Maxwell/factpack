@@ -4,6 +4,12 @@
 brand: FactPack
 timezone: America/New_York
 
+output:
+  language: zh                       # zh, or en
+
+# What the edition is about, in order (docs/configuration.md#sections). Without this line: ai, global, finance, tech.
+# sections: [world, country-us, science, health, sport]
+
 reader:
   about: ""                          # a line about you: it decides what counts as important
   follow: []                         # names or topics to prefer; you can also choose them in the app (factpack open)

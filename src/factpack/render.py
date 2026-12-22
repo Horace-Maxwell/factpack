@@ -10,6 +10,7 @@ from .editorial import Plan
 from .grounding import Material, check_names, numbers_supported
 from .i18n import lang_of, month_day, name, t, weekday
 from .process import Cluster
+from .prompts import cap
 from .text import canonical_url, clean_llm_text, strip_tracking
 
 
@@ -89,6 +90,7 @@ def build_digest(settings: Settings, day: str, plan: Plan, by_id: dict[str, Clus
     """Assemble the canonical digest. Every text field passes through clean_llm_text once more here, whatever path
     produced it (card writer, triage fallback, source headline), so no renderer or sender has to trust its input."""
     t = clean_llm_text
+    c_ = lambda n: cap(settings, n)  # noqa: E731 - lengths are meant for Chinese characters; English gets more
     subname = {s["key"]: s for s in settings.subsections("ai")}
     out_cards = []
     places = official_places(settings)
@@ -110,10 +112,10 @@ def build_digest(settings: Settings, day: str, plan: Plan, by_id: dict[str, Clus
             "title": t(c.lead.title, 200), "title_zh": _title(card, c),
             "lede": t(card.get("lede")), "body": t(card.get("body")),
             "why": t(card.get("why")), "context": t(card.get("context")), "next": t(card.get("next")),
-            "perspectives": [{"source": t(p.get("source"), 40), "view": t(p.get("view"), 150)} if isinstance(p, dict)
-                             else {"source": "", "view": t(p, 150)} for p in card.get("perspectives") or []],
+            "perspectives": [{"source": t(p.get("source"), 40), "view": t(p.get("view"), c_(150))} if isinstance(p, dict)
+                             else {"source": "", "view": t(p, c_(150))} for p in card.get("perspectives") or []],
             "breaking": t(card.get("breaking")), "upgrade": t(card.get("upgrade")),
-            "followup": t(plan.followups.get(cid), 120), "importance": c.importance, "confidence": confidence(c, srcs[0]["tier"] if srcs else None),
+            "followup": t(plan.followups.get(cid), c_(120)), "importance": c.importance, "confidence": confidence(c, srcs[0]["tier"] if srcs else None),
             "n_domains": len(c.domains), "engagement": c.engagement, "published": c.published.isoformat(),
             "sources": srcs[:6], "quality": "llm" if card else "triage_only",
             "quote": t(card.get("quote")), "speaker": t(card.get("speaker"), 40),
@@ -125,11 +127,11 @@ def build_digest(settings: Settings, day: str, plan: Plan, by_id: dict[str, Clus
             **({"followed": t(c.followed, 60)} if c.followed else {}),
         })
     return {
-        "schema": "factpack.digest/v3", "date": day, "theme": t(plan.theme, 80), "ai_theme": t(plan.ai_theme, 80),
-        "headline": plan.headline, "guide": [{"id": str(g.get("id")), "judgment": t(g.get("judgment"), 100)} for g in plan.guide],
-        "risks": [t(x, 100) for x in plan.risks], "lineup": plan.lineup, "cards": out_cards, "meta": meta,
-        "wrap": {"take": t(plan.take), "calendar": [{**c, "when": t(c.get("when"), 20), "what": t(c.get("what"), 80)} for c in plan.calendar],
-                 "numbers": [{**n, "value": t(n.get("value"), 30), "what": t(n.get("what"), 40)} for n in plan.numbers]},
+        "schema": "factpack.digest/v3", "date": day, "theme": t(plan.theme, c_(80)), "ai_theme": t(plan.ai_theme, c_(80)),
+        "headline": plan.headline, "guide": [{"id": str(g.get("id")), "judgment": t(g.get("judgment"), c_(100))} for g in plan.guide],
+        "risks": [t(x, c_(100)) for x in plan.risks], "lineup": plan.lineup, "cards": out_cards, "meta": meta,
+        "wrap": {"take": t(plan.take), "calendar": [{**c, "when": t(c.get("when"), 20), "what": t(c.get("what"), c_(80))} for c in plan.calendar],
+                 "numbers": [{**n, "value": t(n.get("value"), 30), "what": t(n.get("what"), c_(40))} for n in plan.numbers]},
     }
 
 
@@ -171,20 +173,19 @@ def _line(card: dict[str, Any], lede_chars: int) -> str:
 
 
 def _tag(settings: Settings, c: dict[str, Any]) -> str:
-    if c["section"] == "ai":
+    if c["section"] == "ai" and settings.subsections("ai"):
         return f"AI·{c.get('subsection_name') or ''}".rstrip("·")
     lang = lang_of(settings)
     return {s["key"]: name(lang, s) for s in settings.sections}.get(c["section"], c["section"])
 
 
 def discord_messages(settings: Settings, d: dict[str, Any], attached: bool = True) -> list[str]:
-    """Cover (一分钟版) → AI → 全球/金融/技术 → 收尾. The full .md is sent last by deliver."""
+    """Cover (一分钟版) → the sections → 收尾. The full .md is sent last by deliver."""
     cfg = settings["delivery"]["discord"]
     limit = cfg.get("max_messages", 10)
     k = 1 if lang_of(settings) == "zh" else 2.2  # ledes are cut by characters; English needs ~2.2x as many
     for lede_chars in (int(60 * k), int(44 * k), int(32 * k), 0):
-        blocks = (_cover_blocks(settings, d) + _ai_blocks(settings, d, lede_chars)
-                  + _section_blocks(settings, d, lede_chars)
+        blocks = (_cover_blocks(settings, d) + _section_blocks(settings, d, lede_chars)
                   + _closing_blocks(d, settings.raw.get("brand", "FactPack"), lang_of(settings), attached))
         msgs = _pack(blocks, cfg["max_chars"], lang_of(settings))
         if len(msgs) <= limit:
@@ -251,7 +252,8 @@ def _section_blocks(settings: Settings, d: dict[str, Any], lede_chars: int) -> l
     in_cover = {str(g["id"]) for g in d.get("guide", [])}
     blocks = []
     for sec in settings.sections:
-        if sec["key"] == "ai":
+        if sec.get("subsections"):
+            blocks += _ai_blocks(settings, d, lede_chars)
             continue
         ids = [i for i in d["lineup"].get(sec["key"], []) if i in cards and i not in in_cover]
         if ids:
@@ -348,11 +350,11 @@ def _split_lines(block: str, max_chars: int, lang: str = "zh") -> list[str]:
 # ------------------------------------------------------------------ Markdown (full)
 
 def markdown(settings: Settings, d: dict[str, Any]) -> str:
-    """Full edition: 封面 → 一分钟版 → AI（分组/子栏目）→ 全球/金融/技术 → 收尾 → 采编脚注."""
+    """Full edition: 封面 → 一分钟版 → the sections (AI: 分组/子栏目) → 收尾 → 采编脚注."""
     cards = {c["id"]: c for c in d["cards"]}
     lang = lang_of(settings)
     sep = t(lang, "label_sep")
-    counts = " · ".join(f"{name(lang, s)} {len(d['lineup'][s['key']]) if s['key'] != 'ai' else sum(map(len, d['lineup']['ai'].values()))}"
+    counts = " · ".join(f"{name(lang, s)} {len(ids) if isinstance(ids := d['lineup'].get(s['key'], []), list) else sum(map(len, ids.values()))}"
                         for s in settings.sections)
     body_chars = sum(len(c.get("body", "")) + len(c.get("why", "")) + len(c["title_zh"]) for c in d["cards"])
     per_min = 500 if lang == "zh" else 1200  # characters a reader gets through in a minute
@@ -369,7 +371,7 @@ def markdown(settings: Settings, d: dict[str, Any]) -> str:
         L.append("")
     for sec in settings.sections:
         key = sec["key"]
-        if key == "ai":
+        if sec.get("subsections"):
             L += [f"## {sec['emoji']} AI", ""]
             if d.get("ai_theme"):
                 L += [f"> **{t(lang, 'ai_theme')}**{sep}{d['ai_theme']}", ""]
@@ -461,7 +463,7 @@ def _wa(text: str) -> str:
 
 
 def whatsapp_messages(settings: Settings, d: dict[str, Any], max_chars: int = 3500) -> list[str]:
-    """Same order as Discord (封面 → AI → 全球/金融/技术 → 收尾); compact lines, links only for 一分钟版."""
+    """Same order as Discord; compact lines, links only for 一分钟版."""
     cards = {c["id"]: c for c in d["cards"]}
     lang = lang_of(settings)
     sep = t(lang, "label_sep")
@@ -485,18 +487,16 @@ def whatsapp_messages(settings: Settings, d: dict[str, Any], max_chars: int = 35
                 cover.append(f"{n}. *{c['title_zh']}* — {g.get('judgment') or c['lede']}\n   {safe_url(c['sources'][0]['url'])}")
     blocks.append("\n".join(cover))
 
-    sec = settings.section("ai")
-    subs = {s["key"]: s for s in settings.subsections("ai")}
-    ai = [f"*{sec['emoji']} AI*"] + ([f"_{d['ai_theme']}_"] if d.get("ai_theme") else [])
-    for g in sec.get("groups") or [{"name": "", "subs": list(subs)}]:
-        for key in g["subs"]:
-            ids = [i for i in d["lineup"]["ai"].get(key, []) if i in cards and i not in in_cover]
-            if ids:
-                ai += ["", f"*{subs[key]['emoji']} {name(lang, subs[key])}*"] + [line(cards[i]) for i in ids]
-    blocks.append("\n".join(ai))
-
     for s_ in settings.sections:
-        if s_["key"] == "ai":
+        if s_.get("subsections"):
+            subs = {x["key"]: x for x in s_["subsections"]}
+            ai = [f"*{s_['emoji']} AI*"] + ([f"_{d['ai_theme']}_"] if d.get("ai_theme") else [])
+            for g in s_.get("groups") or [{"name": "", "subs": list(subs)}]:
+                for key in g["subs"]:
+                    ids = [i for i in d["lineup"]["ai"].get(key, []) if i in cards and i not in in_cover]
+                    if ids:
+                        ai += ["", f"*{subs[key]['emoji']} {name(lang, subs[key])}*"] + [line(cards[i]) for i in ids]
+            blocks.append("\n".join(ai))
             continue
         ids = [i for i in d["lineup"].get(s_["key"], []) if i in cards and i not in in_cover]
         if ids:

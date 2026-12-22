@@ -16,6 +16,10 @@ EXIT_NETWORK, EXIT_GATED, EXIT_DELIVERY, EXIT_LLM_ACCOUNT, EXIT_BUSY = 10, 11, 1
 _LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)  # the C parser is about seven times as fast
 
 
+class ConfigError(RuntimeError):
+    """A configuration problem the user must fix (printed without a traceback by the CLI)."""
+
+
 def load_yaml(path: Path) -> Any:
     return yaml.load(path.read_text(encoding="utf-8"), _LOADER)
 
