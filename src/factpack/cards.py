@@ -9,6 +9,7 @@ from .config import Settings
 from .editorial import Plan
 from .grounding import (SENT_SPLIT, Material, check_names, check_sentence, evidence, numbers, numbers_supported, quote_supported,
                         speaker_supported)
+from .interests import Interests, introduce
 from .llm import LLM, LLMError, LLMFatal
 from .process import Cluster
 from .prompts import cap, length_factor, prompt, reply_rows, split_retry, system_prompt
@@ -142,7 +143,8 @@ def write_cards(settings: Settings, llm: LLM, clusters: list[Cluster], texts: di
     return out
 
 
-def wrap(settings: Settings, llm: LLM, plan: Plan, cards: dict[str, dict[str, Any]], by_id: dict[str, Cluster]) -> Plan:
+def wrap(settings: Settings, llm: LLM, plan: Plan, cards: dict[str, dict[str, Any]], by_id: dict[str, Cluster],
+         who: Interests | None = None) -> Plan:
     """Written after the stories: 今日一句话, 一分钟版 (tldr), 今日判断, 接下来 (calendar), 今日数字."""
     ids = plan.ordered_ids()
     rows = "\n".join(json.dumps({"id": i, "section": by_id[i].section, "subsection": by_id[i].subsection,
@@ -164,7 +166,7 @@ def wrap(settings: Settings, llm: LLM, plan: Plan, cards: dict[str, dict[str, An
     plan.guide = [g for g in plan.guide if nums_ok(g["judgment"], card_nums.get(g["id"], Material("")))]
     plan.risks = [x for x in plan.risks if nums_ok(x, all_nums)]
     try:
-        r = llm.json("editor", system_prompt(settings), prompt("wrap", cards=rows), max_tokens=3000)
+        r = llm.json("editor", system_prompt(settings), prompt("wrap", reader=introduce(who or Interests()), cards=rows), max_tokens=3000)
     except LLMFatal:
         raise
     except LLMError:

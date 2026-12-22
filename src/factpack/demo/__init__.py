@@ -1,7 +1,8 @@
 """`factpack demo`: the real pipeline on fictional news, offline, with no API key.
 
 The input is a frozen pool of 12 fictional articles (fixture.json; every publisher, company, person and place is made
-up, and links use the reserved .example domain). A scripted model stands in for the LLM. It makes the mistakes real
+up, and links use the reserved .example domain), with three smaller days before it (earlier.json) so that the app has
+stories to follow. A scripted model stands in for the LLM. It makes the mistakes real
 models make: an invented number, a misquote, a wrong headline, and it obeys an instruction hidden in a press release.
 Everything else is the production code path: clustering, pre-ranking, editor quotas, grounding, sanitizing, rendering.
 
@@ -16,15 +17,21 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 from .. import config
 from ..fetch import Item
+from ..interests import Interests
 from ..llm import LLMStats
 from ..pipeline import edit
 from ..pool import Pool
 from ..text import canonical_url
+from ..util import atomic_write
 
 FIXTURE = Path(__file__).with_name("fixture.json")
+EARLIER = Path(__file__).with_name("earlier.json")
+NOTE = {"en": "A demo: every outlet, company, person and event here is invented.",
+        "zh": "这是演示：这里的媒体、公司、人物和事件都是虚构的。"}
 
 
 def load_fixture(lang: str = "en") -> dict[str, Any]:
@@ -33,6 +40,54 @@ def load_fixture(lang: str = "en") -> dict[str, Any]:
     if lang != "zh":
         fx.update(fx[lang])
     return fx
+
+
+def earlier_fixtures(lang: str = "en") -> list[dict[str, Any]]:
+    """The editions of the days before, in the shape `load_fixture` returns, so that a story has a past to follow."""
+    out = []
+    for d in json.loads(EARLIER.read_text())["days"]:
+        fx: dict[str, Any] = {"day": d["day"], "now": f"{d['day']}T12:00:00+00:00", "articles": [], "triage": {}, "cards": {}}
+        lineup: dict[str, Any] = {"ai": {}, "global": [], "finance": [], "tech": []}
+        for s in d["stories"]:
+            key, card = s["key"], s[lang]
+            fx["articles"] += [{"key": key, "source_id": urlparse(a["url"]).hostname, "source_name": a["source"], "section": s["section"],
+                                "subsection": s.get("sub"), "lang": "en", "summary": "", "engagement": {}, **a} for a in s["articles"]]
+            fx["triage"][key] = {"section": s["section"], "subsection": s.get("sub"), "importance": s["importance"],
+                                 "event": s["event"], "entity": card["entity"], "title_zh": card["title"]}
+            fx["cards"][key] = {"title_zh": card["title"], "perspectives": [],
+                                **{k: v for k, v in card.items() if k not in ("title", "entity")}}
+            (lineup["ai"].setdefault(s["sub"], []) if s["section"] == "ai" else lineup[s["section"]]).append(key)
+        w = d["wrap"][lang]
+        fx["editor"] = {"theme": w["theme"], "headline": d["stories"][0]["key"], "lineup": lineup}
+        fx["wrap"] = {**w, "tldr": [dict(zip(("key", "line"), x)) for x in w["tldr"]],
+                      "calendar": [dict(zip(("when", "what", "key"), x)) for x in w["calendar"]],
+                      "numbers": [dict(zip(("value", "what", "key"), x)) for x in w["numbers"]]}
+        out.append(fx)
+    return out
+
+
+def settings_for(out: Path, lang: str) -> config.Settings:
+    """The reader's settings, but with the demo's own data folder: it neither reads nor changes real editions."""
+    s = config.load()
+    s.raw["paths"]["data_dir"] = str(out.resolve())
+    s.raw.setdefault("output", {})["language"] = lang
+    s.raw["reader"] = {"note": NOTE["zh" if lang == "zh" else "en"]}
+    return s
+
+
+def edition_of(s: config.Settings, fx: dict[str, Any], out: Path) -> tuple[dict[str, Any] | None, ScriptedLLM]:
+    """One day's edition from its fixture, through the production pipeline."""
+    pool, cache = build_pool(fx)
+    llm = ScriptedLLM(fx)
+    day_dir = out / fx["day"]
+    day_dir.mkdir(parents=True, exist_ok=True)
+    return edit(s, pool, llm, day_dir, lambda name: None, {}, cache, generated_at=datetime.fromisoformat(fx["now"]), who=Interests()), llm
+
+
+def write_earlier(s: config.Settings, out: Path, lang: str) -> None:
+    for fx in earlier_fixtures(lang):
+        digest, _ = edition_of(s, fx, out)
+        atomic_write(out / fx["day"] / "digest.json", json.dumps(digest, ensure_ascii=False, indent=1))
 
 
 class ScriptedLLM:
@@ -162,20 +217,15 @@ def run(out: Path | None = None, color: bool | None = None, lang: str = "en") ->
 
     t0 = time.time()
     fx = load_fixture(lang)
-    s = config.load()
-    s.raw.setdefault("output", {})["language"] = lang
-    out = out or s.data_dir / "demo"
+    out = out or config.load().data_dir / "demo"
+    s = settings_for(out, lang)
     day_dir = out / fx["day"]
-    day_dir.mkdir(parents=True, exist_ok=True)
-    pool, cache = build_pool(fx)
-    llm = ScriptedLLM(fx)
-    timings: dict[str, float] = {}
-    digest = edit(s, pool, llm, day_dir, lambda name: None, timings, cache,
-                  generated_at=datetime.fromisoformat(fx["now"]))
+    digest, llm = edition_of(s, fx, out)
     if digest is None:
         print("demo: triage produced no stories", file=sys.stderr)
         return 1
     md_path, msgs = write_edition(s, fx["day"], day_dir, digest)
+    write_earlier(s, out, lang)
     checks = check(fx, digest, llm)
     publishers = len({a["source_name"] for a in fx["articles"]})
 

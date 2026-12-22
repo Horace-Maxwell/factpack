@@ -1,6 +1,6 @@
 ---
 name: factpack
-version: "0.8.0"
+version: "0.9.0"
 description: "Fact-check any AI-written text's numbers, names and quotes against its sources, or build FactPack's self-checking daily AI news brief. Use when the user asks to verify a summary, newsletter, report or answer against the articles it cites, or to run the FactPack demo or brief."
 argument-hint: 'factpack check my summary against these links | factpack demo | factpack daily brief'
 allowed-tools: Bash, Read, Write
@@ -56,7 +56,8 @@ As a library: `from factpack.check import check_text; report = check_text(text, 
 
 `factpack demo` runs the real pipeline offline on 12 fictional articles with a scripted model that invents a number,
 writes a wrong headline, misquotes a CEO and obeys a prompt injection. It prints which guard caught each one and
-writes a full brief to `data/demo/`. Add `--lang zh` for the Chinese edition.
+writes a full brief to `data/demo/`. Add `--lang zh` for the Chinese edition, and `--open` to read it in the app (this
+keeps running until stopped).
 
 ## Build the daily brief
 
@@ -64,6 +65,8 @@ Needs an LLM key in the environment (for example `FACTPACK_DEEPSEEK_API_KEY`; an
 
 - `factpack status` shows what is configured.
 - `factpack daily` builds today's brief into `data/out/<date>/` and sends nothing.
+- `factpack open` shows the editions in the app at `http://localhost:8017`, for this machine only. It runs until stopped,
+  so start it in the background. `--lan` also lets the user's phone in: ask first.
 - `factpack daily --send` delivers to the configured Discord, Telegram, Feishu, WeCom, DingTalk or WhatsApp targets.
   It posts messages for the user, so ask before running it.
 - `factpack send-test` sends one short test message to every configured target (also a message for the user: ask first).

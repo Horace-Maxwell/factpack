@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 from functools import lru_cache
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Iterable
 
 from .config import DEFAULTS_DIR
 from .util import load_yaml
@@ -16,13 +16,17 @@ GENERIC = {"", "市场", "原文未明确", "未明确", "N/A", "n/a", "综合"}
 
 
 class EntityMatcher:
-    def __init__(self, table: dict[str, list[str]]):
+    def __init__(self, table: dict[str, list[str]], no_zh_name: Iterable[str] = ()):
         self.canon = {}
+        self.zh: dict[str, str] = {}  # name → what it is called in Chinese, where that differs
         self.patterns: list[tuple[str, re.Pattern[str]]] = []
         for name, aliases in table.items():
             self.canon[name.lower()] = name
             for a in {name, *(aliases or [])}:
                 self.canon[str(a).lower()] = name
+            zh = next((str(a) for a in aliases or [] if not re.search(r"[A-Za-z]", str(a))), "")
+            if zh and name not in no_zh_name:
+                self.zh[name] = zh
             parts = []
             for a in sorted({name, *(aliases or [])}, key=len, reverse=True):
                 a = str(a)
@@ -44,7 +48,7 @@ def load_entities(path: Path | None = None) -> tuple[EntityMatcher, int]:
     p = path or DEFAULTS_DIR / "entities.yaml"
     raw = load_yaml(p) if p.exists() else {}
     raw = raw or {}
-    return EntityMatcher(raw.get("entities") or {}), int(raw.get("min_mentions", 5))
+    return EntityMatcher(raw.get("entities") or {}, raw.get("no_zh_name") or ()), int(raw.get("min_mentions", 5))
 
 
 @lru_cache(maxsize=1)

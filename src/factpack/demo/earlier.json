@@ -1,0 +1,811 @@
+{
+ "note": "Three invented editions before the one in fixture.json, so that a story can be followed from day to day. Everything here is fictional.",
+ "days": [
+  {
+   "day": "2026-11-23",
+   "stories": [
+    {
+     "key": "orca",
+     "section": "ai",
+     "sub": "open_models",
+     "importance": 8,
+     "event": "northwind-orca-3-date",
+     "articles": [
+      {
+       "source": "Northwind Labs Blog",
+       "tier": "official",
+       "title": "Northwind Labs will release Orca-3 as open weights on Thursday",
+       "url": "https://northwind.example/blog/orca-3-date",
+       "text": "Northwind Labs will release Orca-3, its next language model, on Thursday. The weights will be published under the Apache-2.0 license, the same license as Orca-2. Training took 41 days, the lab said. \"We would rather show the weights than talk about them,\" said chief scientist Dana Whitlock.",
+       "hours_ago": 6
+      },
+      {
+       "source": "The Daily Circuit",
+       "tier": "editorial",
+       "title": "Northwind Labs to release Orca-3 as open weights on Thursday",
+       "url": "https://dailycircuit.example/2026/11/orca-3-thursday",
+       "text": "Northwind Labs plans to publish the weights of its Orca-3 language model on Thursday under Apache-2.0.",
+       "hours_ago": 4
+      }
+     ],
+     "en": {
+      "title": "Northwind will release Orca-3 as open weights on Thursday",
+      "lede": "Teams that want an open model can start planning around a date.",
+      "body": "Northwind Labs has set a date for its next language model, Orca-3. The weights will be published on Thursday under Apache-2.0, the same license as Orca-2. Training took 41 days, the lab said.",
+      "why": "A date and a permissive license let teams plan a switch before they have seen a single score.",
+      "next": "Watch for the size and the context length, which the lab has not given.",
+      "context": "",
+      "entity": "Northwind Labs",
+      "quote": "We would rather show the weights than talk about them",
+      "speaker": "Dana Whitlock"
+     },
+     "zh": {
+      "title": "Northwind 将在周四开放 Orca-3 权重",
+      "lede": "想用开放模型的团队，现在有日期可以排计划了。",
+      "body": "Northwind Labs 定下了语言模型 Orca-3 的发布日期。Orca-3 的权重将在周四以 Apache-2.0 许可发布，与前代 Orca-2 相同。该实验室称 Orca-3 的训练历时 41 天。",
+      "why": "有了日期和宽松许可，团队不用等跑分就能开始安排迁移。",
+      "next": "看参数规模和上下文长度，实验室还没有公布。",
+      "context": "",
+      "entity": "Northwind Labs",
+      "quote": "与其谈论权重，不如直接拿出来（We would rather show the weights than talk about them）",
+      "speaker": "Dana Whitlock"
+     }
+    },
+    {
+     "key": "lumen",
+     "section": "ai",
+     "sub": "embodied",
+     "importance": 6,
+     "event": "lumen-robotics-140-warehouses",
+     "articles": [
+      {
+       "source": "Lumen Robotics Newsroom",
+       "tier": "official",
+       "title": "Lumen Robotics picking robots now run in 140 warehouses",
+       "url": "https://lumen-robotics.example/news/140-warehouses",
+       "text": "Lumen Robotics said its autonomous picking robots now run in 140 warehouses, up from 85 at the start of the year. The company said each site takes nine days to set up.",
+       "hours_ago": 9
+      }
+     ],
+     "en": {
+      "title": "Lumen Robotics' picking robots now run in 140 warehouses",
+      "lede": "Picking robots have moved from pilot projects to routine use.",
+      "body": "Lumen Robotics' autonomous picking robots work in 140 warehouses, up from 85 at the start of the year. The company said each site takes nine days to set up.",
+      "why": "Setup time, more than robot price, decides how fast a warehouse operator can expand.",
+      "next": "",
+      "context": "",
+      "entity": "Lumen Robotics"
+     },
+     "zh": {
+      "title": "Lumen Robotics 的拣货机器人已进入 140 座仓库",
+      "lede": "拣货机器人已经从试点走向日常使用。",
+      "body": "Lumen Robotics 的自主拣货机器人已在 140 座仓库运行，年初时是 85 座。该公司称，每个站点需要 9 天完成部署。",
+      "why": "仓库运营方扩张得多快，更取决于部署时间，而不是机器人的价格。",
+      "next": "",
+      "context": "",
+      "entity": "Lumen Robotics"
+     }
+    },
+    {
+     "key": "accord",
+     "section": "global",
+     "importance": 6,
+     "event": "blue-shelf-talks-reopen",
+     "articles": [
+      {
+       "source": "The Meridian Times",
+       "tier": "editorial",
+       "title": "Valdoria and the Keswick Isles reopen Blue Shelf fisheries talks",
+       "url": "https://meridiantimes.example/world/blue-shelf-talks",
+       "text": "Valdoria and the Keswick Isles reopened talks on Sunday over fishing rights in the Blue Shelf, a dispute that has lasted 12 years. The last round collapsed in March over how to set catch limits.",
+       "hours_ago": 12
+      }
+     ],
+     "en": {
+      "title": "Valdoria and the Keswick Isles reopen fisheries talks",
+      "lede": "Fishing crews on both sides get another chance at clear rules.",
+      "body": "The two governments returned to the table on Sunday over fishing rights in the Blue Shelf. The dispute has lasted 12 years, and the last round collapsed in March over how to set catch limits.",
+      "why": "",
+      "next": "Watch whether they agree on who sets the catch limits.",
+      "context": "",
+      "entity": "Valdoria"
+     },
+     "zh": {
+      "title": "瓦尔多利亚与基斯威克群岛重启渔业谈判",
+      "lede": "两边的渔民又有机会等来明确的规则。",
+      "body": "两国政府周日重新坐下来，商谈蓝陆架的捕鱼权。这场争端已持续 12 年，上一轮谈判在 3 月因捕捞限额如何设定而破裂。",
+      "why": "",
+      "next": "看双方能否就由谁设定捕捞限额达成一致。",
+      "context": "",
+      "entity": "Valdoria"
+     }
+    },
+    {
+     "key": "port",
+     "section": "finance",
+     "importance": 6,
+     "event": "port-selby-containers",
+     "articles": [
+      {
+       "source": "Market Wire",
+       "tier": "editorial",
+       "title": "Port Selby handles 6% more containers in October",
+       "url": "https://marketwire.example/markets/port-selby-october",
+       "text": "Port Selby handled 412,000 containers in October, 6% more than a year earlier. Exports of machinery rose the most. The port will open a fourth berth in 2028, at a cost of $900 million.",
+       "hours_ago": 8
+      }
+     ],
+     "en": {
+      "title": "Port Selby handled 6% more containers in October",
+      "lede": "Trade through the region is still growing, led by machinery.",
+      "body": "Port Selby handled 412,000 containers in October, 6% more than a year earlier. Exports of machinery rose the most. The port will open a fourth berth in 2028, at a cost of $900 million.",
+      "why": "Container traffic is one of the first signs of how trade is doing.",
+      "next": "",
+      "context": "",
+      "entity": "Port Selby"
+     },
+     "zh": {
+      "title": "Port Selby 港 10 月集装箱吞吐量增长 6%",
+      "lede": "该地区的贸易仍在增长，机械领头。",
+      "body": "Port Selby 港 10 月处理了 41.2 万个集装箱，同比增长 6%。机械出口增长最多。该港将在 2028 年启用第四个泊位，造价 9 亿美元。",
+      "why": "集装箱吞吐量是最早反映贸易冷暖的信号之一。",
+      "next": "",
+      "context": "",
+      "entity": "Port Selby"
+     }
+    },
+    {
+     "key": "quill",
+     "section": "tech",
+     "importance": 5,
+     "event": "quillstore-2-release-candidate",
+     "articles": [
+      {
+       "source": "DevBoard",
+       "tier": "community",
+       "title": "Quillstore 2.0 release candidate syncs replicas over plain HTTP",
+       "url": "https://devboard.example/item/47903",
+       "text": "The release candidate of Quillstore 2.0, an embedded key-value database written in Rust, syncs replicas over plain HTTP. The maintainers ask users to test the new file format before the final release.",
+       "hours_ago": 10
+      }
+     ],
+     "en": {
+      "title": "Quillstore 2.0 reaches release candidate",
+      "lede": "If you use Quillstore, this is the week to test your data files.",
+      "body": "The embedded key-value database, written in Rust, can now sync replicas over plain HTTP. The maintainers ask users to test the new file format before the final release.",
+      "why": "",
+      "next": "",
+      "context": "",
+      "entity": "Quillstore"
+     },
+     "zh": {
+      "title": "嵌入式数据库 Quillstore 2.0 进入候选版",
+      "lede": "如果你在用 Quillstore，这周该拿数据文件试一试了。",
+      "body": "这个用 Rust 写的嵌入式键值数据库，现在可以通过普通 HTTP 同步副本。维护者请用户在正式版发布前测试新的文件格式。",
+      "why": "",
+      "next": "",
+      "context": "",
+      "entity": "Quillstore"
+     }
+    }
+   ],
+   "wrap": {
+    "en": {
+     "theme": "An open model gets a date, and an old fishing dispute gets another chance",
+     "ai_theme": "Open weights on Thursday",
+     "take": "Two announcements today are really about timing: Northwind Labs named a day for Orca-3, and Lumen Robotics counts the days it takes to set up a site.",
+     "tldr": [
+      [
+       "orca",
+       "Teams that want an open model have three days to prepare."
+      ],
+      [
+       "lumen",
+       "Warehouse robots are spreading as fast as they can be installed."
+      ],
+      [
+       "accord",
+       "A 12-year dispute is back at the table."
+      ]
+     ],
+     "calendar": [
+      [
+       "11-26",
+       "Orca-3 weights are published",
+       "orca"
+      ]
+     ],
+     "numbers": [
+      [
+       "140",
+       "warehouses running Lumen robots",
+       "lumen"
+      ],
+      [
+       "$900 million",
+       "cost of Port Selby's fourth berth",
+       "port"
+      ]
+     ]
+    },
+    "zh": {
+     "theme": "开放模型定下日期，渔业争端再谈一次",
+     "ai_theme": "周四开放权重",
+     "take": "今天两条消息说的都是时间：Northwind Labs 给 Orca-3 定了日子，Lumen Robotics 在算每个站点要花几天部署。",
+     "tldr": [
+      [
+       "orca",
+       "想用开放模型的团队有三天时间准备。"
+      ],
+      [
+       "lumen",
+       "仓储机器人装得多快，就铺得多快。"
+      ],
+      [
+       "accord",
+       "持续 12 年的争端重新回到谈判桌。"
+      ]
+     ],
+     "calendar": [
+      [
+       "11-26",
+       "Orca-3 权重发布",
+       "orca"
+      ]
+     ],
+     "numbers": [
+      [
+       "140 座",
+       "Lumen 机器人进入的仓库",
+       "lumen"
+      ],
+      [
+       "9 亿美元",
+       "Port Selby 第四泊位造价",
+       "port"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "day": "2026-11-24",
+   "stories": [
+    {
+     "key": "lumen",
+     "section": "ai",
+     "sub": "business",
+     "importance": 7,
+     "event": "lumen-robotics-raise-talks",
+     "articles": [
+      {
+       "source": "Venture Ledger",
+       "tier": "editorial",
+       "title": "Lumen Robotics in talks to raise more than $1 billion",
+       "url": "https://ventureledger.example/deals/lumen-robotics-talks",
+       "text": "Warehouse robot maker Lumen Robotics is in talks to raise more than $1 billion, according to two people familiar with the matter. Harbor Peak Capital is expected to lead the round. Lumen declined to comment.",
+       "hours_ago": 7
+      }
+     ],
+     "en": {
+      "title": "Lumen Robotics is in talks to raise more than $1 billion",
+      "lede": "A robot maker with customers may be about to get the money to grow.",
+      "body": "The warehouse robot maker may raise more than $1 billion, two people familiar with the matter told Venture Ledger. Harbor Peak Capital is expected to lead the round. Lumen declined to comment.",
+      "why": "It would be a large bet on robots that already have customers.",
+      "next": "Watch for the valuation.",
+      "context": "",
+      "entity": "Lumen Robotics"
+     },
+     "zh": {
+      "title": "Lumen Robotics 正洽谈融资超过 10 亿美元",
+      "lede": "有客户的机器人公司，可能就要拿到扩张的钱了。",
+      "body": "两位知情人士对 Venture Ledger 说，这家仓储机器人公司可能融资超过 10 亿美元。预计由 Harbor Peak Capital 领投。Lumen 不予置评。",
+      "why": "这笔钱押的是已经有客户的机器人。",
+      "next": "看估值定在多少。",
+      "context": "",
+      "entity": "Lumen Robotics"
+     }
+    },
+    {
+     "key": "bench",
+     "section": "ai",
+     "sub": "research",
+     "importance": 7,
+     "event": "halcyon-officebench",
+     "articles": [
+      {
+       "source": "Halcyon AI",
+       "tier": "official",
+       "title": "Halcyon AI publishes OfficeBench, a test of 500 everyday office tasks",
+       "url": "https://halcyon.example/blog/officebench",
+       "text": "Halcyon AI published OfficeBench, a test of 500 everyday office tasks in spreadsheets, email and calendars. Its own best model completes 48% of them. People who took the test completed 91%.",
+       "hours_ago": 9
+      },
+      {
+       "source": "The Daily Circuit",
+       "tier": "editorial",
+       "title": "Halcyon AI publishes OfficeBench test of 500 office tasks",
+       "url": "https://dailycircuit.example/2026/11/officebench",
+       "text": "Halcyon AI's OfficeBench has 500 office tasks. The company's best model completes 48%.",
+       "hours_ago": 6
+      }
+     ],
+     "en": {
+      "title": "Halcyon AI publishes OfficeBench, a test of 500 office tasks",
+      "lede": "There is now a yardstick for the office work agents claim to do.",
+      "body": "OfficeBench measures how well a model handles 500 everyday tasks in spreadsheets, email and calendars. Halcyon's own best model completes 48% of them. People who took the test completed 91%.",
+      "why": "The gap between 48% and 91% shows how far office agents are from replacing the person at the desk.",
+      "next": "",
+      "context": "",
+      "entity": "Halcyon AI"
+     },
+     "zh": {
+      "title": "Halcyon AI 发布 OfficeBench，用 500 项办公任务测试模型",
+      "lede": "智能体号称能做的办公工作，现在有了一把尺子。",
+      "body": "OfficeBench 测试模型处理表格、邮件和日历中 500 项日常任务的能力。Halcyon 自家最好的模型完成了 48%。参加测试的真人完成了 91%。",
+      "why": "48% 和 91% 之间的差距，说明办公智能体离取代坐在桌前的人还很远。",
+      "next": "",
+      "context": "",
+      "entity": "Halcyon AI"
+     }
+    },
+    {
+     "key": "accord",
+     "section": "global",
+     "importance": 7,
+     "event": "blue-shelf-draft-accord",
+     "articles": [
+      {
+       "source": "The Meridian Times",
+       "tier": "editorial",
+       "title": "Valdoria and the Keswick Isles agree draft Blue Shelf fisheries accord",
+       "url": "https://meridiantimes.example/world/blue-shelf-draft",
+       "text": "Negotiators for Valdoria and the Keswick Isles agreed a draft accord on fishing rights in the Blue Shelf late on Monday. The draft creates a shared zone with joint catch limits. Ministers are due to sign it on Tuesday.",
+       "hours_ago": 5
+      }
+     ],
+     "en": {
+      "title": "Valdoria and the Keswick Isles agree a draft fisheries accord",
+      "lede": "The hardest point is settled, and only signatures are missing.",
+      "body": "Negotiators agreed a draft on fishing rights in the Blue Shelf late on Monday. The draft creates a shared zone with joint catch limits. Ministers are due to sign it on Tuesday.",
+      "why": "Joint limits were the point that broke the last round.",
+      "next": "",
+      "context": "",
+      "entity": "Valdoria"
+     },
+     "zh": {
+      "title": "瓦尔多利亚与基斯威克群岛就渔业协议草案达成一致",
+      "lede": "最难的一点已经谈定，只差签字。",
+      "body": "谈判代表周一深夜就蓝陆架捕鱼权达成草案。草案设立共享海域，并共同设定捕捞限额。两国部长定于周二签署。",
+      "why": "共同设定限额，正是上一轮谈判破裂的原因。",
+      "next": "",
+      "context": "",
+      "entity": "Valdoria"
+     }
+    },
+    {
+     "key": "rates",
+     "section": "finance",
+     "importance": 7,
+     "event": "valdoria-october-inflation",
+     "articles": [
+      {
+       "source": "Statistics Valdoria",
+       "tier": "official",
+       "title": "Valdoria inflation slows to 2.8% in October",
+       "url": "https://stats-valdoria.example/cpi-october",
+       "text": "Consumer prices in Valdoria rose 2.8% in October from a year earlier, down from 3.1% in September. Energy costs fell for a second month.",
+       "hours_ago": 8
+      }
+     ],
+     "en": {
+      "title": "Valdoria's inflation slows to 2.8%",
+      "lede": "Prices are cooling, but slowly enough for the bank to take its time.",
+      "body": "Consumer prices in Valdoria rose 2.8% in October from a year earlier, down from 3.1% in September. Energy costs fell for a second month.",
+      "why": "It is the last inflation figure before the central bank meets on Wednesday.",
+      "next": "",
+      "context": "",
+      "entity": "Valdoria"
+     },
+     "zh": {
+      "title": "瓦尔多利亚通胀放缓至 2.8%",
+      "lede": "物价在降温，但速度不快，央行可以慢慢来。",
+      "body": "瓦尔多利亚 10 月消费价格同比上涨 2.8%，低于 9 月的 3.1%。能源价格连续第二个月下降。",
+      "why": "这是央行周三开会前的最后一份通胀数据。",
+      "next": "",
+      "context": "",
+      "entity": "Valdoria"
+     }
+    },
+    {
+     "key": "harrow",
+     "section": "tech",
+     "importance": 6,
+     "event": "harrow-web-server-flaw",
+     "articles": [
+      {
+       "source": "Harrow Project",
+       "tier": "official",
+       "title": "Harrow 4.1.2 fixes a flaw that let attackers read server files",
+       "url": "https://harrow.example/releases/4.1.2",
+       "text": "Harrow 4.1.2 fixes a flaw that let attackers read files on the server through a crafted address. All 4.x versions are affected. The project asks everyone to update today.",
+       "hours_ago": 11
+      }
+     ],
+     "en": {
+      "title": "Harrow 4.1.2 fixes a flaw that exposed server files",
+      "lede": "If you run Harrow, update it before you read on.",
+      "body": "A crafted address let attackers read files on servers that run the Harrow web server. All 4.x versions are affected, and the project asks everyone to update today.",
+      "why": "",
+      "next": "",
+      "context": "",
+      "entity": "Harrow"
+     },
+     "zh": {
+      "title": "Harrow 4.1.2 修复可读取服务器文件的漏洞",
+      "lede": "如果你在用 Harrow，先更新再往下看。",
+      "body": "攻击者用特制地址，就能读取运行 Harrow 的服务器上的文件。所有 4.x 版本都受影响，项目方请所有人今天更新。",
+      "why": "",
+      "next": "",
+      "context": "",
+      "entity": "Harrow"
+     }
+    }
+   ],
+   "wrap": {
+    "en": {
+     "theme": "Money for warehouse robots, and a reality check for office agents",
+     "ai_theme": "Robots with customers, agents with a score",
+     "take": "Investors and testers are asking the same question: does it work today? Lumen Robotics can point to customers, while Halcyon AI's own model completes 48% of its office test.",
+     "tldr": [
+      [
+       "lumen",
+       "A round of more than $1 billion would be a bet on robots already at work."
+      ],
+      [
+       "bench",
+       "Office agents finish about half of what people do."
+      ],
+      [
+       "accord",
+       "The Blue Shelf deal is one signature away."
+      ],
+      [
+       "rates",
+       "Slower inflation gives the central bank room to wait."
+      ]
+     ],
+     "calendar": [
+      [
+       "11-26",
+       "Orca-3 weights are published",
+       ""
+      ]
+     ],
+     "numbers": [
+      [
+       "48%",
+       "of office tasks done by Halcyon's best model",
+       "bench"
+      ],
+      [
+       "2.8%",
+       "Valdoria's inflation in October",
+       "rates"
+      ]
+     ]
+    },
+    "zh": {
+     "theme": "钱流向仓储机器人，办公智能体先看清差距",
+     "ai_theme": "机器人有客户，智能体有分数",
+     "take": "投资人和测试者在问同一个问题：现在好用吗？Lumen Robotics 拿得出客户，而 Halcyon AI 自家模型在办公测试里只完成 48%。",
+     "tldr": [
+      [
+       "lumen",
+       "超过 10 亿美元的融资，押的是已经在干活的机器人。"
+      ],
+      [
+       "bench",
+       "办公智能体的完成率大约是真人的一半。"
+      ],
+      [
+       "accord",
+       "蓝陆架协议只差签字。"
+      ],
+      [
+       "rates",
+       "通胀放缓，央行可以再等等。"
+      ]
+     ],
+     "calendar": [
+      [
+       "11-26",
+       "Orca-3 权重发布",
+       ""
+      ]
+     ],
+     "numbers": [
+      [
+       "48%",
+       "Halcyon 最好的模型完成的办公任务",
+       "bench"
+      ],
+      [
+       "2.8%",
+       "瓦尔多利亚 10 月通胀",
+       "rates"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "day": "2026-11-25",
+   "stories": [
+    {
+     "key": "orca",
+     "section": "ai",
+     "sub": "safety",
+     "importance": 8,
+     "event": "northwind-orca-3-safety-report",
+     "articles": [
+      {
+       "source": "Northwind Labs Blog",
+       "tier": "official",
+       "title": "Northwind Labs publishes the Orca-3 safety report before the weights",
+       "url": "https://northwind.example/blog/orca-3-safety",
+       "text": "Northwind Labs published the safety report for Orca-3 a day before the weights. Outside testers spent six weeks with the model and reported 23 problems, of which 21 were fixed. The two that remain are described in the report.",
+       "hours_ago": 5
+      },
+      {
+       "source": "The Daily Circuit",
+       "tier": "editorial",
+       "title": "Northwind Labs publishes Orca-3 safety report ahead of the weights",
+       "url": "https://dailycircuit.example/2026/11/orca-3-safety",
+       "text": "The Orca-3 safety report lists 23 problems found by outside testers; 21 were fixed.",
+       "hours_ago": 3
+      }
+     ],
+     "en": {
+      "title": "Northwind publishes the Orca-3 safety report before the weights",
+      "lede": "You can read what is wrong with the model before you download it.",
+      "body": "Northwind Labs released the safety report for Orca-3 a day before the model itself. Outside testers reported 23 problems in six weeks, of which 21 were fixed. The two that remain are described in the report.",
+      "why": "Open weights cannot be recalled, so a report that comes first is worth more than one that comes later.",
+      "next": "Watch whether users find the two open problems in practice.",
+      "context": "",
+      "entity": "Northwind Labs"
+     },
+     "zh": {
+      "title": "Northwind 在开放权重前先公布 Orca-3 安全报告",
+      "lede": "下载之前，就能先看到这个模型有什么问题。",
+      "body": "Northwind Labs 在 Orca-3 权重发布前一天，先公开了 Orca-3 的安全报告。外部测试者在 6 周里报告了 23 个问题，其中 21 个已修复。剩下的两个写在报告里。",
+      "why": "Orca-3 的权重一旦开放就收不回来，先给报告比事后补上更有价值。",
+      "next": "看用户在实际使用中会不会碰到那两个未修复的问题。",
+      "context": "",
+      "entity": "Northwind Labs"
+     }
+    },
+    {
+     "key": "kestrel",
+     "section": "ai",
+     "sub": "compute",
+     "importance": 6,
+     "event": "kestrel-ks-900-teaser",
+     "articles": [
+      {
+       "source": "飞隼半导体",
+       "tier": "official",
+       "title": "飞隼半导体预告 7 纳米推理芯片 KS-900，周四发布",
+       "url": "https://kestrel-semi.example/news/ks-900-date",
+       "text": "飞隼半导体预告将在周四发布推理芯片 KS-900，采用 7 纳米工艺。公司称，上一代 KS-700 已出货 40 万片。",
+       "hours_ago": 9
+      }
+     ],
+     "en": {
+      "title": "Kestrel Semiconductor will unveil its KS-900 inference chip on Thursday",
+      "lede": "Buyers of inference hardware may want to wait a day.",
+      "body": "The KS-900 will be made on a 7 nm process. Kestrel says it has shipped 400,000 units of the previous KS-700.",
+      "why": "",
+      "next": "Watch the performance per watt, which the company has not given.",
+      "context": "",
+      "entity": "Kestrel Semiconductor"
+     },
+     "zh": {
+      "title": "飞隼半导体周四发布推理芯片 KS-900",
+      "lede": "要买推理硬件的人，不妨再等一天。",
+      "body": "KS-900 将采用 7 纳米工艺。公司称，上一代 KS-700 已出货 40 万片。",
+      "why": "",
+      "next": "看每瓦性能，公司还没有公布。",
+      "context": "",
+      "entity": "飞隼半导体"
+     }
+    },
+    {
+     "key": "okafor",
+     "section": "ai",
+     "sub": "people",
+     "importance": 7,
+     "event": "mira-okafor-small-models-interview",
+     "articles": [
+      {
+       "source": "The Daily Circuit",
+       "tier": "editorial",
+       "title": "Halcyon AI's Mira Okafor on why small models are enough",
+       "url": "https://dailycircuit.example/2026/11/okafor-interview",
+       "text": "Halcyon AI chief executive Mira Okafor says most office work does not need a large model. \"Nobody hires a professor to file expenses,\" Okafor said in an interview. Halcyon plans to show a new agent model on Wednesday.",
+       "hours_ago": 10
+      }
+     ],
+     "en": {
+      "title": "Mira Okafor: most office work does not need a large model",
+      "lede": "The next office tools may compete on price rather than on size.",
+      "body": "Halcyon AI's chief executive argues for small models in an interview with The Daily Circuit. Halcyon plans to show a new agent model on Wednesday.",
+      "why": "If Okafor is right, office agents become a question of cost rather than of size.",
+      "next": "",
+      "context": "",
+      "entity": "Halcyon AI",
+      "quote": "Nobody hires a professor to file expenses",
+      "speaker": "Mira Okafor"
+     },
+     "zh": {
+      "title": "Mira Okafor：多数办公工作不需要大模型",
+      "lede": "下一批办公工具比的可能是价格，不是规模。",
+      "body": "Halcyon AI 首席执行官在 The Daily Circuit 的采访中为小模型辩护。Halcyon 计划在周三展示新的智能体模型。",
+      "why": "如果 Okafor 是对的，办公智能体比的就是成本，而不是规模。",
+      "next": "",
+      "context": "",
+      "entity": "Halcyon AI",
+      "quote": "没有人会请教授来报销（Nobody hires a professor to file expenses）",
+      "speaker": "Mira Okafor"
+     }
+    },
+    {
+     "key": "storm",
+     "section": "global",
+     "importance": 6,
+     "event": "storm-ilsa-keswick",
+     "articles": [
+      {
+       "source": "The Meridian Times",
+       "tier": "editorial",
+       "title": "Storm Ilsa halts ferries in the Keswick Isles",
+       "url": "https://meridiantimes.example/world/storm-ilsa",
+       "text": "Storm Ilsa halted all ferries in the Keswick Isles on Tuesday and cut power to 18,000 homes. The weather service expects the wind to ease by Thursday morning.",
+       "hours_ago": 7
+      }
+     ],
+     "en": {
+      "title": "Storm Ilsa halts ferries in the Keswick Isles",
+      "lede": "Travel to and from the islands is off until the wind drops.",
+      "body": "The storm stopped all ferries on Tuesday and cut power to 18,000 homes. The weather service expects the wind to ease by Thursday morning.",
+      "why": "",
+      "next": "",
+      "context": "",
+      "entity": "Keswick Isles"
+     },
+     "zh": {
+      "title": "风暴 Ilsa 让基斯威克群岛渡轮全部停航",
+      "lede": "风停之前，进出群岛的行程都要取消。",
+      "body": "风暴周二令所有渡轮停航，1.8 万户停电。气象部门预计周四早上风力减弱。",
+      "why": "",
+      "next": "",
+      "context": "",
+      "entity": "Keswick Isles"
+     }
+    },
+    {
+     "key": "rates",
+     "section": "finance",
+     "importance": 7,
+     "event": "bank-of-valdoria-rate-preview",
+     "articles": [
+      {
+       "source": "Market Wire",
+       "tier": "editorial",
+       "title": "Bank of Valdoria expected to hold its policy rate at 3.25%",
+       "url": "https://marketwire.example/markets/valdoria-rate-preview",
+       "text": "The Bank of Valdoria is expected to hold its policy rate at 3.25% on Wednesday, according to 26 of 30 economists in a Market Wire survey. Inflation slowed to 2.8% in October.",
+       "hours_ago": 6
+      }
+     ],
+     "en": {
+      "title": "Economists expect the Bank of Valdoria to hold its rate at 3.25%",
+      "lede": "Borrowers should not count on cheaper loans this week.",
+      "body": "26 of 30 economists in a Market Wire survey expect the policy rate to stay at 3.25% on Wednesday. Inflation slowed to 2.8% in October.",
+      "why": "A hold is priced in, so what the governor says about the next meeting matters more.",
+      "next": "",
+      "context": "",
+      "entity": "Bank of Valdoria"
+     },
+     "zh": {
+      "title": "经济学家预计瓦尔多利亚央行维持利率 3.25% 不变",
+      "lede": "借款人这周别指望贷款变便宜。",
+      "body": "Market Wire 调查的 30 位经济学家中，有 26 位预计政策利率周三维持在 3.25%。10 月通胀放缓至 2.8%。",
+      "why": "维持不变已在预期之中，更重要的是行长怎么说下一次会议。",
+      "next": "",
+      "context": "",
+      "entity": "Bank of Valdoria"
+     }
+    }
+   ],
+   "wrap": {
+    "en": {
+     "theme": "The report comes before the model, and small models find an advocate",
+     "ai_theme": "What to publish first",
+     "take": "Northwind Labs put the problems in writing before the product, and Mira Okafor argues that most office work does not need a large model. Both are answers to people who have stopped trusting launch days.",
+     "tldr": [
+      [
+       "orca",
+       "Two known problems will ship with Orca-3, in writing."
+      ],
+      [
+       "okafor",
+       "The case for small models is about cost."
+      ],
+      [
+       "rates",
+       "No change in rates is the forecast to beat."
+      ]
+     ],
+     "calendar": [
+      [
+       "11-26",
+       "KS-900 is unveiled",
+       "kestrel"
+      ]
+     ],
+     "numbers": [
+      [
+       "21 of 23",
+       "reported Orca-3 problems fixed",
+       "orca"
+      ],
+      [
+       "18,000",
+       "homes without power in the Keswick Isles",
+       "storm"
+      ]
+     ]
+    },
+    "zh": {
+     "theme": "先交报告再交模型，小模型有了代言人",
+     "ai_theme": "先公开什么",
+     "take": "Northwind Labs 在产品之前先把问题写了下来，Mira Okafor 则认为多数办公工作不需要大模型。两者都是在回应那些不再相信发布会的人。",
+     "tldr": [
+      [
+       "orca",
+       "Orca-3 会带着两个写明的已知问题发布。"
+      ],
+      [
+       "okafor",
+       "小模型的理由是成本。"
+      ],
+      [
+       "rates",
+       "市场的基准预期是利率不变。"
+      ]
+     ],
+     "calendar": [
+      [
+       "11-26",
+       "KS-900 发布",
+       "kestrel"
+      ]
+     ],
+     "numbers": [
+      [
+       "21 / 23",
+       "Orca-3 已修复的问题",
+       "orca"
+      ],
+      [
+       "1.8 万户",
+       "基斯威克群岛停电家庭",
+       "storm"
+      ]
+     ]
+    }
+   }
+  }
+ ]
+}

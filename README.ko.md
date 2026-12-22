@@ -9,7 +9,7 @@
   <img alt="FactPack: 나만의 데일리 뉴스 브리핑 에이전트" src="docs/assets/banner-light.png" width="100%">
 </picture>
 
-### Discord, Telegram, WhatsApp으로 보내 주는 셀프 호스팅 브리핑 에이전트. 하루 1달러 미만.
+### 셀프 호스팅. 전용 앱이나 채팅에서 읽고, 하루 1달러 미만입니다.
 
 [![CI](https://img.shields.io/github/actions/workflow/status/Horace-Maxwell/factpack/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/Horace-Maxwell/factpack/actions/workflows/ci.yml)
 [![라이선스](https://img.shields.io/badge/license-Apache--2.0-2a78d6?style=for-the-badge&logo=apache&logoColor=white)](LICENSE)
@@ -63,31 +63,32 @@ FactPack은 직접 호스팅하는 브리핑 에이전트입니다. 뉴스, AI �
 
 ## 📸 스크린샷
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/app-dark.png">
+  <img alt="넓은 화면의 앱: 왼쪽에 섹션, 가운데에 그날의 브리핑. 한 문장이 강조되어 있고 옆에 그 문장이 나온 출처의 원문과 출처 이름이 보인다." src="docs/assets/app-light.png" width="100%">
+</picture>
+
+<p align="center"><sub>데모용 가상 뉴스를 띄운 앱 화면입니다. 출처와 대조된 문장 뒤에는 체크 표시가 붙고, 누르면 원문 문장이 보입니다.</sub></p>
+
 <table>
   <tr>
-    <td width="50%" align="center"><img src="docs/assets/shot-chat.png" alt="채팅 채널로 전송된 아침 브리핑: 커버 문구, 기사 네 건으로 된 1분 요약, 이어서 AI 섹션. 기사마다 출처 링크가 붙어 있다."><br><sub>매일 아침 <b>채팅으로</b></sub></td>
-    <td width="50%" align="center"><img src="docs/assets/shot-edition.png" alt="Markdown 전체판: 1분 요약 뒤에 카드가 이어진다. 카드마다 원문 그대로의 인용, 본문, 왜 중요한가, 다음 전망, 내용을 뒷받침하는 출처가 들어 있다."><br><sub><b>전체판</b>, 카드마다 출처 표시</sub></td>
+    <td width="50%" align="center"><img src="docs/assets/app-phone.png" alt="휴대폰 화면 두 개: 그날의 브리핑, 그리고 출처 문장을 펼치고 이전 이틀의 기사를 아래에 나열한 뉴스 한 건."><br><sub><b>휴대폰에서</b>: 그날의 브리핑과 한 사건의 지난 흐름</sub></td>
+    <td width="50%" align="center"><img src="docs/assets/shot-chat.png" alt="채팅 채널에 도착한 아침 브리핑: 첫 줄, 1분 요약, 이어서 AI 섹션. 기사마다 출처 링크가 있다."><br><sub><b>채팅으로</b>, 매일 아침</sub></td>
   </tr>
 </table>
-
-<p align="center"><sub>채팅 브리핑과 Markdown 전체판. 데모가 가상의 뉴스로 생성한 화면입니다.</sub></p>
 
 <details>
-<summary><b>스크린샷 더 보기</b> (문장 삭제 표시, 중국어판)</summary>
+<summary><b>중국어 간체판</b> (실제 운영 언어)</summary>
 <br>
-<p align="center"><img src="docs/assets/shot-edition-finance.png" width="70%" alt="시장 섹션: 가드가 'Bank of Valdoria holds its rate at 3.25%'로 교체한 헤드라인, 그리고 숫자가 어느 출처에도 없어 문장 하나를 잘라냈다고 푸터에 적힌 Arden Motors 카드."></p>
-<p align="center"><sub>가드가 문장을 잘라내면 카드 푸터에 그 사실이 표시됩니다. 여기서는 어느 출처에도 없는 이익 수치가 잘렸습니다.</sub></p>
-<table>
-  <tr>
-    <td width="50%" align="center"><img src="docs/assets/shot-chat-zh.png" alt="같은 브리핑을 중국어 간체로 채팅 채널에 전송한 모습."></td>
-    <td width="50%" align="center"><img src="docs/assets/shot-edition-zh.png" alt="중국어 간체로 된 Markdown 전체판."></td>
-  </tr>
-</table>
-<p align="center"><sub>같은 데모를 <code>--lang zh</code>로 실행한 결과입니다. 프로덕션 인스턴스는 중국어 간체로 운영됩니다.</sub></p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/app-zh-dark.png">
+  <img alt="같은 앱과 브리핑의 중국어 간체판." src="docs/assets/app-zh-light.png" width="100%">
+</picture>
 </details>
 
 ## 💡 할 수 있는 일
 
+- **전용 앱에서 읽기.** `factpack open`은 가지고 있는 모든 브리핑을 브라우저에 띄웁니다. 내 컴퓨터에서 실행되고, 계정이 필요 없으며, 아무것도 업로드하지 않습니다([가이드](docs/app.md), 영어).
 - **검증할 수 있는 아침 브리핑 받기.** `factpack daily --send`는 짧은 브리핑 하나를 Discord, Telegram, WhatsApp으로 보냅니다. 모든 기사에 출처 링크가 달리고, 모든 숫자는 그 출처에 실제로 있습니다.
 - **AI 요약을 올리기 전에 검사하기.** `factpack check draft.md -s <article-url>`은 숫자, 이름, 인용이 출처로 뒷받침되지 않는 문장을 하나하나 표시합니다.
 - **에이전트에 팩트체크 단계 추가하기.** FactPack 스킬은 Claude Code, Codex 같은 에이전트가 답하기 전에 검사를 돌리고 지적된 부분을 고치도록 가르칩니다.
@@ -109,6 +110,11 @@ FactPack은 직접 호스팅하는 브리핑 에이전트입니다. 뉴스, AI �
 ## ✨ 주요 기능
 
 <table>
+  <tr>
+    <td width="33%" valign="top"><h3>📖 전용 앱</h3>1분 요약만 읽거나 전체를 읽을 수 있습니다. 지난 브리핑 검색, 저장, 듣기, 라이트·다크 모드를 지원하며 휴대폰에서도 읽을 수 있습니다.</td>
+    <td width="33%" valign="top"><h3>🔎 문장 뒤의 원문</h3>문장 뒤의 체크 표시를 누르면 근거가 된 출처의 문장을 보고 해당 페이지를 열 수 있습니다. 삭제된 문장이 있으면 어떤 문장이 왜 삭제됐는지도 볼 수 있습니다.</td>
+    <td width="33%" valign="top"><h3>🧵 날짜별로 이어지는 이야기</h3>후속 보도에는 표시가 붙고, 열면 전에 읽은 기사로 이어집니다. 이름이나 주제를 팔로우하거나 숨길 수 있습니다.</td>
+  </tr>
   <tr>
     <td width="33%" valign="top"><h3>📬 아침마다 채팅으로 오는 브리핑</h3>매일 아침 짧은 브리핑 한 편을 Discord, Telegram, WhatsApp으로. Markdown, RSS 피드, git 아카이브도 남깁니다. 두 번 보내지 않습니다.</td>
     <td width="33%" valign="top"><h3>📡 밤사이 400개 이상 소스 읽기</h3>613개 소스 카탈로그: 기본으로 약 407개, 셀프 호스팅 RSSHub를 쓰면 약 485개가 켜집니다. 죽은 피드는 빼고 새 피드는 제안합니다.</td>
@@ -135,6 +141,7 @@ FactPack은 직접 호스팅하는 브리핑 에이전트입니다. 뉴스, AI �
 ```bash
 uvx factpack demo             # 약 2초. ~/.factpack/data/demo/에 전체 브리핑을 생성
 uvx factpack demo --lang zh   # 같은 내용을 중국어 간체로
+uvx factpack demo --open      # 같은 데모를 실행한 뒤 앱에서 읽기
 ```
 
 <p align="center">
@@ -239,6 +246,7 @@ uv sync
 export FACTPACK_DEEPSEEK_API_KEY=sk-...   # 또는 OpenAI 호환 제공자 아무거나. docs/configuration.md 참고
 uv run factpack status                    # 설정 현황: 키, 소스, RSSHub, 전송 대상
 uv run factpack daily                     # 오늘 브리핑을 data/out/<date>/에 생성 (전송은 하지 않음)
+uv run factpack open                      # 브라우저의 앱에서 읽기
 ```
 
 macOS와 Linux(또는 어디서든 Docker)에서 Python 3.12+로 실행됩니다. 한 번 실행하는 데 몇 분이 걸리고 입력 약 220k, 출력 약 60k 토큰을 쓰며, DeepSeek 요금 기준으로 하루 US$1에 한참 못 미칩니다. 프록시 뒤에서 쓴다면 `HTTPS_PROXY`를 설정하세요.
@@ -328,7 +336,6 @@ uv run factpack eval pairwise-prepare --a eval/runs/main --b eval/runs/my-idea -
 - [ ] **의미 기반 클러스터링과 기사 추적.** 다국어 임베딩과 영속적인 스토리 그래프를 도입합니다. 후속 기사는 무엇이 새로운지 밝혀야 합니다.
 - [ ] **모든 사실 문장에 근거.** 지금은 사실 문장의 71%에 출처 원문 문장이 붙어 있습니다. 나머지에도 붙이고, 다른 계열의 모델이 이를 검사합니다.
 - [ ] **"사람들은 어떻게 생각할까?"** 어떤 기사나 질문이든, 공개 댓글에 나타난 서로 다른 견해와 각 견해를 가진 사람 수를 보여 줍니다. 공식 플랫폼 API만 사용합니다.
-- [ ] **검색 가능한 웹 아카이브.**
 
 ## ❓ 자주 묻는 질문
 

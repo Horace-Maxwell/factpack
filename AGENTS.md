@@ -23,6 +23,8 @@ All of them must pass before you call a change done.
 
 - `src/factpack/`: the package. The map of its modules is in [COMPASS.md](COMPASS.md), generated from their docstrings;
   a new module needs a docstring and a place in `scripts/compass.py`.
+- `src/factpack/reader/`: the app (`factpack open`). `__init__.py` builds its files and serves them; `app/` is plain HTML,
+  CSS and JavaScript, with no build step and no outside request. Story text is only ever set as text, never as HTML.
 - `src/factpack/defaults/`: shipped settings, the source catalog and prompts. A user's own settings live in their
   instance directory (`$FACTPACK_INSTANCE`), never here.
 - `scripts/compass.py`: rewrites the generated part of COMPASS.md and checks the rest (the tests run it too).
@@ -32,8 +34,8 @@ All of them must pass before you call a change done.
 - `docs/assets/src/`: sources of the README images; `sh docs/assets/src/render.sh` re-renders them.
 - `.github/workflows/daily-brief.yml`: the no-server daily run for forks (guide: `docs/github-actions.md`); it is
   guarded to never run in the upstream repo.
-- `site/`: the live demo site. `uv run --with markdown python site/build.py _site` runs the real demo (en + zh) and
-  renders static HTML; `.github/workflows/pages.yml` deploys it to GitHub Pages on every push to main.
+- `site/`: the live demo site. `uv run python site/build.py _site` runs the real demo (en + zh) and writes a page with
+  the app beside it; `.github/workflows/pages.yml` deploys it to GitHub Pages on every push to main.
 
 ## Rules
 

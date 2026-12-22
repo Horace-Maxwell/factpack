@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.9.0 — 2026-12-21
+
+FactPack has an app. `factpack open` shows every edition you have in your browser, with the source behind each checked
+sentence. It runs on your machine, needs no account, uploads nothing and loads nothing from other sites
+([guide](docs/app.md)). `factpack demo --open` fills it with invented news, and so does the
+[live demo](https://horace-maxwell.github.io/factpack/).
+
+- **The line behind a sentence.** A tick follows each sentence matched to a source. Click it to read that line and open its
+  page. A story that lost a sentence to the guards can show which one, and why.
+- **Three lengths**, each with its minutes: the one-minute version, the main stories, everything.
+- **A story's days in order.** A story that goes on says so and lists the other days it was told on. In a sample
+  of 57 links made by comparing texts on real editions, 54 were the same story; links found through a third day are looser.
+- **Follow and hide.** Names and topics chosen in the app, or under `reader:` in settings, shape the next edition: followed
+  stories are lifted and preferred, hidden ones left out. `reader.about`, a line about you, tells the models who they choose
+  for. With nothing set, the prompts are the same byte for byte as in 0.8. What these settings do to a real edition has not
+  been measured yet.
+- **Also:** search over every edition, saved stories, a calendar, listening with the device's own voice, keyboard keys, light
+  and dark, four text sizes, English and Chinese.
+- **On your phone:** `factpack open --lan` lets in devices on your network that have the key it prints. `--host` allows a private
+  HTTPS name (such as Tailscale's), which also makes it installable and readable offline.
+- **As plain files:** `factpack open --out FOLDER`, for a static host.
+- **Source lines are shown as the source wrote them.** They used to lose full-width punctuation and special characters.
+- **The demo has four days** instead of one, so its stories have a past, and it keeps to its own folder.
+- The live demo is now the app itself; the README shows it in all eight languages.
+
 ## 0.8.0 — 2026-12-21
 
 The same edition, sooner, from less leftover code. On a saved day, run through a scripted model, 0.7.0 and 0.8.0 write

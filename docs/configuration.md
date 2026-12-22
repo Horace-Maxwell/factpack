@@ -129,6 +129,22 @@ The language of the written brief: labels, dates, section names (`name_en` in th
 instruction given to the models. English is a preview: the renderer, the guards and `factpack demo` support it, but it
 has not been measured on production days. Sources can be in any language; numbers are matched by value across languages.
 
+## About you
+
+```yaml
+# instance settings.yaml
+reader:
+  about: "I run a small robotics company in Lyon and invest a little on the side."
+  follow: [Northwind Labs, robotics]
+  hide: [cricket]
+```
+
+All three are optional; without them nothing about the edition changes. `about` is given to the models that choose and
+write, so what counts as important, and why it matters, is judged for you. `follow` adds 1.5 points (of 10) to the
+importance of stories whose headline or subject matches, keeps up to 20 of them in the running past the usual cap, and
+tells the editor to prefer them. `hide` leaves out stories whose own headline or subject matches. Choices made in
+[the app](app.md) are kept in `<data>/interests.json` and win over `follow` and `hide` here.
+
 ## Other settings
 
 | Key | Default | Notes |

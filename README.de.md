@@ -9,7 +9,7 @@
   <img alt="FactPack: dein persönlicher Agent für das tägliche Nachrichtenbriefing" src="docs/assets/banner-light.png" width="100%">
 </picture>
 
-### Selbst gehosteter Briefing-Agent für Discord, Telegram und WhatsApp, für unter 1 US-Dollar am Tag.
+### Selbst gehostet. In der eigenen App oder im Chat lesen, für unter 1 $ am Tag.
 
 [![CI](https://img.shields.io/github/actions/workflow/status/Horace-Maxwell/factpack/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/Horace-Maxwell/factpack/actions/workflows/ci.yml)
 [![Lizenz](https://img.shields.io/badge/license-Apache--2.0-2a78d6?style=for-the-badge&logo=apache&logoColor=white)](LICENSE)
@@ -63,31 +63,32 @@ FactPack ist ein selbst gehosteter Briefing-Agent, der über Nacht rund 400 Quel
 
 ## 📸 Screenshots
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/app-dark.png">
+  <img alt="Die App auf einem breiten Bildschirm: die Tagesausgabe, links die Rubriken; ein Satz ist hervorgehoben, daneben steht die Zeile aus der Quelle mit deren Namen." src="docs/assets/app-light.png" width="100%">
+</picture>
+
+<p align="center"><sub>Die App mit den erfundenen Nachrichten der Demo. Ein Häkchen folgt jedem Satz, der einer Quelle zugeordnet ist; ein Klick zeigt die Zeile.</sub></p>
+
 <table>
   <tr>
-    <td width="50%" align="center"><img src="docs/assets/shot-chat.png" alt="Das Morgenbriefing, wie es in einem Chat-Kanal ankommt: Aufmacherzeile, Ein-Minuten-Version mit vier Meldungen, dann der KI-Teil, jede Meldung mit ihrem Quellenlink."><br><sub><b>In deinem Chat</b>, jeden Morgen</sub></td>
-    <td width="50%" align="center"><img src="docs/assets/shot-edition.png" alt="Die vollständige Markdown-Ausgabe: Ein-Minuten-Version, dann Karten mit wörtlichem Zitat, Text, „Warum es wichtig ist“, „Wie es weitergeht“ und den Quellen, die die Meldung bestätigen."><br><sub><b>Die vollständige Ausgabe</b>, jede Karte mit ihren Quellen</sub></td>
+    <td width="50%" align="center"><img src="docs/assets/app-phone.png" alt="Zwei Handybildschirme: die Tagesausgabe und eine Meldung mit geöffneter Quellenzeile und ihren beiden früheren Tagen darunter."><br><sub><b>Auf dem Handy</b>: eine Ausgabe und eine Meldung mit ihren früheren Tagen</sub></td>
+    <td width="50%" align="center"><img src="docs/assets/shot-chat.png" alt="Das Morgenbriefing in einem Chatkanal: Titelzeile, Ein-Minuten-Version, dann die KI-Rubrik, jede Meldung mit Quellenlink."><br><sub><b>Im Chat</b>, jeden Morgen</sub></td>
   </tr>
 </table>
-
-<p align="center"><sub>Chat-Briefing und vollständige Markdown-Ausgabe, von der Demo aus fiktiven Nachrichten erzeugt.</sub></p>
 
 <details>
-<summary><b>Weitere Screenshots</b> (der Hinweis auf gestrichene Sätze und die chinesische Ausgabe)</summary>
+<summary><b>Auf vereinfachtem Chinesisch</b>, der Sprache des Produktivbetriebs</summary>
 <br>
-<p align="center"><img src="docs/assets/shot-edition-finance.png" width="70%" alt="Rubrik Märkte: eine Schlagzeile, die die Kontrollen durch „Bank of Valdoria holds its rate at 3.25%“ ersetzt haben, und eine Karte zu Arden Motors, deren Fußzeile einen gestrichenen Satz vermerkt, weil seine Zahl in keiner Quelle steht."></p>
-<p align="center"><sub>Die Fußzeile einer Karte zeigt an, wenn die Kontrollen einen Satz gestrichen haben: hier eine Gewinnzahl, die in keiner der Quellen vorkommt.</sub></p>
-<table>
-  <tr>
-    <td width="50%" align="center"><img src="docs/assets/shot-chat-zh.png" alt="Dasselbe Briefing auf vereinfachtem Chinesisch, zugestellt in einen Chat-Kanal."></td>
-    <td width="50%" align="center"><img src="docs/assets/shot-edition-zh.png" alt="Die vollständige Markdown-Ausgabe auf vereinfachtem Chinesisch."></td>
-  </tr>
-</table>
-<p align="center"><sub>Dieselbe Demo mit <code>--lang zh</code>: Vereinfachtes Chinesisch ist die Sprache, in der die Produktivinstanz läuft.</sub></p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/app-zh-dark.png">
+  <img alt="Dieselbe App und Ausgabe auf vereinfachtem Chinesisch." src="docs/assets/app-zh-light.png" width="100%">
+</picture>
 </details>
 
 ## 💡 Was du damit machen kannst
 
+- **In der eigenen App lesen.** `factpack open` zeigt alle Ausgaben, die du hast, im Browser. Die App läuft auf deinem Rechner, braucht kein Konto und lädt nichts hoch ([Anleitung](docs/app.md), auf Englisch).
 - **Ein überprüfbares Morgenbriefing bekommen.** `factpack daily --send` schickt ein kurzes Briefing an Discord, Telegram oder WhatsApp. Jede Meldung verlinkt ihre Quellen, und jede Zahl steht darin.
 - **Eine KI-Zusammenfassung prüfen, bevor du sie veröffentlichst.** `factpack check draft.md -s <article-url>` markiert jeden Satz, dessen Zahlen, Namen oder Zitate die Quelle nicht stützt.
 - **Deinem Agenten einen Faktencheck beibringen.** Der FactPack-Skill bringt Claude Code, Codex und anderen Agenten bei, die Prüfung auszuführen und das Markierte zu korrigieren, bevor sie antworten.
@@ -109,6 +110,11 @@ Wer bei den Nachrichten mitkommen will, öffnet meist Dutzende Tabs und Feeds, b
 ## ✨ Funktionen
 
 <table>
+  <tr>
+    <td width="33%" valign="top"><h3>📖 Eigene App</h3>Lies die Ein-Minuten-Version oder die ganze Ausgabe. Durchsuche alle deine Tage, speichere Meldungen oder lass sie dir vorlesen, hell oder dunkel. Auch auf dem Handy.</td>
+    <td width="33%" valign="top"><h3>🔎 Die Zeile hinter dem Satz</h3>Ein Klick auf das Häkchen nach einem Satz zeigt die Zeile, aus der er stammt, und öffnet die Seite. Wurde ein Satz gestrichen, siehst du, welcher und warum.</td>
+    <td width="33%" valign="top"><h3>🧵 Meldungen, Tag für Tag</h3>Eine Meldung, die weitergeht, sagt das und führt zu dem, was du schon gelesen hast. Folge einem Namen oder Thema oder blende es aus.</td>
+  </tr>
   <tr>
     <td width="33%" valign="top"><h3>📬 Morgenbriefing im Chat</h3>Jeden Morgen ein kurzes Briefing auf Discord, Telegram oder WhatsApp, dazu Markdown, ein RSS-Feed und ein Git-Archiv. Nichts wird doppelt verschickt.</td>
     <td width="33%" valign="top"><h3>📡 Über Nacht 400+ Quellen</h3>613 Quellen im Katalog: rund 407 sind standardmäßig aktiv, rund 485 mit eigenem RSSHub. Tote Feeds fliegen raus, neue werden vorgeschlagen.</td>
@@ -135,6 +141,7 @@ Die Demo lässt die echte Pipeline offline und ohne API-Key über zwölf fiktive
 ```bash
 uvx factpack demo             # etwa 2 Sekunden; schreibt ein vollständiges Briefing nach ~/.factpack/data/demo/
 uvx factpack demo --lang zh   # dasselbe auf vereinfachtem Chinesisch
+uvx factpack demo --open      # dasselbe, danach in der App lesen
 ```
 
 <p align="center">
@@ -239,6 +246,7 @@ uv sync
 export FACTPACK_DEEPSEEK_API_KEY=sk-...   # oder ein beliebiger OpenAI-kompatibler Anbieter, siehe docs/configuration.md
 uv run factpack status                    # was konfiguriert ist: Key, Quellen, RSSHub, Zustellziele
 uv run factpack daily                     # erstellt das heutige Briefing in data/out/<date>/ (es wird nichts verschickt)
+uv run factpack open                      # in der App im Browser lesen
 ```
 
 Läuft unter macOS und Linux (oder überall mit Docker) mit Python 3.12+. Ein Lauf dauert ein paar Minuten und verbraucht etwa 220k Input- und 60k Output-Tokens, zu DeepSeek-Preisen deutlich unter US$1 am Tag. Hinter einem Proxy setzt du `HTTPS_PROXY`.
@@ -328,7 +336,6 @@ uv run factpack eval pairwise-prepare --a eval/runs/main --b eval/runs/my-idea -
 - [ ] **Semantisches Clustering und Story-Tracking.** Mehrsprachige Embeddings und ein persistenter Story-Graph; eine Folgemeldung muss sagen, was neu ist.
 - [ ] **Ein Beleg für jeden Faktensatz.** Heute tragen 71 % ihren Quellsatz; die übrigen sollen ihn auch bekommen, geprüft von einer zweiten Modellfamilie.
 - [ ] **„Was denken die Leute?“** Für jede Meldung oder Frage: die verschiedenen Standpunkte in öffentlichen Kommentaren und wie viele Menschen jeweils dahinterstehen, ausschließlich auf Basis offizieller Plattform-APIs.
-- [ ] **Ein durchsuchbares Web-Archiv.**
 
 ## ❓ FAQ
 

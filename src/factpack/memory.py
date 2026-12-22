@@ -11,7 +11,7 @@ import json
 import logging
 import math
 import re
-from collections import Counter
+from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from types import SimpleNamespace
@@ -49,16 +49,20 @@ def terms(card: dict[str, Any]) -> Counter[str]:
 
 
 class Memory:
-    """The delivered cards of the last days, searchable by story. `cards` = (day, card) pairs."""
+    """The delivered cards of the last days, searchable by story. `cards` = (day, card) pairs; `bags` = their `terms`,
+    for a caller who has them already."""
 
-    def __init__(self, cards: list[tuple[str, dict[str, Any]]]):
+    def __init__(self, cards: list[tuple[str, dict[str, Any]]], bags: list[Counter[str]] | None = None):
         self.cards = cards
-        bags = [terms(c) for _, c in cards]
+        bags = bags or [terms(c) for _, c in cards]
         df = Counter(t for b in bags for t in b)
         n = max(1, len(bags))
         self._idf = {t: math.log(1 + n / k) for t, k in df.items()}
         self._rare = math.log(1 + n)
-        self._vecs = [self._vector(b) for b in bags]
+        self._where: dict[str, list[tuple[int, float]]] = defaultdict(list)  # term → the cards that use it, and how much
+        for i, b in enumerate(bags):
+            for term, x in self._vector(b).items():
+                self._where[term].append((i, x))
 
     def _vector(self, bag: Counter[str]) -> dict[str, float]:
         v = {t: (1 + math.log(k)) * self._idf.get(t, self._rare) for t, k in bag.items()}
@@ -67,9 +71,11 @@ class Memory:
 
     def similar(self, card: dict[str, Any], k: int = 4, floor: float = 0.1) -> list[tuple[float, str, dict[str, Any]]]:
         """The `k` most similar earlier cards, best first, as (similarity, day, card)."""
-        v = self._vector(terms(card))
-        scored = [(sum(x * w[t] for t, x in v.items() if t in w), i) for i, w in enumerate(self._vecs)]
-        best = sorted((s for s in scored if s[0] >= floor), key=lambda s: (-s[0], -s[1]))[:k]
+        score = [0.0] * len(self.cards)
+        for term, x in self._vector(terms(card)).items():
+            for i, w in self._where.get(term, ()):
+                score[i] += x * w
+        best = sorted(((s, i) for i, s in enumerate(score) if s >= floor), key=lambda s: (-s[0], -s[1]))[:k]
         return [(s, *self.cards[i]) for s, i in best]
 
 

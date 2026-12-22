@@ -9,7 +9,7 @@
   <img alt="FactPack：你的个人每日新闻简报助手" src="docs/assets/banner-light.png" width="100%">
 </picture>
 
-### 自托管的每日简报助手，发到 Discord、Telegram 和 WhatsApp，每天不到 1 美元。
+### 自己部署，在它自己的阅读器或聊天里读，每天不到 1 美元。
 
 [![CI](https://img.shields.io/github/actions/workflow/status/Horace-Maxwell/factpack/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/Horace-Maxwell/factpack/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-2a78d6?style=for-the-badge&logo=apache&logoColor=white)](LICENSE)
@@ -63,31 +63,32 @@ FactPack 是一个自己部署的简报助手：每晚读约 400 个信源，覆
 
 ## 📸 截图
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/app-zh-dark.png">
+  <img alt="宽屏上的阅读器：左边是栏目，中间是当天的日报；一句话被标出，旁边是它在来源里的原句和来源名称。" src="docs/assets/app-zh-light.png" width="100%">
+</picture>
+
+<p align="center"><sub>阅读器，内容是演示用的虚构新闻。能对上来源的句子后面有一个小勾，点一下就能看到原句。</sub></p>
+
 <table>
   <tr>
-    <td width="50%" align="center"><img src="docs/assets/shot-chat-zh.png" alt="发到聊天频道里的早报：标题行、今日一句话、一分钟版四条新闻，然后是 AI 版块，每条都附来源链接。"><br><sub><b>发到你的聊天软件</b>，每天早上一份</sub></td>
-    <td width="50%" align="center"><img src="docs/assets/shot-edition-zh.png" alt="完整 Markdown 版：一分钟版，然后是一张张卡片，含原话引语、正文、为什么重要、接下来，以及互相印证的来源。"><br><sub><b>完整版</b>，每张卡片都附来源</sub></td>
+    <td width="50%" align="center"><img src="docs/assets/app-zh-phone.png" alt="两个手机画面：当天的日报；一条新闻，展开了来源原句，下面列出之前两天的报道。"><br><sub><b>在手机上</b>：一份日报，和一条新闻的来龙去脉</sub></td>
+    <td width="50%" align="center"><img src="docs/assets/shot-chat-zh.png" alt="发到聊天频道里的早报：封面句、一分钟版，然后是 AI 版块，每条都附来源链接。"><br><sub><b>在聊天里</b>，每天早上</sub></td>
   </tr>
 </table>
-
-<p align="center"><sub>聊天短版和完整 Markdown 版，都由演示用虚构新闻生成。</sub></p>
 
 <details>
-<summary><b>更多截图</b>（删句提示，以及英文版）</summary>
+<summary><b>英文版</b>（预览）</summary>
 <br>
-<p align="center"><img src="docs/assets/shot-edition-finance-zh.png" width="70%" alt="完整版的金融版块：一条被核验换掉的标题（'瓦尔多利亚央行维持利率 3.25% 不变'），以及一张 Arden Motors 卡片，页脚注明有一句因数字在来源中找不到而被删去。"></p>
-<p align="center"><sub>核验删掉句子时，卡片页脚会注明：这里删的是一个在所有来源里都找不到的利润数字。</sub></p>
-<table>
-  <tr>
-    <td width="50%" align="center"><img src="docs/assets/shot-chat.png" alt="同一份早报的英文版，发到聊天频道。"></td>
-    <td width="50%" align="center"><img src="docs/assets/shot-edition.png" alt="英文版的完整 Markdown 简报。"></td>
-  </tr>
-</table>
-<p align="center"><sub>同一个演示加上 <code>--lang en</code> 的结果：英文输出目前还是预览版。</sub></p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/app-dark.png">
+  <img alt="同一个阅读器和同一份日报的英文版。" src="docs/assets/app-light.png" width="100%">
+</picture>
 </details>
 
 ## 💡 能用它做什么
 
+- **在自己的阅读器里读。** `factpack open` 在浏览器里打开你所有的日报。它运行在你自己的电脑上，不用注册，也不上传任何内容（[说明](docs/app.md)）。
 - **每天早上收一份能核对的简报。** `factpack daily --send` 把一份简短的简报发到 Discord、Telegram 或 WhatsApp。每条新闻都链接到来源，每个数字都能在来源里找到。
 - **发 AI 摘要之前先核一遍。** `factpack check draft.md -s <article-url>` 会标出数字、名字或引语得不到来源支持的句子。
 - **给你的 Agent 加一道核验。** FactPack 的 Skill 会教 Claude Code、Codex 等 Agent 在回答前先跑核验，把标出的问题改掉。
@@ -109,6 +110,11 @@ FactPack 是一个自己部署的简报助手：每晚读约 400 个信源，覆
 ## ✨ 功能
 
 <table>
+  <tr>
+    <td width="33%" valign="top"><h3>📖 自带阅读器</h3>可以只读一分钟版，也可以读全部。能搜索以往每一天、收藏、收听，有浅色和深色，手机上也能读。</td>
+    <td width="33%" valign="top"><h3>🔎 每句话背后的原句</h3>点一下句子后面的小勾，就能看到它在来源里的原句，并打开原文。有句子被删时，也能看到删了哪句、为什么。</td>
+    <td width="33%" valign="top"><h3>🧵 一件事的来龙去脉</h3>有后续的新闻会注明，点开就能看到之前读过的报道。可以关注或隐藏某个名字或话题。</td>
+  </tr>
   <tr>
     <td width="33%" valign="top"><h3>📬 每天早上发到聊天</h3>每天早上一份简短的简报，发到 Discord、Telegram 或 WhatsApp，另有 Markdown、RSS 和 git 存档。不会重复发送。</td>
     <td width="33%" valign="top"><h3>📡 每晚读 400+ 信源</h3>目录里有 613 个信源：默认启用约 407 个，自建 RSSHub 后约 485 个。失效的源自动停用，新的源自动提名。</td>
@@ -134,6 +140,7 @@ FactPack 是一个自己部署的简报助手：每晚读约 400 个信源，覆
 
 ```bash
 uvx factpack demo --lang zh   # 约 2 秒，完整的中文简报写到 ~/.factpack/data/demo/
+uvx factpack demo --lang zh --open   # 跑完直接在阅读器里看
 uvx factpack demo             # 同上，输出英文
 ```
 
@@ -239,6 +246,7 @@ uv sync
 export FACTPACK_DEEPSEEK_API_KEY=sk-...   # 也可以用任意 OpenAI 兼容的服务，见 docs/configuration.md
 uv run factpack status                    # 查看配置情况：key、信源、RSSHub、投递目标
 uv run factpack daily                     # 生成当天简报到 data/out/<date>/，不会发送
+uv run factpack open                      # 在浏览器里用阅读器打开
 ```
 
 支持 macOS 和 Linux（其他系统用 Docker），需要 Python 3.12+。跑一次要几分钟，约 22 万输入 token、6 万输出 token，按 DeepSeek 的价格每天远不到 1 美元（几块钱人民币）。需要代理时设置 `HTTPS_PROXY`；在国内，多数英文信源都要走代理。
@@ -328,7 +336,6 @@ uv run factpack eval pairwise-prepare --a eval/runs/main --b eval/runs/my-idea -
 - [ ] **语义聚类与故事线追踪。** 多语言向量加持久的故事图谱；后续报道必须说明新在哪里。
 - [ ] **每个事实句都有出处。** 现在 71% 的事实句附有原文原句，目标是全部都有，并由另一家的模型交叉核验。
 - [ ] **"大家怎么看"。** 针对任一新闻或问题，统计公开评论里有哪些观点、各有多少人持有，只走官方平台 API。
-- [ ] **可搜索的网页存档。**
 
 ## ❓ 常见问题
 

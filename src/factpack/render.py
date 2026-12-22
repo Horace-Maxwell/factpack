@@ -122,6 +122,7 @@ def build_digest(settings: Settings, day: str, plan: Plan, by_id: dict[str, Clus
             # receipts: each fact sentence with the source sentence that supports it
             "evidence": [{"sentence": t(e.get("sentence"), 300), "source": t(e.get("source"), 240)}
                          for e in card.get("_evidence") or []],
+            **({"followed": t(c.followed, 60)} if c.followed else {}),
         })
     return {
         "schema": "factpack.digest/v3", "date": day, "theme": t(plan.theme, 80), "ai_theme": t(plan.ai_theme, 80),
