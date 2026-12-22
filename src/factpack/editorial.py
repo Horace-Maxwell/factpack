@@ -11,6 +11,7 @@ from typing import Any
 from .config import Settings
 from .events import compatible, same_event
 from .i18n import lang_of, t
+from .interests import Interests, introduce, rule
 from .llm import LLM, LLMError, LLMFatal
 from .process import Cluster
 from .prompts import cap, num, prompt, reply_rows, split_retry, system_prompt
@@ -23,7 +24,11 @@ def ai_subs(settings: Settings) -> list[str]:
     return [s["key"] for s in settings.subsections("ai")]
 
 
-def triage(settings: Settings, llm: LLM, pool: list[Cluster]) -> list[Cluster]:
+TRIAGE_READER = "读者是一位关注 AI、开发者平台、芯片与云基础设施、监管、网络安全、影响市场的科技与宏观事件的技术型投资人/开发者"
+
+
+def triage(settings: Settings, llm: LLM, pool: list[Cluster], who: Interests | None = None) -> list[Cluster]:
+    reader = introduce(who or Interests(), TRIAGE_READER)
     subs = "\n".join(f"  - {s['key']}（{s['name']}）：{s['desc']}" for s in settings.subsections("ai"))
     batch = settings["llm"]["triage_batch"]
     chunks = [pool[i : i + batch] for i in range(0, len(pool), batch)]
@@ -31,7 +36,7 @@ def triage(settings: Settings, llm: LLM, pool: list[Cluster]) -> list[Cluster]:
 
     def run_one(chunk: list[Cluster]) -> list[dict[str, Any]]:
         lines = "\n".join(json.dumps(c.brief(), ensure_ascii=False) for c in chunk)
-        return reply_rows(llm.json("triage", system_prompt(settings), prompt("triage", subsections=subs, items=lines), max_tokens=8000), "items")
+        return reply_rows(llm.json("triage", system_prompt(settings), prompt("triage", reader=reader, subsections=subs, items=lines), max_tokens=8000), "items")
 
     with ThreadPoolExecutor(settings["llm"]["workers"]) as ex:
         results = [r for rs in ex.map(lambda ch: split_retry(run_one, ch, "triage"), chunks) for r in rs]
@@ -90,7 +95,7 @@ class Plan:
 
 def editor(settings: Settings, llm: LLM, events: list[Cluster], recent: list[str],
            rejected: list[list[str]] | None = None,
-           accepted: list[list[str]] | None = None) -> tuple[Plan, list[Cluster]]:
+           accepted: list[list[str]] | None = None, who: Interests | None = None) -> tuple[Plan, list[Cluster]]:
     ranked = sorted(events, key=final_score, reverse=True)
     top = ranked[: settings["selection"]["editor_pool"]]
     # reserve slots so small sections (papers, tech) always reach the editor
@@ -109,10 +114,10 @@ def editor(settings: Settings, llm: LLM, events: list[Cluster], recent: list[str
         "id": c.id, "section": c.section, "subsection": c.subsection, "importance": c.importance,
         "title_zh": c.title_zh, "title": c.lead.title, "entity": c.entity, "n_domains": len(c.domains),
         "sources": sorted({i.source_name for i in c.items})[:5], "published": c.published.strftime("%m-%d %H:%M"),
-        "engagement": {k: int(v) for k, v in c.engagement.items()},
+        "engagement": {k: int(v) for k, v in c.engagement.items()}, **({"followed": c.followed} if c.followed else {}),
     }, ensure_ascii=False) for c in events)
     subs = ai_subs(settings)
-    p = prompt("editor", ai_quota=str(q["ai"]), sub_caps=json.dumps(caps, ensure_ascii=False),
+    p = prompt("editor", reader=introduce(who or Interests()), followed=rule(events), ai_quota=str(q["ai"]), sub_caps=json.dumps(caps, ensure_ascii=False),
                ai_lineup=json.dumps({k: ["ids"] for k in subs}, ensure_ascii=False).replace('["ids"]', "[ids]").replace('"', ""),
                sub_names="；".join(f"{x['key']}={x['name']}" for x in settings.subsections("ai")),
                global_quota=str(q["global"]), finance_quota=str(q["finance"]), tech_quota=str(q["tech"]),

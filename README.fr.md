@@ -9,7 +9,7 @@
   <img alt="FactPack : votre agent personnel de bulletin d'actualité quotidien" src="docs/assets/banner-light.png" width="100%">
 </picture>
 
-### Un agent de bulletin auto-hébergé pour Discord, Telegram et WhatsApp, pour moins d'un dollar par jour.
+### Auto-hébergé. À lire dans sa propre application ou dans votre messagerie, pour moins de 1 $ par jour.
 
 [![CI](https://img.shields.io/github/actions/workflow/status/Horace-Maxwell/factpack/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/Horace-Maxwell/factpack/actions/workflows/ci.yml)
 [![Licence](https://img.shields.io/badge/license-Apache--2.0-2a78d6?style=for-the-badge&logo=apache&logoColor=white)](LICENSE)
@@ -63,31 +63,32 @@ FactPack est un agent de bulletin auto-hébergé qui lit environ 400 sources pen
 
 ## 📸 Captures d'écran
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/app-dark.png">
+  <img alt="L'application sur grand écran : l'édition du jour, les rubriques à gauche ; une phrase est surlignée et la ligne de la source dont elle provient s'affiche à côté, avec le nom de la source." src="docs/assets/app-light.png" width="100%">
+</picture>
+
+<p align="center"><sub>L'application, avec les actualités inventées de la démo. Une coche suit chaque phrase rapprochée d'une source ; cliquez pour voir cette ligne.</sub></p>
+
 <table>
   <tr>
-    <td width="50%" align="center"><img src="docs/assets/shot-chat.png" alt="Le bulletin du matin tel qu'il arrive dans un canal de discussion : phrase d'accroche, version en une minute avec quatre sujets, puis la section IA, chaque sujet avec le lien vers sa source."><br><sub><b>Dans votre messagerie</b>, chaque matin</sub></td>
-    <td width="50%" align="center"><img src="docs/assets/shot-edition.png" alt="L'édition Markdown complète : version en une minute, puis des fiches avec une citation mot pour mot, le corps du texte, pourquoi c'est important, la suite, et les sources qui le corroborent."><br><sub><b>L'édition complète</b>, chaque fiche avec ses sources</sub></td>
+    <td width="50%" align="center"><img src="docs/assets/app-phone.png" alt="Deux écrans de téléphone : l'édition du jour, et un sujet avec une ligne de source ouverte et ses deux jours précédents en dessous."><br><sub><b>Sur votre téléphone</b> : une édition, et un sujet avec ses jours précédents</sub></td>
+    <td width="50%" align="center"><img src="docs/assets/shot-chat.png" alt="Le brief du matin dans un canal de discussion : phrase d'ouverture, version d'une minute, puis la rubrique IA, chaque sujet avec son lien."><br><sub><b>Dans votre messagerie</b>, chaque matin</sub></td>
   </tr>
 </table>
-
-<p align="center"><sub>Bulletin de messagerie et édition Markdown complète, générés par la démo à partir d'actualités fictives.</sub></p>
 
 <details>
-<summary><b>Plus de captures</b> (la mention de phrase supprimée, et l'édition en chinois)</summary>
+<summary><b>En chinois simplifié</b>, la langue utilisée en production</summary>
 <br>
-<p align="center"><img src="docs/assets/shot-edition-finance.png" width="70%" alt="Section Marchés : un titre que les garde-fous ont remplacé par 'Bank of Valdoria holds its rate at 3.25%', et une fiche Arden Motors dont le pied indique une phrase supprimée parce que son chiffre ne figure dans aucune source."></p>
-<p align="center"><sub>Le pied d'une fiche signale quand les garde-fous ont supprimé une phrase : ici, un chiffre de bénéfice qui n'apparaît dans aucune des sources.</sub></p>
-<table>
-  <tr>
-    <td width="50%" align="center"><img src="docs/assets/shot-chat-zh.png" alt="Le même bulletin en chinois simplifié, livré dans un canal de discussion."></td>
-    <td width="50%" align="center"><img src="docs/assets/shot-edition-zh.png" alt="L'édition Markdown complète en chinois simplifié."></td>
-  </tr>
-</table>
-<p align="center"><sub>La même démo avec <code>--lang zh</code> : le chinois simplifié est la langue de l'instance de production.</sub></p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/app-zh-dark.png">
+  <img alt="La même application et la même édition en chinois simplifié." src="docs/assets/app-zh-light.png" width="100%">
+</picture>
 </details>
 
 ## 💡 Ce que vous pouvez en faire
 
+- **Le lire dans votre propre application.** `factpack open` affiche dans le navigateur toutes les éditions que vous avez. Elle tourne sur votre machine, sans compte et sans rien envoyer ([guide](docs/app.md), en anglais).
 - **Recevoir chaque matin un bulletin vérifiable.** `factpack daily --send` publie un bulletin court sur Discord, Telegram ou WhatsApp. Chaque sujet renvoie à ses sources, et chaque nombre y figure.
 - **Vérifier un résumé IA avant de le publier.** `factpack check draft.md -s <article-url>` signale chaque phrase dont les nombres, les noms ou les citations ne sont pas étayés par la source.
 - **Ajouter une étape de vérification à votre agent.** Le skill FactPack apprend à Claude Code, Codex et d'autres agents à lancer la vérification et à corriger ce qu'elle signale avant de répondre.
@@ -109,6 +110,11 @@ Suivre l'actualité, c'est souvent ouvrir des dizaines d'onglets et de flux avan
 ## ✨ Fonctionnalités
 
 <table>
+  <tr>
+    <td width="33%" valign="top"><h3>📖 Sa propre application</h3>Lisez la version d'une minute ou l'édition entière. Cherchez dans tous vos jours, enregistrez ou écoutez un sujet, en clair ou en sombre. Sur téléphone aussi.</td>
+    <td width="33%" valign="top"><h3>🔎 La ligne derrière une phrase</h3>Cliquez sur la coche après une phrase pour voir la ligne dont elle provient et ouvrir la page. Si une phrase a été supprimée, vous voyez laquelle et pourquoi.</td>
+    <td width="33%" valign="top"><h3>🧵 Les sujets, jour après jour</h3>Un sujet qui se poursuit l'indique, et s'ouvre sur ce que vous aviez déjà lu. Suivez un nom ou un thème, ou masquez-le.</td>
+  </tr>
   <tr>
     <td width="33%" valign="top"><h3>📬 Le bulletin du matin dans votre chat</h3>Un bulletin court chaque matin sur Discord, Telegram ou WhatsApp, plus Markdown, un flux RSS et une archive git. Jamais d'envoi en double.</td>
     <td width="33%" valign="top"><h3>📡 400+ sources lues la nuit</h3>613 sources cataloguées : environ 407 actives par défaut, environ 485 avec un RSSHub auto-hébergé. Les flux morts sont retirés, de nouveaux sont proposés.</td>
@@ -135,6 +141,7 @@ La démo exécute le vrai pipeline sur douze articles fictifs, hors ligne, sans 
 ```bash
 uvx factpack demo             # environ 2 secondes ; écrit un bulletin complet dans ~/.factpack/data/demo/
 uvx factpack demo --lang zh   # idem, en chinois simplifié
+uvx factpack demo --open      # la même chose, puis lecture dans l'application
 ```
 
 <p align="center">
@@ -239,6 +246,7 @@ uv sync
 export FACTPACK_DEEPSEEK_API_KEY=sk-...   # ou tout fournisseur compatible OpenAI, voir docs/configuration.md
 uv run factpack status                    # ce qui est configuré : clé, sources, RSSHub, cibles de diffusion
 uv run factpack daily                     # génère le bulletin du jour dans data/out/<date>/ (rien n'est envoyé)
+uv run factpack open                      # le lire dans l'application, dans votre navigateur
 ```
 
 Fonctionne sous macOS et Linux (ou partout avec Docker) avec Python 3.12+. Une exécution prend quelques minutes et consomme environ 220k tokens en entrée et 60k en sortie, bien en dessous de US$1 par jour aux tarifs de DeepSeek. Derrière un proxy, définissez `HTTPS_PROXY`.
@@ -328,7 +336,6 @@ uv run factpack eval pairwise-prepare --a eval/runs/main --b eval/runs/my-idea -
 - [ ] **Regroupement sémantique et suivi des sujets.** Embeddings multilingues et graphe de sujets persistant ; une suite doit dire ce qui est nouveau.
 - [ ] **Une preuve pour chaque phrase factuelle.** Aujourd'hui, 71 % d'entre elles affichent leur phrase source ; les autres devraient aussi l'avoir, vérifiée par une seconde famille de modèles.
 - [ ] **« Qu'en pensent les gens ? »** Pour tout sujet ou toute question : les points de vue distincts exprimés dans les commentaires publics et le nombre de personnes qui partagent chacun d'eux, en s'appuyant uniquement sur les API officielles des plateformes.
-- [ ] **Une archive web consultable.**
 
 ## ❓ FAQ
 

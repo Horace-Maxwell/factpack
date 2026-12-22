@@ -1,6 +1,7 @@
 """The `factpack` command line.
 
   factpack daily [--date D] [--send | --dry-run]     build today's brief (and deliver it); safe to re-run
+  factpack open [--lan]                              read your editions in the app, in your browser
   factpack status [--date D]                         what exists for a day (JSON), for scripts and humans
   factpack replay --date D --out DIR                 re-run the editorial pipeline on a saved day
   factpack eval metrics|recall|claims-*|pairwise-*   measure digests (see eval/README.md)
@@ -9,6 +10,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import logging
 import os
@@ -102,7 +104,58 @@ def demo_cmd(args: argparse.Namespace) -> int:
     """Fictional news through the real pipeline with a scripted model; checks every guard; see factpack/demo."""
     from . import demo
     logging.getLogger("factpack").setLevel(logging.WARNING)
-    return demo.run(Path(args.out) if args.out else None, lang=args.lang)
+    out = Path(args.out) if args.out else config.load().data_dir / "demo"
+    rc = demo.run(out, lang=args.lang)
+    if args.open:
+        print()
+        return serve(demo.settings_for(out, args.lang), out, out / "reader", 8018)
+    print(f"  app:   factpack demo --open{' --lang zh' if args.lang == 'zh' else ''}")
+    return rc
+
+
+def open_cmd(args: argparse.Namespace) -> int:
+    from . import reader
+    s = config.load()
+    root = Path(args.source).expanduser() if args.source else s.data_dir / "out"
+    if args.out:
+        out = Path(args.out).expanduser()
+        editions = reader.find_editions(root)
+        reader.export(s, editions, out)
+        print(f"{len(editions)} editions → {out}  (whoever can open these files can read them)")
+        return EXIT_OK
+    if args.source and not root.is_dir():
+        print(f"factpack: no such folder: {root}", file=sys.stderr)
+        return EXIT_USAGE
+    data = s.data_dir / "reader" / (hashlib.sha256(str(root.resolve()).encode()).hexdigest()[:8] if args.source else "")
+    return serve(s, root, data, args.port, args.lan, tuple(args.host), browser=not args.no_browser)
+
+
+def serve(s: config.Settings, root: Path, data: Path, port: int, lan: bool = False, hosts: tuple[str, ...] = (),
+          browser: bool = True) -> int:
+    """Show the app until Ctrl+C."""
+    from . import reader
+    n = 0 if (data / "index.json").exists() else len(reader.find_editions(root))
+    try:
+        server, here, there = reader.make_server(s, root, data, port, lan, hosts,
+                                                 ready=lambda: n > 5 and print(f"Preparing {n} editions for the first time…", flush=True))
+    except OSError as e:
+        print(f"factpack: port {port} can't be used ({e.strerror}). If the app is already open, it is at http://localhost:{port}/; "
+              f"otherwise try --port {port + 1}", file=sys.stderr)
+        return EXIT_USAGE
+    print(f"Your editions: {here}")
+    if there:
+        print(f"On your phone: {there}\n  Keep this address to yourself: whoever has it can read your editions on this network.")
+    print("Ctrl+C stops it.", flush=True)
+    if browser:
+        import webbrowser
+        webbrowser.open(here)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print()
+    finally:
+        server.server_close()
+    return EXIT_OK
 
 
 def status(args: argparse.Namespace) -> int:
@@ -436,7 +489,16 @@ def _parser() -> argparse.ArgumentParser:
     de = sub.add_parser("demo", help="run the real pipeline on fictional news: offline, no API key, ~2 seconds")
     de.add_argument("--out", help="output directory (default: <data dir>/demo)")
     de.add_argument("--lang", choices=["en", "zh"], default="en", help="output language of the demo brief (default: en)")
+    de.add_argument("--open", action="store_true", help="then read it in the app, in your browser")
     de.set_defaults(func=demo_cmd)
+    op = sub.add_parser("open", help="read your editions in the app: private, in your browser, on this machine")
+    op.add_argument("--port", type=int, default=8017)
+    op.add_argument("--no-browser", action="store_true", help="print the address instead of opening it")
+    op.add_argument("--lan", action="store_true", help="also let your phone in: other devices on this network, with a key")
+    op.add_argument("--host", action="append", default=[], help="another name this machine is reached by, e.g. a VPN or proxy name (repeatable)")
+    op.add_argument("--from", dest="source", help="folder of editions to read (default: <data>/out)")
+    op.add_argument("--out", help="write the app and the editions there as plain files instead, for a static host")
+    op.set_defaults(func=open_cmd)
     al = sub.add_parser("alert", help="post a short operational alert to the first delivery target")
     al.add_argument("text")
     al.set_defaults(func=alert_cmd)

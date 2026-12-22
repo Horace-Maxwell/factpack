@@ -7,6 +7,11 @@ timezone: America/New_York   # dates and the send time use this timezone
 output:
   language: zh   # language of the written brief: zh (Simplified Chinese, production) or en (English, preview)
 
+reader:                      # who reads it; empty changes nothing. What is chosen in the app (`factpack open`) wins over follow and hide
+  about: ""                  # e.g. "a nurse who follows public health and climbs at weekends"
+  follow: []                 # names or topics to prefer
+  hide: []                   # names or topics to leave out
+
 paths:
   data_dir: data            # sqlite + cache + outputs; relative to $FACTPACK_INSTANCE (or the repo without one)
   outbound_media: ~/.openclaw/media/factpack-outbound   # attachments are staged here for the OpenClaw sender

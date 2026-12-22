@@ -3,6 +3,8 @@
 # 两国并称（中美、俄乌）算作两国各自的别名。
 # 新增主体直接在这里加一行，下次归档自动生成页面（全周期 ≥ min_mentions 条才建页）。
 min_mentions: 5
+# 中文名取第一个中文别名；下面这些主体没有通用中文名（它们的中文别名是人名）。
+no_zh_name: [OpenAI, Meta]
 entities:
   OpenAI: [OpenAI, ChatGPT, Codex, Sam Altman, 奥特曼]
   Anthropic: [Anthropic, Claude, Dario Amodei]

@@ -32,6 +32,7 @@ class Cluster:
     entity: str = ""
     people: list[str] = field(default_factory=list)
     raw_subsection: str = ""
+    followed: str = ""  # what the reader follows that this story is about
     score: float = 0.0
 
     @property
@@ -216,6 +217,9 @@ def prescore(c: Cluster, now: datetime | None = None) -> float:
     return TIER_W.get(L.tier, 1) * 2 + L.priority * 0.6 + math.log2(1 + len(c.domains)) * 3 + e + max(0.0, 4 - age_h / 6)
 
 
+FOLLOWED_EXTRA = 20  # stories about followed subjects that reach triage beyond a section's cap
+
+
 def triage_pool(settings: Settings, clusters: list[Cluster], now: datetime | None = None) -> list[Cluster]:
     caps = settings["selection"]["triage_pool"]
     for c in clusters:
@@ -226,5 +230,6 @@ def triage_pool(settings: Settings, clusters: list[Cluster], now: datetime | Non
         by_sec.setdefault(c.lead.section, []).append(c)
     for sec, cs in by_sec.items():
         cs.sort(key=lambda c: c.score, reverse=True)
-        out.extend(cs[: caps.get(sec, 60)])
+        n = caps.get(sec, 60)
+        out.extend(cs[:n] + [c for c in cs[n:] if c.followed][:FOLLOWED_EXTRA])
     return out

@@ -45,7 +45,7 @@ for i, line in enumerate(lines):
     esc = html.escape(line)
     esc = esc.replace("✓", '<tspan class="k">✓</tspan>').replace("✗ MISSED", '<tspan class="x">✗ MISSED</tspan>')
     for word in ("merged", "dropped", "replaced", "stripped", "kept"):
-        esc = re.sub(rf"(</tspan> )({word})(\s)", rf'\1<tspan class="b">\2</tspan>\3', esc)
+        esc = re.sub(rf"(</tspan> )({word})(\s)", r'\1<tspan class="b">\2</tspan>\3', esc)
     rows.append(f'<text x="{X0}" y="{y}" class="{style(line)}" style="animation-delay:{t:.2f}s">{esc}</text>')
     t += 0.28 if line.startswith("  ✓") else 0.16
 cursor_y = TOP + LH * (len(lines) + 1)

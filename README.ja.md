@@ -9,7 +9,7 @@
   <img alt="FactPack：あなた専用の毎日のニュースブリーフィングエージェント" src="docs/assets/banner-light.png" width="100%">
 </picture>
 
-### Discord、Telegram、WhatsApp に届けるセルフホスト型のブリーフィングエージェント。1 日 1 ドル未満。
+### セルフホスト型。専用アプリでもチャットでも読めて、1 日 1 ドル未満。
 
 [![CI](https://img.shields.io/github/actions/workflow/status/Horace-Maxwell/factpack/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/Horace-Maxwell/factpack/actions/workflows/ci.yml)
 [![ライセンス](https://img.shields.io/badge/license-Apache--2.0-2a78d6?style=for-the-badge&logo=apache&logoColor=white)](LICENSE)
@@ -63,31 +63,32 @@ FactPack はセルフホスト型のブリーフィングエージェントで�
 
 ## 📸 スクリーンショット
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/app-dark.png">
+  <img alt="広い画面でのアプリ：左にセクション、中央にその日の号。1 つの文が強調され、その横にソースの元の行とソース名が表示されている。" src="docs/assets/app-light.png" width="100%">
+</picture>
+
+<p align="center"><sub>アプリの画面（内容はデモ用の架空ニュース）。ソースと照合できた文の後ろにチェックが付き、クリックすると元の行が見られます。</sub></p>
+
 <table>
   <tr>
-    <td width="50%" align="center"><img src="docs/assets/shot-chat.png" alt="チャットチャンネルに届いた朝のブリーフ：冒頭の一行、4 本のトピックからなる 1 分版、続いて AI セクション。各トピックにソースへのリンクが付いている。"><br><sub>毎朝 <b>チャットに届く</b></sub></td>
-    <td width="50%" align="center"><img src="docs/assets/shot-edition.png" alt="Markdown の完全版：1 分版のあとにカードが続き、各カードに逐語引用、本文、なぜ重要か、今後の展開、裏付けとなるソースが載っている。"><br><sub><b>完全版</b>：すべてのカードにソース付き</sub></td>
+    <td width="50%" align="center"><img src="docs/assets/app-phone.png" alt="スマートフォンの画面 2 つ：その日の号と、ソースの行を開いて過去 2 日分の記事を並べたトピック。"><br><sub><b>スマートフォンで</b>：その日の号と、トピックのこれまでの経緯</sub></td>
+    <td width="50%" align="center"><img src="docs/assets/shot-chat.png" alt="チャットチャンネルに届いた朝のブリーフ：冒頭の一行、1 分版、続いて AI セクション。各トピックにソースへのリンク付き。"><br><sub><b>チャットに</b>、毎朝</sub></td>
   </tr>
 </table>
-
-<p align="center"><sub>チャット版のブリーフと Markdown の完全版。デモが架空のニュースから生成したものです。</sub></p>
 
 <details>
-<summary><b>その他のスクリーンショット</b>（文を削除したことを示す注記と、中国語版）</summary>
+<summary><b>簡体字中国語版</b>（本番環境の言語）</summary>
 <br>
-<p align="center"><img src="docs/assets/shot-edition-finance.png" width="70%" alt="マーケットセクション：ガードが 'Bank of Valdoria holds its rate at 3.25%' に差し替えた見出しと、どのソースにもない数値を含む 1 文を削除したことをフッターに記した Arden Motors のカード。"></p>
-<p align="center"><sub>ガードが文を削除すると、カードのフッターにその旨が表示されます。この例では、どのソースにも出てこない利益の数値です。</sub></p>
-<table>
-  <tr>
-    <td width="50%" align="center"><img src="docs/assets/shot-chat-zh.png" alt="同じブリーフを簡体字中国語でチャットチャンネルに配信したもの。"></td>
-    <td width="50%" align="center"><img src="docs/assets/shot-edition-zh.png" alt="簡体字中国語の Markdown 完全版。"></td>
-  </tr>
-</table>
-<p align="center"><sub>同じデモを <code>--lang zh</code> で実行したもの。本番インスタンスは簡体字中国語で運用しています。</sub></p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/app-zh-dark.png">
+  <img alt="同じアプリと号の簡体字中国語版。" src="docs/assets/app-zh-light.png" width="100%">
+</picture>
 </details>
 
 ## 💡 できること
 
+- **専用アプリで読む。** `factpack open` で、手元にあるすべての号をブラウザで読めます。自分のマシンで動き、アカウントは不要で、何もアップロードしません（[ガイド](docs/app.md)、英語）。
 - **検証できる朝のブリーフを受け取る。** `factpack daily --send` で、短いブリーフを 1 本 Discord、Telegram、WhatsApp に投稿します。各トピックにはソースへのリンクがあり、数値はすべてそのソースに載っています。
 - **AI の要約を投稿前にチェックする。** `factpack check draft.md -s <article-url>` は、数値・名前・引用がソースで裏付けられない文を 1 文ずつ指摘します。
 - **エージェントにファクトチェックの手順を組み込む。** FactPack スキルは、Claude Code や Codex などのエージェントに、回答する前にチェックを実行し、指摘された箇所を直すよう教えます。
@@ -109,6 +110,11 @@ FactPack はセルフホスト型のブリーフィングエージェントで�
 ## ✨ 機能
 
 <table>
+  <tr>
+    <td width="33%" valign="top"><h3>📖 専用アプリ</h3>1 分版だけでも、全文でも読めます。過去の号の検索、保存、読み上げ、ライト／ダーク表示に対応。スマートフォンでも読めます。</td>
+    <td width="33%" valign="top"><h3>🔎 文の裏にある一行</h3>文の後ろのチェックをクリックすると、元になったソースの行を確認し、そのページを開けます。削除された文があれば、どの文がなぜ削除されたかも見られます。</td>
+    <td width="33%" valign="top"><h3>🧵 日をまたぐ経緯</h3>続報にはその旨が表示され、開くと以前読んだ記事をたどれます。名前や話題をフォローしたり、非表示にしたりできます。</td>
+  </tr>
   <tr>
     <td width="33%" valign="top"><h3>📬 毎朝チャットに届くブリーフ</h3>毎朝 1 本の短いブリーフを Discord、Telegram、WhatsApp に。Markdown、RSS フィード、git アーカイブにも残せます。二重送信はしません。</td>
     <td width="33%" valign="top"><h3>📡 夜のうちに 400 以上のソースを読む</h3>613 のソースをカタログ化。デフォルトで約 407、セルフホストの RSSHub で約 485 が有効に。止まったフィードは外し、新しいフィードを提案します。</td>
@@ -135,6 +141,7 @@ FactPack はセルフホスト型のブリーフィングエージェントで�
 ```bash
 uvx factpack demo             # 約 2 秒。~/.factpack/data/demo/ に完全なブリーフを書き出す
 uvx factpack demo --lang zh   # 同じ内容を簡体字中国語で
+uvx factpack demo --open      # 同じデモを実行し、そのままアプリで読む
 ```
 
 <p align="center">
@@ -239,6 +246,7 @@ uv sync
 export FACTPACK_DEEPSEEK_API_KEY=sk-...   # または任意の OpenAI 互換プロバイダー。docs/configuration.md を参照
 uv run factpack status                    # 設定内容を確認：キー、ソース、RSSHub、配信先
 uv run factpack daily                     # 今日のブリーフを data/out/<date>/ に生成（送信はしない）
+uv run factpack open                      # ブラウザのアプリで読む
 ```
 
 macOS と Linux（Docker ならどこでも）で、Python 3.12+ があれば動きます。1 回の実行は数分で、入力約 220k トークン、出力約 60k トークンを使います。DeepSeek の料金なら 1 日 US$1 を大きく下回ります。プロキシ環境では `HTTPS_PROXY` を設定してください。
@@ -328,7 +336,6 @@ uv run factpack eval pairwise-prepare --a eval/runs/main --b eval/runs/my-idea -
 - [ ] **意味的クラスタリングとトピック追跡。** 多言語の埋め込みと永続的なトピックグラフ。続報では、何が新しいのかを必ず示す。
 - [ ] **すべての事実文に根拠を。** 現在は事実文の 71% に元の文が付いている。残りにも付け、別のモデルファミリーで検証する。
 - [ ] **「みんなはどう考えている？」** 任意のトピックや質問について、公開コメントに現れる異なる意見と、それぞれを支持する人数を示す。公式のプラットフォーム API だけを使って構築する。
-- [ ] **検索可能な Web アーカイブ。**
 
 ## ❓ よくある質問
 

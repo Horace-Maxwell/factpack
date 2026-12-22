@@ -41,6 +41,8 @@ The main ones in detail. [COMPASS.md](../COMPASS.md) has one line for every modu
 | `grounding.py`, `verify.py` | The guards: numbers, names, quotes, causes and speakers checked against the sources, with a receipt per fact sentence; the optional semantic re-check |
 | `memory.py` | Story memory: finds the similar cards of the last two weeks, asks the editor model whether one told the same event, then decides by rules: drop, label with what is new, or keep |
 | `polish.py` | Last pass over the built edition: hollow cards, same-day duplicates, follow-up labels against the last 7 days, empty or meaningless fields, the one-minute version, calendar dates, spacing |
+| `interests.py` | What the reader follows, hides and says about themselves: from settings or the app, matched on headlines, applied before the editor chooses |
+| `reader/` | The app (`factpack open`): turns saved digests into small files, finds the earlier days of each story, and serves them on this machine only ([guide](app.md)) |
 | `pipeline.py` | Pool → digest; shared by `daily` and `replay` so replays measure the shipping code |
 | `edition.py`, `run.py` | One day's edition built, written and delivered once; the five-minute step that decides what is due |
 | `llm.py`, `prompts.py` | OpenAI-compatible JSON calls, retries, same-provider fallback, usage stats; the prompt files, length caps and tolerant reading of replies |

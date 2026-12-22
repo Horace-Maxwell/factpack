@@ -4,6 +4,11 @@
 brand: FactPack
 timezone: America/New_York
 
+reader:
+  about: ""                          # a line about you: it decides what counts as important
+  follow: []                         # names or topics to prefer; you can also choose them in the app (factpack open)
+  hide: []                           # names or topics to leave out
+
 paths:
   data_dir: data                     # relative to this instance directory
 

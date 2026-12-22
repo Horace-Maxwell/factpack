@@ -720,6 +720,11 @@ class Material:
         return self.text.lower()
 
     @cached_property
+    def as_written(self) -> dict[str, str]:
+        """normalised source sentence → the source's own characters."""
+        return {norm(seg): seg for a, b in _sentences(self.raw) if (seg := self.raw[a:b].strip())}
+
+    @cached_property
     def words(self) -> list[str]:
         return re.findall(r"[a-z0-9']+", self.lower)
 
@@ -1179,5 +1184,8 @@ def evidence(sentence: str, mat: Material, limit: int = 220) -> Evidence | None:
         if grams and sg:
             score += 4.0 * len(grams & sg) / len(grams)
         if score >= 2.5 and (best is None or score > best.score):
-            best = Evidence(seg if len(seg) <= limit else seg[:limit].rstrip() + "…", a, b, round(score, 2))
+            best = Evidence(seg, a, b, round(score, 2))
+    if best:
+        seg = mat.as_written.get(best.text, best.text)
+        best.text = seg if len(seg) <= limit else seg[:limit].rstrip() + "…"
     return best

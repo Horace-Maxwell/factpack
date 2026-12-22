@@ -1,13 +1,11 @@
-"""Write shot-chat.html and shot-edition*.html from a real `factpack demo` run (fictional news), for the README
-screenshots. render.sh turns them into PNGs."""
+"""Write shot-chat.html and shot-chat-zh.html from a real `factpack demo` run (invented news), for the README
+pictures. render.sh turns them into PNGs."""
 import contextlib
 import html
 import io
 import re
 import tempfile
 from pathlib import Path
-
-import markdown
 
 from factpack.demo import run
 
@@ -54,15 +52,12 @@ def chat_html(text: str) -> str:
     return "\n".join(out)
 
 
-def demo_output(lang: str) -> tuple[str, str, str]:
-    """(day, first chat message, full Markdown edition) from a real demo run."""
+def demo_chat(lang: str) -> str:
+    """The first chat message from a real demo run."""
     with tempfile.TemporaryDirectory() as tmp:
         with contextlib.redirect_stdout(io.StringIO()):
             assert run(Path(tmp), color=False, lang=lang) == 0
-        day = next(Path(tmp).iterdir())
-        chat = (day / "discord.txt").read_text().split("\n\n=====\n\n")[0]
-        md = next(day.glob("*.md")).read_text()
-        return day.name, chat, md
+        return next(Path(tmp).glob("*/discord.txt")).read_text().split("\n\n=====\n\n")[0]
 
 
 FONT = '-apple-system, "SF Pro Text", "Segoe UI", "PingFang SC", "Noto Sans SC", sans-serif'
@@ -98,30 +93,7 @@ body {{ width: 820px; height: 1000px; background: transparent; font: 15px/1.5 {F
 <div class="msg"><div>{mark(44)}</div><div><div class="who"><b>FactPack</b><span class="bot">BOT</span><small>{when}</small></div>
 <div class="body">{chat_html(chat)}</div></div></div></div></div>""")
 
-STYLE = f"""<style>
-* {{ box-sizing: border-box; }} body {{ margin: 0; width: 820px; height: 1000px; padding: 10px; background: transparent; font: 15px/1.6 {FONT}; }}
-.win {{ height: 980px; border-radius: 14px; overflow: hidden; background: #fff; color: #1f2328; border: 1px solid #d1d9e0; box-shadow: 0 20px 50px -24px rgba(0,0,0,.35); }}
-.bar {{ height: 40px; background: #f6f8fa; border-bottom: 1px solid #d1d9e0; display: flex; align-items: center; gap: 8px; padding: 0 14px; font: 13px "SF Mono", Menlo, monospace; color: #59636e; }}
-.bar i {{ width: 11px; height: 11px; border-radius: 50%; display: inline-block; }}
-.doc {{ padding: 6px 30px; }} h1 {{ font-size: 26px; margin: 14px 0 2px; }} h2 {{ font-size: 19px; border-bottom: 1px solid #d1d9e0; padding-bottom: 4px; margin: 18px 0 8px; }}
-h3 {{ font-size: 16px; margin: 14px 0 4px; }} h4 {{ font-size: 15.5px; margin: 12px 0 4px; }} h5 {{ font-size: 15.5px; margin: 12px 0 4px; }}
-blockquote {{ margin: 8px 0; padding: 0 12px; border-left: 4px solid #d1d9e0; color: #59636e; }} a {{ color: #0969da; text-decoration: none; }}
-ol, ul {{ padding-left: 22px; margin: 6px 0; }} li {{ margin: 3px 0; }} p {{ margin: 6px 0; }} sub {{ color: #59636e; font-size: 12.5px; }}
-</style>"""
-
-
-def edition(name: str, text: str, title: str, height: int = 1000) -> None:
-    body = markdown.markdown(text, extensions=["tables"])
-    style = STYLE.replace("height: 1000px", f"height: {height}px").replace("height: 980px", f"height: {height - 20}px")
-    (HERE / name).write_text(f"""<!doctype html><meta charset="utf-8">{style}<div class="win"><div class="bar">
-<i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>&nbsp;{html.escape(title)}</div>
-<div class="doc">{body}</div></div>""")
-
 
 for lang, suffix, when in (("en", "", "Today at 9:00 AM"), ("zh", "-zh", "今天 09:00")):
-    day, chat, md = demo_output(lang)
-    chat_page(f"shot-chat{suffix}.html", chat, when)
-    edition(f"shot-edition{suffix}.html", md, next(n for n in [f"{day}-brief.md" if lang == "en" else f"{day}-早报.md"]))
-    i = md.index("## 💹")
-    edition(f"shot-edition-finance{suffix}.html", md[i:], f"{day}-{'brief' if lang == 'en' else '早报'}.md · {'Markets' if lang == 'en' else '金融'}", height=860)
+    chat_page(f"shot-chat{suffix}.html", demo_chat(lang), when)
 print("ok")

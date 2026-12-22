@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any, Callable
 from zoneinfo import ZoneInfo
 
-from . import __version__
+from . import __version__, interests
 from .articles import enrich
 from .cards import wrap, write_cards
 from .config import Settings
@@ -30,15 +30,21 @@ log = logging.getLogger(__name__)
 
 def edit(settings: Settings, pool: Pool, llm: LLM, out_dir: Path, lap: Callable[[str], None],
          timings: dict[str, float], text_cache: dict[str, Any] | None = None,
-         generated_at: datetime | None = None) -> dict[str, Any] | None:
+         generated_at: datetime | None = None, who: interests.Interests | None = None) -> dict[str, Any] | None:
     """Cluster → pre-rank → LLM triage → event merge → editor → full text → cards → wrap → digest dict.
     Returns None when triage yields nothing. LLMFatal propagates to the caller."""
     tz = ZoneInfo(settings["timezone"])
-    clusters = cluster(pool.items)
+    who = who or interests.load(settings)
+    everything = cluster(pool.items)
+    clusters = interests.without_hidden(who, everything)
+    interests.mark_followed(who, clusters)
     pool_ = triage_pool(settings, clusters, now=pool.now)
     lap("process")
 
-    triaged = triage(settings, llm, pool_)
+    # again on the translated headlines: a hidden or followed word may only show there
+    triaged = interests.without_hidden(who, found := triage(settings, llm, pool_, who))
+    interests.mark_followed(who, triaged, interests.LIFT)
+    hidden = len(everything) - len(clusters) + len(found) - len(triaged)
     if not triaged:
         return None
     with (out_dir / "triage.jsonl").open("w") as f:  # input for self-evolution (source & people discovery)
@@ -53,7 +59,7 @@ def edit(settings: Settings, pool: Pool, llm: LLM, out_dir: Path, lap: Callable[
     rejected: list[list[str]] = []
     editor_merged: list[list[str]] = []  # every merge the editor made, so a week of them can be read
     events = merge_events(kept, rejected)
-    plan, events = editor(settings, llm, events, pool.recent_heads, rejected, editor_merged)
+    plan, events = editor(settings, llm, events, pool.recent_heads, rejected, editor_merged, who)
     by_id = {c.id: c for c in events}
     chosen = [by_id[i] for i in plan.ordered_ids()]
     lap("editor")
@@ -75,7 +81,7 @@ def edit(settings: Settings, pool: Pool, llm: LLM, out_dir: Path, lap: Callable[
     # before the cover is written, so yesterday's stories cannot lead it
     told = remember(settings, pool.day, llm, plan, cards, by_id)
     lap("memory")
-    plan = wrap(settings, llm, plan, cards, by_id)
+    plan = wrap(settings, llm, plan, cards, by_id, who)
     lap("wrap")
 
     fm = pool.fetch_meta
@@ -88,6 +94,7 @@ def edit(settings: Settings, pool: Pool, llm: LLM, out_dir: Path, lap: Callable[
         "selected": len(chosen), "cards_llm": len(cards), "editor_fallback": plan.used_fallback,
         "llm": llm.stats.as_dict(), "timings_s": timings, "merge_rejected": rejected[:50], "editor_merged": editor_merged[:50],
         "old_news": old_news, "story_memory": told,
+        **({"hidden": hidden} if who.hide else {}),
         "engine": __version__,  # which release wrote this edition
     }
     digest = build_digest(settings, pool.day, plan, by_id, cards, meta)

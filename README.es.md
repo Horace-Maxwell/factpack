@@ -9,7 +9,7 @@
   <img alt="FactPack: tu agente personal de noticias diarias" src="docs/assets/banner-light.png" width="100%">
 </picture>
 
-### Agente de boletines autoalojado para Discord, Telegram y WhatsApp, por menos de 1 dólar al día.
+### Autoalojado. Léelo en su propia aplicación o en tu chat, por menos de 1 dólar al día.
 
 [![CI](https://img.shields.io/github/actions/workflow/status/Horace-Maxwell/factpack/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/Horace-Maxwell/factpack/actions/workflows/ci.yml)
 [![Licencia](https://img.shields.io/badge/license-Apache--2.0-2a78d6?style=for-the-badge&logo=apache&logoColor=white)](LICENSE)
@@ -63,31 +63,32 @@ FactPack es un agente de boletines autoalojado que lee unas 400 fuentes durante 
 
 ## 📸 Capturas de pantalla
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/app-dark.png">
+  <img alt="La aplicación en una pantalla ancha: la edición del día con las secciones a la izquierda; una frase está resaltada y a su lado aparece la línea de la fuente, con su nombre." src="docs/assets/app-light.png" width="100%">
+</picture>
+
+<p align="center"><sub>La aplicación, con las noticias inventadas de la demo. Cada frase cotejada con una fuente lleva una marca; haz clic para ver esa línea.</sub></p>
+
 <table>
   <tr>
-    <td width="50%" align="center"><img src="docs/assets/shot-chat.png" alt="El boletín matutino tal como llega a un canal de chat: titular de portada, versión de un minuto con cuatro noticias y después la sección de IA, cada noticia con el enlace a su fuente."><br><sub><b>En tu chat</b>, cada mañana</sub></td>
-    <td width="50%" align="center"><img src="docs/assets/shot-edition.png" alt="La edición completa en Markdown: versión de un minuto y después tarjetas con una cita literal, el cuerpo, por qué importa, qué viene después y las fuentes que la corroboran."><br><sub><b>La edición completa</b>, cada tarjeta con sus fuentes</sub></td>
+    <td width="50%" align="center"><img src="docs/assets/app-phone.png" alt="Dos pantallas de móvil: la edición del día, y una noticia con la línea de la fuente abierta y sus dos días anteriores debajo."><br><sub><b>En el móvil</b>: una edición, y una noticia con sus días anteriores</sub></td>
+    <td width="50%" align="center"><img src="docs/assets/shot-chat.png" alt="El resumen matinal en un canal de chat: frase de portada, versión de un minuto y la sección de IA, cada noticia con su enlace."><br><sub><b>En tu chat</b>, cada mañana</sub></td>
   </tr>
 </table>
-
-<p align="center"><sub>Boletín para chat y edición completa en Markdown, generados por la demo a partir de noticias ficticias.</sub></p>
 
 <details>
-<summary><b>Más capturas</b> (el aviso de frase recortada y la edición en chino)</summary>
+<summary><b>En chino simplificado</b>, el idioma de producción</summary>
 <br>
-<p align="center"><img src="docs/assets/shot-edition-finance.png" width="70%" alt="Sección de mercados: un titular que las salvaguardas sustituyeron por 'Bank of Valdoria holds its rate at 3.25%' y una tarjeta de Arden Motors cuyo pie indica que se recortó una frase porque su cifra no aparece en ninguna fuente."></p>
-<p align="center"><sub>El pie de cada tarjeta indica cuándo las salvaguardas han recortado una frase: aquí, una cifra de beneficios que no aparece en ninguna de las fuentes.</sub></p>
-<table>
-  <tr>
-    <td width="50%" align="center"><img src="docs/assets/shot-chat-zh.png" alt="El mismo boletín en chino simplificado, entregado a un canal de chat."></td>
-    <td width="50%" align="center"><img src="docs/assets/shot-edition-zh.png" alt="La edición completa en Markdown, en chino simplificado."></td>
-  </tr>
-</table>
-<p align="center"><sub>La misma demo con <code>--lang zh</code>: el chino simplificado es el idioma con el que funciona la instancia de producción.</sub></p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/app-zh-dark.png">
+  <img alt="La misma aplicación y edición en chino simplificado." src="docs/assets/app-zh-light.png" width="100%">
+</picture>
 </details>
 
 ## 💡 Qué puedes hacer con FactPack
 
+- **Leerlo en tu propia aplicación.** `factpack open` muestra en el navegador todas las ediciones que tienes. Funciona en tu equipo, sin cuenta y sin subir nada ([guía](docs/app.md), en inglés).
 - **Recibe cada mañana un boletín que puedes comprobar.** `factpack daily --send` publica un boletín breve en Discord, Telegram o WhatsApp. Cada noticia enlaza a sus fuentes y cada cifra aparece en ellas.
 - **Verifica un resumen hecho con IA antes de publicarlo.** `factpack check draft.md -s <article-url>` marca cada frase cuyas cifras, nombres o citas no respalda la fuente.
 - **Añade a tu agente un paso de verificación.** La skill de FactPack enseña a Claude Code, Codex y otros agentes a ejecutar la comprobación y a corregir lo que señale antes de responder.
@@ -109,6 +110,11 @@ Mantenerse al día con las noticias suele implicar abrir decenas de pestañas y 
 ## ✨ Características
 
 <table>
+  <tr>
+    <td width="33%" valign="top"><h3>📖 Su propia aplicación</h3>Lee la versión de un minuto o la edición completa. Busca en todos los días que tengas, guarda noticias o escúchalas, en claro u oscuro. También en el móvil.</td>
+    <td width="33%" valign="top"><h3>🔎 La línea detrás de cada frase</h3>Haz clic en la marca que sigue a una frase para ver la línea de la que sale y abrir la página. Si se eliminó una frase, puedes ver cuál y por qué.</td>
+    <td width="33%" valign="top"><h3>🧵 Las noticias, día a día</h3>Una noticia que continúa lo indica, y al abrirla ves lo que ya leíste. Sigue un nombre o un tema, u ocúltalo.</td>
+  </tr>
   <tr>
     <td width="33%" valign="top"><h3>📬 Boletín matinal en tu chat</h3>Un boletín breve cada mañana en Discord, Telegram o WhatsApp, además de Markdown, un feed RSS y un archivo git. Nunca envía dos veces.</td>
     <td width="33%" valign="top"><h3>📡 Lee más de 400 fuentes de noche</h3>613 fuentes catalogadas: unas 407 activas por defecto y unas 485 con un RSSHub propio. Los feeds caídos se desactivan y se proponen nuevos.</td>
@@ -135,6 +141,7 @@ La demo ejecuta el pipeline real sobre doce artículos ficticios, sin conexión 
 ```bash
 uvx factpack demo             # unos 2 segundos; escribe un boletín completo en ~/.factpack/data/demo/
 uvx factpack demo --lang zh   # lo mismo, en chino simplificado
+uvx factpack demo --open      # lo mismo, y después leerlo en la aplicación
 ```
 
 <p align="center">
@@ -239,6 +246,7 @@ uv sync
 export FACTPACK_DEEPSEEK_API_KEY=sk-...   # o cualquier proveedor compatible con OpenAI, consulta docs/configuration.md
 uv run factpack status                    # qué hay configurado: clave, fuentes, RSSHub, destinos de entrega
 uv run factpack daily                     # genera el boletín de hoy en data/out/<date>/ (no se envía nada)
+uv run factpack open                      # leerlo en la aplicación, en tu navegador
 ```
 
 Funciona en macOS y Linux (o con Docker en cualquier sistema) con Python 3.12+. Una ejecución tarda unos minutos y consume unos 220k tokens de entrada y 60k de salida, muy por debajo de US$1 al día con los precios de DeepSeek. Si estás detrás de un proxy, define `HTTPS_PROXY`.
@@ -328,7 +336,6 @@ uv run factpack eval pairwise-prepare --a eval/runs/main --b eval/runs/my-idea -
 - [ ] **Agrupamiento semántico y seguimiento de noticias.** Embeddings multilingües y un grafo persistente de noticias; un seguimiento debe decir qué hay de nuevo.
 - [ ] **Evidencia para cada frase factual.** Hoy el 71 % lleva su frase de la fuente; el resto también debería llevarla, comprobada por una segunda familia de modelos.
 - [ ] **"¿Qué opina la gente?"** Para cualquier noticia o pregunta: las distintas opiniones de los comentarios públicos y cuántas personas comparten cada una, usando solo las API oficiales de las plataformas.
-- [ ] **Un archivo web con búsqueda.**
 
 ## ❓ Preguntas frecuentes
 
