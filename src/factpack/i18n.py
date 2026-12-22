@@ -1,8 +1,7 @@
 """Output language for the written brief: labels, dates and section names.
 
-`output.language` in settings picks the language. Simplified Chinese (`zh`) is what the production instance runs;
-English (`en`) is a preview: the renderer, the guards and the demo support it, but it has not been measured on
-production days yet. Section names come from `name` (zh) or `name_<lang>` in settings.
+`output.language` in settings picks the language: Simplified Chinese (`zh`), which the maintainer's own edition runs, or
+English (`en`). Section names come from `name` (zh) or `name_<lang>` in defaults/sections.yaml.
 """
 from __future__ import annotations
 
@@ -21,6 +20,8 @@ LABELS: dict[str, dict[str, str]] = {
         "attached": " · 完整版见下方附件", "full_file": "📎 完整版 · {name}", "alert": "🛠️ FactPack 运维提醒",
         "test_msg": "✅ FactPack 测试消息：这个渠道已经接通。",
         "late_note": "⏰ 今天这份晚了 {dur}（{cause}），恢复后自动补发。",
+        "low_balance": "DeepSeek 余额只剩 ¥{n}，快用完了，请尽快充值，否则早报会发不出去。",
+        "model_down": "早报 {day} 暂时发不出去：{e}。修好之后会自动重试（已生成的部分不会重复）。",
         "overdue": "早报 {day} 还没发出去（{cause}）。恢复后会自动补发，不用手动处理。",
         "missed": "早报 {day} 今天没能发出（{cause}），{at} 后停止重试，明天照常。",
         "cause_network": "网络中断", "cause_offline": "电脑关机或休眠", "cause_gated": "大部分信息来源抓取失败",
@@ -38,7 +39,7 @@ LABELS: dict[str, dict[str, str]] = {
         "followup_new": "延续：{day} 已报道「{h}」；新进展：{new}",
         "cut": " · ✂ 核验删去 {n} 句（数字在来源中找不到）", "cut_any": " · ✂ 核验删去 {n} 句（来源中找不到依据）",
         "quote": "> 「{q}」—— {speaker}", "chat_quote": "「{q}」— {speaker}",
-        "wa_head": "*📰 早报 · {md} {wd}*", "wa_full": "_完整版（含全部原文链接）见下方附件_",
+        "none": "（无）", "wa_head": "*📰 早报 · {md} {wd}*", "wa_full": "_完整版（含全部原文链接）见下方附件_",
     },
     "en": {
         "brief": "Morning brief", "edition_file": "{day}-brief.md", "edition_preview": "{day}-brief.preview.md",
@@ -50,6 +51,8 @@ LABELS: dict[str, dict[str, str]] = {
         "attached": " · full edition attached", "full_file": "📎 Full edition · {name}", "alert": "🛠️ FactPack ops alert",
         "test_msg": "✅ FactPack test message: this channel works.",
         "late_note": "⏰ {dur} late today ({cause}); sent automatically once things recovered.",
+        "low_balance": "Only ¥{n} is left on the DeepSeek account. Top it up soon, or the brief will stop.",
+        "model_down": "The brief for {day} can't be written yet: {e}. It retries by itself once that is fixed.",
         "overdue": "The brief for {day} isn't out yet ({cause}). It will go out automatically once things recover.",
         "missed": "The brief for {day} couldn't go out today ({cause}). Retries stopped at {at}; tomorrow runs as usual.",
         "cause_network": "network outage", "cause_offline": "the computer was off or asleep",
@@ -63,14 +66,14 @@ LABELS: dict[str, dict[str, str]] = {
         "official": "official release", "agree": "{n} sources agree", "single": "single source",
         "community": "community source, unverified",
         "why": "Why it matters", "context": "Context", "breaking": "Breaking change", "other_view": "Another view",
-        "evidence": "Source evidence ({n} sentences)",
+        "evidence": "Source evidence ({n} sentence{s})",
         "followup_auto": "Follow-up: reported earlier as “{h}”",
         "followup_dated": "Follow-up: reported on {day} as “{h}”",
         "followup_new": "Follow-up: reported on {day} as “{h}”; new: {new}",
-        "cut": " · ✂ {n} sentence(s) cut: number not in any source",
-        "cut_any": " · ✂ {n} sentence(s) cut: not supported by the sources",
+        "cut": " · ✂ {n} sentence{s} cut: number not in any source",
+        "cut_any": " · ✂ {n} sentence{s} cut: not supported by the sources",
         "quote": "> “{q}” — {speaker}", "chat_quote": "“{q}” — {speaker}",
-        "wa_head": "*📰 Morning brief · {wd} {md}*", "wa_full": "_Full edition with every source link attached below_",
+        "none": "(none)", "wa_head": "*📰 Morning brief · {wd} {md}*", "wa_full": "_Full edition with every source link attached below_",
     },
 }
 
@@ -87,8 +90,8 @@ def lang_of(settings: Any) -> str:
 
 
 def t(lang: str, key: str, **kw: Any) -> str:
-    s = LABELS.get(lang, LABELS["zh"]).get(key) or LABELS["zh"][key]
-    return s.format(**kw) if kw else s
+    text = LABELS.get(lang, LABELS["zh"]).get(key) or LABELS["zh"][key]
+    return text.format(**{"s": "" if kw.get("n") == 1 else "s", **kw}) if kw else text
 
 
 def weekday(lang: str, day: str, long: bool = False) -> str:

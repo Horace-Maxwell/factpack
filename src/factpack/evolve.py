@@ -259,6 +259,8 @@ def _norm_person(name: str) -> str:
 
 
 def discover_people(settings: Settings, day: str) -> list[str]:
+    if not settings.subsections("ai"):  # people are followed by the AI edition's "people" sub-section
+        return []
     reg = _yaml(_people_registry(), [])
     known = {a.lower() for p in reg for a in [p["name"], *p.get("aliases", [])]}
     mentions: dict[str, set[str]] = defaultdict(set)

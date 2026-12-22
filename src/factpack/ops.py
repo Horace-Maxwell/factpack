@@ -17,7 +17,7 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from . import config, run
+from . import config, providers, run
 
 LABEL = "dev.factpack.run"
 TICK_SECONDS = 300
@@ -65,12 +65,19 @@ def doctor(s: config.Settings) -> list[dict[str, str]]:
                       + (f" at {st['next_at']}" if st["next_at"] else "")
                       + f"; prepare {st["prepare_at"][11:16]}, send {st["send_at"][11:16]}, give up {st["give_up_at"][11:16]}"
                       + f" ({s['timezone']})"))
-    out.append(_check("model key", "ok", s["llm"]["provider"]) if has_key(s) else
-               _check("model key", "fail", "no API key for " + str(s["llm"].get("provider")),
-                      "put FACTPACK_DEEPSEEK_API_KEY=... in <instance>/.env (chmod 600) or the environment"))
-    tg = target_names(s)
+    provider = str(s["llm"].get("provider"))
+    if providers.about(provider).get("local"):
+        have = providers.installed()
+        out.append(_check("model", "fail", "Ollama isn't running", "start it, or pick another service with `factpack init`") if have is None else
+                   _check("model", "ok", f"Ollama, {s['llm']['card_model']}") if s["llm"]["card_model"] in [m["name"] for m in have] else
+                   _check("model", "fail", f"Ollama doesn't have {s['llm']['card_model']}", f"ollama pull {s['llm']['card_model']}"))
+    else:
+        out.append(_check("model key", "ok", provider) if has_key(s) else
+                   _check("model key", "fail", f"no API key for {provider}",
+                          f"run `factpack key {provider}`, or set {providers.key_names(provider)[0]} in the environment"))
+    tg = target_names(s) or (["app"] if s["delivery"].get("app") else [])
     out.append(_check("delivery", "ok", ", ".join(sorted(tg))) if tg else
-               _check("delivery", "fail", "no delivery target is enabled", "see docs/configuration.md#delivery"))
+               _check("delivery", "fail", "no delivery target is enabled", "run `factpack init` to read it in the app, or see docs/configuration.md#delivery"))
     out.append(_check("network", "ok", "reachable") if network_ok() else
                _check("network", "warn", "no answer from the preflight hosts right now",
                       "the run waits and retries every tick; check the connection or HTTPS_PROXY"))

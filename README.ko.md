@@ -9,7 +9,7 @@
   <img alt="FactPack: 나만의 데일리 뉴스 브리핑 에이전트" src="docs/assets/banner-light.png" width="100%">
 </picture>
 
-### 셀프 호스팅. 전용 앱이나 채팅에서 읽고, 하루 1달러 미만입니다.
+### 셀프 호스팅. 주제를 직접 고르고, 전용 앱이나 채팅에서 읽으세요. 무료 모델로도 시작할 수 있습니다.
 
 [![CI](https://img.shields.io/github/actions/workflow/status/Horace-Maxwell/factpack/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/Horace-Maxwell/factpack/actions/workflows/ci.yml)
 [![라이선스](https://img.shields.io/badge/license-Apache--2.0-2a78d6?style=for-the-badge&logo=apache&logoColor=white)](LICENSE)
@@ -17,7 +17,8 @@
 [![에이전트 스킬](https://img.shields.io/badge/agent%20skill-Claude%20Code%20%C2%B7%20Codex-cc785c?style=for-the-badge&logo=anthropic&logoColor=white)](#-ai-에이전트에서-쓰기)
 
 [![데모](https://img.shields.io/badge/demo-offline%20%C2%B7%20no%20key-0b0b0b?style=flat-square)](#-가드-동작-직접-보기)
-[![DeepSeek](https://img.shields.io/badge/DeepSeek-default-4d6bfe?style=flat-square&logo=deepseek&logoColor=white)](docs/configuration.md#secrets)
+[![Gemini](https://img.shields.io/badge/Gemini-free%20tier-4285f4?style=flat-square&logo=googlegemini&logoColor=white)](docs/configuration.md#models)
+[![Ollama](https://img.shields.io/badge/Ollama-on%20your%20computer-0b0b0b?style=flat-square&logo=ollama&logoColor=white)](docs/configuration.md#models)
 [![Discord](https://img.shields.io/badge/Discord-5865f2?style=flat-square&logo=discord&logoColor=white)](docs/configuration.md#delivery)
 [![Telegram](https://img.shields.io/badge/Telegram-26a5e4?style=flat-square&logo=telegram&logoColor=white)](docs/configuration.md#delivery)
 [![WhatsApp](https://img.shields.io/badge/WhatsApp-25d366?style=flat-square&logo=whatsapp&logoColor=white)](docs/configuration.md#delivery)
@@ -33,11 +34,11 @@
 /plugin install factpack --marketplace Horace-Maxwell/factpack
 ```
 
-**Codex, Cursor, Gemini CLI 등 [Agent Skills](https://agentskills.io) 호스트:** `npx skills add Horace-Maxwell/factpack -g` · **로컬 머신에서:** `uvx factpack demo`
+**Codex, Cursor, Gemini CLI 등 [Agent Skills](https://agentskills.io) 호스트:** `npx skills add Horace-Maxwell/factpack -g` · **로컬 머신에서:** `uv tool install factpack && factpack init`
 
 ---
 
-FactPack은 직접 호스팅하는 브리핑 에이전트입니다. 뉴스, AI 연구소, Hacker News, GitHub, arXiv, 시장 등 약 400개 소스를 밤사이 읽고 중요한 것을 골라, 매일 아침 짧은 브리핑 한 편을 Discord, Telegram, WhatsApp으로 보냅니다. 모든 기사는 출처로 연결되고, 숫자는 출처와 대조해 확인하며, 비용은 하루 1달러 미만입니다.
+FactPack은 직접 호스팅하는 브리핑 에이전트입니다. 브리핑에 무엇을 담을지는 직접 고릅니다. 세계, 우리나라, 과학, 스포츠, AI, 나만의 주제 등입니다. 수백 개의 소스를 읽고 중요한 것을 골라, 하루에 짧은 브리핑 한 편을 영어나 중국어로 씁니다. 모든 기사는 출처로 연결되고, 숫자, 이름, 인용이 출처에 없는 문장은 삭제됩니다.
 
 <details>
 <summary><kbd>목차</kbd></summary>
@@ -78,7 +79,7 @@ FactPack은 직접 호스팅하는 브리핑 에이전트입니다. 뉴스, AI �
 </table>
 
 <details>
-<summary><b>중국어 간체판</b> (실제 운영 언어)</summary>
+<summary><b>중국어 간체판</b></summary>
 <br>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/app-zh-dark.png">
@@ -88,8 +89,9 @@ FactPack은 직접 호스팅하는 브리핑 에이전트입니다. 뉴스, AI �
 
 ## 💡 할 수 있는 일
 
+- **내 것으로 만들기.** `factpack init`은 무엇을 읽고 싶은지, 나에 대한 한 줄, 분량을 물어본 뒤 오늘 브리핑을 씁니다. 섹션, 국가, 주제는 [원하는 대로 고를 수 있습니다](docs/configuration.md#sections)(영어).
 - **전용 앱에서 읽기.** `factpack open`은 가지고 있는 모든 브리핑을 브라우저에 띄웁니다. 내 컴퓨터에서 실행되고, 계정이 필요 없으며, 아무것도 업로드하지 않습니다([가이드](docs/app.md), 영어).
-- **검증할 수 있는 아침 브리핑 받기.** `factpack daily --send`는 짧은 브리핑 하나를 Discord, Telegram, WhatsApp으로 보냅니다. 모든 기사에 출처 링크가 달리고, 모든 숫자는 그 출처에 실제로 있습니다.
+- **채팅으로 받기.** 같은 브리핑의 짧은 버전이 매일 아침 Discord, Telegram, WhatsApp으로 옵니다. 모든 기사에 출처 링크가 달립니다.
 - **AI 요약을 올리기 전에 검사하기.** `factpack check draft.md -s <article-url>`은 숫자, 이름, 인용이 출처로 뒷받침되지 않는 문장을 하나하나 표시합니다.
 - **에이전트에 팩트체크 단계 추가하기.** FactPack 스킬은 Claude Code, Codex 같은 에이전트가 답하기 전에 검사를 돌리고 지적된 부분을 고치도록 가르칩니다.
 - **프롬프트나 모델 변경 효과 측정하기.** 고정해 둔 아무 날이나 변경한 파이프라인으로 다시 돌려 재현율, 문장 감사, 블라인드 A/B로 점수를 매깁니다.
@@ -100,7 +102,8 @@ FactPack은 직접 호스팅하는 브리핑 에이전트입니다. 뉴스, AI �
 
 | | 일반적인 AI 다이제스트 | FactPack |
 |---|---|---|
-| **소스** | 피드 몇 개 | 카탈로그 613개. 죽은 피드는 끄고 새 매체는 자동으로 제안 |
+| **주제** | 남이 정한 것 | 일반 섹션 10개, 국가 37곳, 또는 직접 정한 주제 |
+| **소스** | 피드 몇 개 | 카탈로그 808개. 죽은 피드는 끄고 새 매체는 자동으로 제안 |
 | **선정** | 프롬프트 하나 | LLM 1차 선별 → LLM 편집장 → 할당량·다양성·중복 제거를 코드로 강제 |
 | **지어낸 숫자** | 드러나지 않음 | 숫자가 출처 기사에 없으면 그 문장을 삭제하고, 몇 문장을 잘랐는지 해당 판에 표시 |
 | **프롬프트 인젝션** | 페이지에 적힌 대로 따름 | 기사 본문은 데이터로만 전달하고, 모델 출력에서 멘션·링크·마크업을 제거 |
@@ -117,8 +120,8 @@ FactPack은 직접 호스팅하는 브리핑 에이전트입니다. 뉴스, AI �
   </tr>
   <tr>
     <td width="33%" valign="top"><h3>📬 아침마다 채팅으로 오는 브리핑</h3>매일 아침 짧은 브리핑 한 편을 Discord, Telegram, WhatsApp으로. Markdown, RSS 피드, git 아카이브도 남깁니다. 두 번 보내지 않습니다.</td>
-    <td width="33%" valign="top"><h3>📡 밤사이 400개 이상 소스 읽기</h3>613개 소스 카탈로그: 기본으로 약 407개, 셀프 호스팅 RSSHub를 쓰면 약 485개가 켜집니다. 죽은 피드는 빼고 새 피드는 제안합니다.</td>
-    <td width="33%" valign="top"><h3>🌐 두 가지 출력 언어</h3>중국어 간체는 프로덕션, 영어는 프리뷰입니다. 소스는 어떤 언어든 됩니다.</td>
+    <td width="33%" valign="top"><h3>📡 수백 개의 소스</h3>통신사부터 학술지까지 808개 소스 카탈로그. 어느 것을 읽을지는 고른 섹션에 따라 정해지며, 하루 약 50~400개입니다. 죽은 피드는 빼고 새 피드는 제안합니다.</td>
+    <td width="33%" valign="top"><h3>🌐 영어와 중국어</h3>각각 전용 프롬프트로 씁니다. 소스는 어떤 언어든 됩니다.</td>
   </tr>
   <tr>
     <td width="33%" valign="top"><h3>✂️ 엄격한 할당량과 중복 제거</h3>고르고 쓰는 일은 모델이 하고, 발행 전에 할당량·중복 제거·다양성은 결정론적 코드가 강제합니다.</td>
@@ -241,17 +244,30 @@ FactPack에는 [Agent Skill](skills/factpack/SKILL.md)이 들어 있습니다. �
 ## 🚀 빠른 시작
 
 ```bash
-git clone https://github.com/Horace-Maxwell/factpack && cd factpack
-uv sync
-export FACTPACK_DEEPSEEK_API_KEY=sk-...   # 또는 OpenAI 호환 제공자 아무거나. docs/configuration.md 참고
-uv run factpack status                    # 설정 현황: 키, 소스, RSSHub, 전송 대상
-uv run factpack daily                     # 오늘 브리핑을 data/out/<date>/에 생성 (전송은 하지 않음)
-uv run factpack open                      # 브라우저의 앱에서 읽기
+uv tool install factpack     # 또는: pipx install factpack
+factpack init                # 질문 몇 개에 답하면 오늘 브리핑이 앱에서 열림
 ```
 
-macOS와 Linux(또는 어디서든 Docker)에서 Python 3.12+로 실행됩니다. 한 번 실행하는 데 몇 분이 걸리고 입력 약 220k, 출력 약 60k 토큰을 쓰며, DeepSeek 요금 기준으로 하루 US$1에 한참 못 미칩니다. 프록시 뒤에서 쓴다면 `HTTPS_PROXY`를 설정하세요.
+원하는 섹션, 나에 대한 한 줄, 브리핑 분량, 어떤 모델이 쓸지, 채팅으로도 보낼지를 물어봅니다. Enter를 누르면 제안한 값이 적용됩니다. 그다음에는:
 
-| `data/out/<date>/`의 출력 | 내용 |
+```bash
+factpack open                # 언제든 브리핑 읽기
+factpack schedule install    # 매일 아침 한 편씩 쓰기
+factpack init                # 답변 바꾸기
+```
+
+**모델.** 이 중 세 가지는 무료로 쓸 수 있습니다([자세히](docs/configuration.md#models), 영어):
+
+| | 비용 | 내 뉴스가 있는 곳 |
+|---|---|---|
+| **Gemini** | 무료 등급, 카드 불필요. 일부 국가에서는 사용 불가 | Google. 제품 개선에 쓰일 수 있음 |
+| **Ollama** | 무료, 디스크 약 8 GB 필요, 더 느림 | 내 컴퓨터 |
+| **OpenRouter** | 무료 모델, 하루 약 2편 분량 | 모델 호스팅 업체 |
+| **DeepSeek**, **OpenAI**, **Anthropic** | 한 편에 몇 센트 | 해당 서비스 |
+
+macOS와 Linux(또는 어디서든 Docker)에서 Python 3.12+로 실행됩니다. 프록시 뒤에서 쓴다면 `HTTPS_PROXY`를 설정하세요.
+
+| 날짜별 폴더 (`~/.factpack/data/out/` 안) | 내용 |
 |---|---|
 | `digest.json` | 기준이 되는 구조화된 판 |
 | `<date>-早报.md` / `<date>-brief.md` | Markdown 전체판 (중국어 / 영어) |
@@ -276,16 +292,16 @@ docker compose run --rm factpack daily --send     # 생성 + 전송
 
 | `output.language` | 상태 | 지원 범위 |
 |---|---|---|
-| `zh` 중국어 간체 | 프로덕션, 기본값 | 47일간의 일일 발행분, 공개 베이스라인 |
-| `en` 영어 | 프리뷰 | 렌더러, 가드, 데모. 프로덕션 운영일 기준 측정은 아직 없음 |
+| `en` 영어 | 지원 | 실제 하루치를 중국어와 나란히 측정([결과](eval/README.en.md#general-editions), 영어) |
+| `zh` 중국어 간체 | 프로덕션 운영 중 | 일일 발행분, 공개 베이스라인 |
 
-인스턴스 설정에서 지정합니다(`output: {language: en}`). 소스는 어떤 언어여도 됩니다. 숫자는 언어와 상관없이 값으로 대조하므로, 영어 문장의 근거를 중국어 보도자료에서 찾을 수 있습니다. 더 많은 언어 지원은 로드맵에 있습니다.
+어느 언어로 할지는 `factpack init`이 물어봅니다. 소스는 어떤 언어여도 됩니다. 숫자는 언어와 상관없이 값으로 대조하므로, 영어 문장의 근거를 중국어 보도자료에서 찾을 수 있습니다. 더 많은 언어 지원은 로드맵에 있습니다.
 
 ## 🧭 작동 방식
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/arch-overview-dark.png">
-  <img alt="FactPack 아키텍처: 내 컴퓨터나 CI에서 5분마다 호출되는 일일 실행이 발행 파이프라인을 돌린다. 파이프라인은 613개 소스를 가져오고, OpenAI 호환 LLM API에 프롬프트를 보내 JSON을 받으며, 모든 초안을 가드(숫자·이름·인용)에 넘긴다. 무엇을 채팅, Markdown, RSS로 발행할지는 가드가 정한다. 날마다 고정한 입력과 전송 기록은 로컬에 저장되어 다시 돌려 볼 수 있다. 에이전트는 factpack check를 실행할 수 있고, 같은 가드 코드를 쓴다." src="docs/assets/arch-overview-light.png" width="100%">
+  <img alt="FactPack 아키텍처: 내 컴퓨터나 CI에서 5분마다 호출되는 일일 실행이 발행 파이프라인을 돌린다. 파이프라인은 600+개 소스를 가져오고, OpenAI 호환 LLM API에 프롬프트를 보내 JSON을 받으며, 모든 초안을 가드(숫자·이름·인용)에 넘긴다. 무엇을 채팅, Markdown, RSS로 발행할지는 가드가 정한다. 날마다 고정한 입력과 전송 기록은 로컬에 저장되어 다시 돌려 볼 수 있다. 에이전트는 factpack check를 실행할 수 있고, 같은 가드 코드를 쓴다." src="docs/assets/arch-overview-light.png" width="100%">
 </picture>
 
 한 호 안에서는 모델과 코드가 번갈아 일합니다:
@@ -302,7 +318,7 @@ docker compose run --rm factpack daily --send     # 생성 + 전송
 - **전송:** `factpack daily --send`로 Discord(webhook), Telegram, Feishu, WeCom, DingTalk에 보내거나, OpenClaw를 거쳐 Discord와 WhatsApp에 보냅니다. 멱등성이 있어 두 번 보내는 일이 없습니다.
 - **아카이브:** 매일의 결과를 git 저장소에 보관하고 RSS 피드, 엔티티·출처 인덱스, 주간·월간 리포트를 함께 만듭니다. Obsidian vault는 선택 사항입니다.
 - **자체 유지 관리:** `factpack evolve`는 죽은 피드를 끄고, 새로 발견한 매체를 검토 대기열에 올립니다.
-- **서버 불필요:** 저장소를 fork하고 키를 등록하면 GitHub Actions가 매일 아침 브리핑을 만들어 보냅니다([docs/github-actions.md](docs/github-actions.md)).
+- **서버 불필요:** 저장소를 fork하고 키를 등록한 뒤 섹션을 고르면 GitHub Actions가 매일 아침 브리핑을 만들어 보냅니다([docs/github-actions.md](docs/github-actions.md)).
 - **배포:** `factpack schedule install`(launchd 또는 systemd), Docker Compose, GitHub Actions. 재부팅·절전·네트워크 장애로 놓친 실행은 자동으로 다시 하고, `factpack doctor`가 머신 설정을 점검합니다([docs/deployment.md](docs/deployment.md)).
 
 <picture>
@@ -310,11 +326,7 @@ docker compose run --rm factpack daily --send     # 생성 + 전송
   <img alt="factpack run의 생명주기: 대기(prepare_at 이전) → 생성 → 보류(send_at까지) → 전송(중복 전송 없음) → 전달 완료. 생성이나 전송에 실패하면 원인에 따라 0~60분 기다렸다가 같은 단계를 다시 시도한다. give_up_at이 지나면 그날은 포기하고 채팅에 한 번 알리며 하트비트에 실패를 보낸다. 재부팅이나 네트워크 장애는 호출 몇 번을 놓칠 뿐이며, 다음 호출이 디스크의 파일에서 이어서 진행한다." src="docs/assets/arch-daily-run-light.png" width="100%">
 </picture>
 
-설정, 전송 대상, evolve 상태는 이 저장소 바깥의 비공개 인스턴스 디렉터리에 둡니다.
-
-```bash
-cp -r instance.example ~/my-factpack && export FACTPACK_INSTANCE=~/my-factpack
-```
+설정, 키, 브리핑은 이 저장소 바깥의 `~/.factpack`에 저장됩니다. 비공개 git 저장소 같은 다른 곳에 두려면 `FACTPACK_INSTANCE`에 그 폴더를 지정하세요.
 
 ## 🔬 변경할 때마다 측정하기
 
@@ -331,7 +343,7 @@ uv run factpack eval pairwise-prepare --a eval/runs/main --b eval/runs/my-idea -
 
 ## 📍 로드맵
 
-- [ ] **출력 언어 확대.** 사실은 한 번만 검증하고, 로캘마다 번역이 아니라 그 언어로 직접 씁니다(EU 전 언어, 일본어, 한국어, …). 영어도 프로덕션 운영일 기준으로 측정합니다.
+- [ ] **출력 언어 확대.** 사실은 한 번만 검증하고, 로캘마다 번역이 아니라 그 언어로 직접 씁니다(EU 전 언어, 일본어, 한국어, …).
 - [ ] **필수 보도 체크리스트.** 실적·거시경제·규제 일정을 편집장에게 공급해, 자체 평가에서 가장 크게 놓친 부분을 겨냥합니다.
 - [ ] **의미 기반 클러스터링과 기사 추적.** 다국어 임베딩과 영속적인 스토리 그래프를 도입합니다. 후속 기사는 무엇이 새로운지 밝혀야 합니다.
 - [ ] **모든 사실 문장에 근거.** 지금은 사실 문장의 71%에 출처 원문 문장이 붙어 있습니다. 나머지에도 붙이고, 다른 계열의 모델이 이를 검사합니다.
@@ -340,16 +352,16 @@ uv run factpack eval pairwise-prepare --a eval/runs/main --b eval/runs/my-idea -
 ## ❓ 자주 묻는 질문
 
 <details>
-<summary><b>FactPack은 영어나 다른 언어로도 출력할 수 있나요?</b></summary>
+<summary><b>어떤 언어로 쓸 수 있나요?</b></summary>
 
-영어는 프리뷰로 지원합니다. `output.language: en`을 설정하세요. 렌더러, 가드, 데모가 영어를 지원하지만 아직 프로덕션 운영일 기준으로 측정하지는 않았습니다. 프로덕션 기본값은 중국어 간체입니다. 더 많은 언어 지원은 로드맵에 있습니다.
+영어와 중국어 간체입니다. 어느 쪽으로 할지는 `factpack init`이 물어봅니다. 언어마다 전용 프롬프트가 있고, 가드는 두 언어 모두에서 테스트합니다. 더 많은 언어 지원은 로드맵에 있습니다.
 
 </details>
 
 <details>
 <summary><b>어떤 모델을 쓸 수 있고, 매일 쓰면 비용은 얼마인가요?</b></summary>
 
-기본은 DeepSeek입니다. 1차 선별과 카드 작성에는 flash 모델을, 편집장에는 pro 모델을 씁니다. JSON 모드를 지원하는 OpenAI 호환 모델이면 무엇이든 되며, OpenRouter와 OpenAI 엔드포인트가 내장되어 있습니다. 한 번 실행에 입력 약 220k, 출력 약 60k 토큰을 쓰며, DeepSeek 요금 기준으로 하루 US$1에 한참 못 미칩니다.
+Gemini, Ollama, OpenRouter, DeepSeek, OpenAI, Anthropic이 내장되어 있고, OpenAI 방식의 API를 제공하는 서비스라면 무엇이든 됩니다. 앞의 세 가지는 무료로 쓸 수도 있습니다. 긴 브리핑 한 편은 입력 약 220k, 출력 약 60k 토큰을 쓰며, 유료 서비스의 작은 모델로는 몇 센트입니다. 짧은 브리핑은 더 적게 씁니다. FactPack 자체의 일일 브리핑은 DeepSeek로 돌아갑니다. 나머지는 해당 서비스를 흉내 낸 대역으로 테스트했을 뿐, 아직 몇 주씩 이어서 돌려 보지는 않았습니다. [테스트한 내용](docs/configuration.md#models)(영어).
 
 </details>
 
@@ -370,7 +382,7 @@ uv run factpack eval pairwise-prepare --a eval/runs/main --b eval/runs/my-idea -
 <details>
 <summary><b>실행하려면 셀프 호스팅 RSSHub가 꼭 필요한가요?</b></summary>
 
-아닙니다. 약 407개 소스는 별도 설정 없이 바로 동작합니다. 나머지 약 80개는 RSSHub가 필요하며 `rsshub.base_url`을 설정하기 전까지 꺼져 있습니다. `docker compose`를 쓰면 RSSHub도 함께 띄워 줍니다.
+아닙니다. 808개 소스 중 710개는 RSSHub 없이 동작합니다. 나머지는 대부분 중국어 사이트이며, `rsshub.base_url`을 설정하기 전까지 꺼져 있습니다. `docker compose`를 쓰면 RSSHub도 함께 띄워 줍니다.
 
 </details>
 

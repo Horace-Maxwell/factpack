@@ -67,8 +67,8 @@ def earlier_fixtures(lang: str = "en") -> list[dict[str, Any]]:
 
 
 def settings_for(out: Path, lang: str) -> config.Settings:
-    """The reader's settings, but with the demo's own data folder: it neither reads nor changes real editions."""
-    s = config.load()
+    """The shipped settings with the demo's own data folder: it neither reads nor changes real editions."""
+    s = config.load(own=False)
     s.raw["paths"]["data_dir"] = str(out.resolve())
     s.raw.setdefault("output", {})["language"] = lang
     s.raw["reader"] = {"note": NOTE["zh" if lang == "zh" else "en"]}

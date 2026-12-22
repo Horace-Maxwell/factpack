@@ -16,12 +16,13 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
+from ..sections import catalogue
 from .data import Card, Digest, card_text
 
 OFFSETS = (0, -1, 1)
 
 
-SECTIONS = {"ai", "global", "finance", "tech"}
+SECTIONS = set(catalogue())
 
 
 def validate_label(d: dict[str, Any]) -> list[str]:

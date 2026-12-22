@@ -4,7 +4,7 @@
 
 在你自己的仓库副本里，GitHub 每天早上替你跑一遍，把简报发到你的聊天软件。需要：一个 GitHub 账号、一个 DeepSeek API key、一个聊天渠道。设置大约 10 分钟。
 
-费用：只有 DeepSeek 的调用费，每天不到 1 美元。公开仓库的 Actions 免费；私有仓库每月有 2000 分钟免费额度，每天跑一次只要几分钟。
+费用：只有模型的调用费，从免费（有免费额度的服务）到每天几美分。公开仓库的 Actions 免费；私有仓库每月有 2000 分钟免费额度，每天跑一次只要几分钟。
 
 ## 1. 建一个自己的副本
 
@@ -17,7 +17,7 @@
 
 | Secret | 什么时候需要 | 从哪里拿 |
 |---|---|---|
-| `FACTPACK_DEEPSEEK_API_KEY` | 必填 | [platform.deepseek.com](https://platform.deepseek.com) → API keys |
+| `FACTPACK_DEEPSEEK_API_KEY`，或 `FACTPACK_GEMINI_API_KEY`、`FACTPACK_OPENROUTER_API_KEY`、`FACTPACK_OPENAI_API_KEY`、`FACTPACK_ANTHROPIC_API_KEY` | 必填其中一个 | [DeepSeek](https://platform.deepseek.com/api_keys)、[Gemini](https://aistudio.google.com/apikey)（有免费额度）、[OpenRouter](https://openrouter.ai/settings/keys)（有免费模型）、[OpenAI](https://platform.openai.com/api-keys)、[Anthropic](https://platform.claude.com/settings/keys) |
 | `FACTPACK_FEISHU_WEBHOOK_URL`（+ `FACTPACK_FEISHU_SECRET`） | 飞书 | 群设置 → 群机器人 → 添加机器人 → 自定义机器人。只有开了"签名校验"才需要填 secret |
 | `FACTPACK_WECOM_WEBHOOK_URL` | 企业微信 | 群聊 → 添加群机器人 → 复制 webhook 地址 |
 | `FACTPACK_DINGTALK_WEBHOOK_URL`、`FACTPACK_DINGTALK_SECRET` | 钉钉 | 群设置 → 机器人 → 添加机器人 → 自定义；安全设置选"加签"，把密钥填进 secret |
@@ -33,7 +33,9 @@
 | Variable | 例子 | 作用 |
 |---|---|---|
 | `FACTPACK_DELIVERY` | `feishu` 或 `feishu,wecom` | 发到哪些渠道（可选 `feishu`、`wecom`、`dingtalk`、`telegram`、`discord_webhook`） |
-| `FACTPACK_LANGUAGE` | `zh` | 简报语言：`zh`（默认）或 `en`（预览） |
+| `FACTPACK_LLM_PROVIDER` | `deepseek` | 密钥对应的模型服务：`deepseek`（默认）、`gemini`、`openrouter`、`openai` 或 `anthropic` |
+| `FACTPACK_SECTIONS` | `world,country-cn,science,sport` | 早报里有哪些版块（[完整列表](configuration.md#sections)）。默认：AI 深度版、全球、金融、技术 |
+| `FACTPACK_LANGUAGE` | `zh` | 简报语言：`zh`（默认）或 `en` |
 | `FACTPACK_TIMEZONE` | `Asia/Shanghai` | 决定"今天"是哪天。默认是美东时间，国内请填 `Asia/Shanghai` |
 
 ## 4. 打开并测试
@@ -64,7 +66,7 @@ GitHub 的定时任务经常晚 5 到 30 分钟，整点更堵，所以分钟别
 
   什么都不会提交到你的仓库里。
 - GitHub 会暂停 60 天没有动静的公开仓库里的定时任务。每次运行的最后一步会重新打开定时，所以不会被暂停。
-- 它不会在原仓库里运行；在你填好 `FACTPACK_DEEPSEEK_API_KEY` 之前也什么都不做，所以还没设置好的 fork 不会每天报错。
+- 它不会在原仓库里运行；在你填好所选服务的密钥之前也什么都不做，所以还没设置好的 fork 不会每天报错。
 
 ## 可选
 

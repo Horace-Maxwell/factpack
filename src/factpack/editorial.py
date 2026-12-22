@@ -11,13 +11,12 @@ from typing import Any
 from .config import Settings
 from .events import compatible, same_event
 from .i18n import lang_of, t
-from .interests import Interests, introduce, rule
+from .interests import Interests, rule
 from .llm import LLM, LLMError, LLMFatal
 from .process import Cluster
-from .prompts import cap, num, prompt, reply_rows, split_retry, system_prompt
+from .prompts import cap, editor_brief, is_original, num, prompt, reader, reply_rows, split_retry, system_prompt, triage_brief
+from .sections import LIVES_IN
 from .text import bigrams, clean_llm_text, jaccard, title_sim
-
-MAIN_SECTIONS = ("global", "finance", "tech")
 
 
 def ai_subs(settings: Settings) -> list[str]:
@@ -28,19 +27,20 @@ TRIAGE_READER = "读者是一位关注 AI、开发者平台、芯片与云基础
 
 
 def triage(settings: Settings, llm: LLM, pool: list[Cluster], who: Interests | None = None) -> list[Cluster]:
-    reader = introduce(who or Interests(), TRIAGE_READER)
-    subs = "\n".join(f"  - {s['key']}（{s['name']}）：{s['desc']}" for s in settings.subsections("ai"))
+    brief = {"reader": reader(settings, who, TRIAGE_READER)} | ({
+        "subsections": "\n".join(f"  - {s['key']}（{s['name']}）：{s['desc']}" for s in settings.subsections("ai"))}
+        if is_original(settings) else triage_brief(settings))
     batch = settings["llm"]["triage_batch"]
     chunks = [pool[i : i + batch] for i in range(0, len(pool), batch)]
     by_id = {c.id: c for c in pool}
 
     def run_one(chunk: list[Cluster]) -> list[dict[str, Any]]:
         lines = "\n".join(json.dumps(c.brief(), ensure_ascii=False) for c in chunk)
-        return reply_rows(llm.json("triage", system_prompt(settings), prompt("triage", reader=reader, subsections=subs, items=lines), max_tokens=8000), "items")
+        return reply_rows(llm.json("triage", system_prompt(settings), prompt(settings, "triage", **brief, items=lines), max_tokens=8000), "items")
 
     with ThreadPoolExecutor(settings["llm"]["workers"]) as ex:
         results = [r for rs in ex.map(lambda ch: split_retry(run_one, ch, "triage"), chunks) for r in rs]
-    subs_ok = set(ai_subs(settings))
+    keys, subs_ok = set(settings.section_keys), set(ai_subs(settings))
     kept = []
     for r in results:
         c = by_id.get(str(r.get("id")))
@@ -49,13 +49,16 @@ def triage(settings: Settings, llm: LLM, pool: list[Cluster], who: Interests | N
         sec, sub = str(r["section"]), r.get("subsection")
         if sec == "paper":  # papers live in AI › 研究前沿
             sec, sub = "ai", "research"
-        c.section = sec if sec in ("ai", *MAIN_SECTIONS) else ("ai" if c.lead.section in ("ai", "paper") else c.lead.section)
-        c.subsection = (sub if sub in subs_ok else "llm") if c.section == "ai" else None
+        c.section = sec if sec in keys else LIVES_IN.get(c.lead.section, c.lead.section)
+        c.subsection = (sub if sub in subs_ok else ai_subs(settings)[0]) if c.section == "ai" and subs_ok else None
         c.importance = max(0.0, min(10.0, num(r.get("importance"))))
         if len(c.domains) == 1 and c.lead.tier == "community":
             c.importance = min(c.importance, 7.0)  # one forum post can't claim front-page importance on its own say-so
         c.event_key = re.sub(r"[^a-z0-9-]", "", str(r.get("event", "")).lower())
-        c.title_zh = clean_llm_text(r.get("title_zh"), cap(settings, 60))
+        # the general English prompt asks for a headline only when the source's own can't be used
+        c.title_zh = clean_llm_text(r.get("title_zh") or r.get("headline"), cap(settings, 60))
+        if not c.title_zh and "headline" in r:
+            c.title_zh = clean_llm_text(c.lead.title, cap(settings, 60))
         c.entity = str(r.get("entity") or "").strip().lower()
         c.raw_subsection = str(sub or "")
         c.people = [str(x).strip() for x in (r.get("people") or []) if str(x).strip()][:4]
@@ -102,26 +105,35 @@ def editor(settings: Settings, llm: LLM, events: list[Cluster], recent: list[str
     def bucket(c: Cluster) -> str:
         return f"ai/{c.subsection}" if c.section == "ai" else c.section
 
-    reserve = {f"ai/{k}": 6 for k in ai_subs(settings)} | {"tech": 12}
+    reserve = {f"ai/{k}": 6 for k in ai_subs(settings)} | {s["key"]: s["reserve"] for s in settings.sections if s.get("reserve") and not s.get("subsections")}
     for b, n in reserve.items():
         have = sum(bucket(c) == b for c in top)
         top += [c for c in ranked if bucket(c) == b and c not in top][: max(0, n - have)]
     events = top
     by_id = {c.id: c for c in events}
-    q = {s["key"]: s.get("quota", 0) for s in settings.sections}
-    caps = {s["key"]: s["max"] for s in settings.subsections("ai")}
+    classic = is_original(settings)
+
+    def heading(c: Cluster) -> dict[str, Any]:
+        if classic:
+            return {"subsection": c.subsection, "importance": c.importance, "title_zh": c.title_zh, "title": c.lead.title}
+        return {**({"subsection": c.subsection} if c.subsection else {}), "importance": c.importance, "title": c.title_zh or c.lead.title}
+
     rows = "\n".join(json.dumps({
-        "id": c.id, "section": c.section, "subsection": c.subsection, "importance": c.importance,
-        "title_zh": c.title_zh, "title": c.lead.title, "entity": c.entity, "n_domains": len(c.domains),
+        "id": c.id, "section": c.section, **heading(c), "entity": c.entity, "n_domains": len(c.domains),
         "sources": sorted({i.source_name for i in c.items})[:5], "published": c.published.strftime("%m-%d %H:%M"),
         "engagement": {k: int(v) for k, v in c.engagement.items()}, **({"followed": c.followed} if c.followed else {}),
     }, ensure_ascii=False) for c in events)
     subs = ai_subs(settings)
-    p = prompt("editor", reader=introduce(who or Interests()), followed=rule(events), ai_quota=str(q["ai"]), sub_caps=json.dumps(caps, ensure_ascii=False),
-               ai_lineup=json.dumps({k: ["ids"] for k in subs}, ensure_ascii=False).replace('["ids"]', "[ids]").replace('"', ""),
-               sub_names="；".join(f"{x['key']}={x['name']}" for x in settings.subsections("ai")),
-               global_quota=str(q["global"]), finance_quota=str(q["finance"]), tech_quota=str(q["tech"]),
-               recent="\n".join(recent[-150:]) or "（无）", events=rows)
+    if classic:
+        caps = {s["key"]: s["max"] for s in settings.subsections("ai")}
+        brief = {"followed": rule(events), "sub_caps": json.dumps(caps, ensure_ascii=False),
+                 "ai_lineup": json.dumps({k: ["ids"] for k in subs}, ensure_ascii=False).replace('["ids"]', "[ids]").replace('"', ""),
+                 "sub_names": "；".join(f"{x['key']}={x['name']}" for x in settings.subsections("ai")),
+                 **{f"{s['key']}_quota": str(s.get("quota", 0)) for s in settings.sections}}
+    else:
+        brief = editor_brief(settings, any(c.followed for c in events))
+    p = prompt(settings, "editor", reader=reader(settings, who), **brief,
+               recent="\n".join(recent[-150:]) or t(lang_of(settings), "none"), events=rows)
     merged: set[str] = set()
     try:
         r = llm.json("editor", system_prompt(settings), p, max_tokens=8000)
@@ -202,10 +214,10 @@ def label_repeats(plan: Plan, by_id: dict[str, Cluster], heads: list[str], lang:
 
 def fallback_plan(settings: Settings, events: list[Cluster]) -> Plan:
     """Deterministic lineup when the editor model is unavailable."""
-    lineup: dict[str, Any] = {"ai": {s: [] for s in ai_subs(settings)}}
     caps = {s["key"]: s["max"] for s in settings.subsections("ai")}
+    lineup: dict[str, Any] = {"ai": {s: [] for s in caps}} if caps else {}
     for c in sorted(events, key=final_score, reverse=True):
-        if c.section == "ai":
+        if c.section == "ai" and caps:
             if len(lineup["ai"][c.subsection]) < caps.get(c.subsection, 2):
                 lineup["ai"][c.subsection].append(c.id)
         else:
@@ -224,7 +236,7 @@ def enforce(settings: Settings, plan: Plan, by_id: dict[str, Cluster]) -> Plan:
     def dup(i: str, bucket: str = "", cap: int = 99) -> bool:
         """Same event anywhere, or too many items about one entity in a bucket (diversity)."""
         c = by_id[i]
-        if any(same_event(t, c) for t in taken):
+        if any(same_event(x, c) for x in taken):
             return True
         key = (bucket, c.entity)
         if c.entity and ent_count.get(key, 0) >= cap:
@@ -235,41 +247,53 @@ def enforce(settings: Settings, plan: Plan, by_id: dict[str, Cluster]) -> Plan:
 
     q = {s["key"]: s.get("quota", 0) for s in settings.sections}
     caps = {s["key"]: s["max"] for s in settings.subsections("ai")}
-    clean: dict[str, Any] = {"ai": {}}
-    ai_total = 0
-    ai = plan.lineup.get("ai", {}) if isinstance(plan.lineup.get("ai"), dict) else {}
+    clean: dict[str, Any] = {sec: [] for sec in settings.section_keys}
     plan.subs = ai_subs(settings)
-    clean["ai"] = {sub: [] for sub in plan.subs}
-    queues = {sub: [str(i) for i in (ai.get(sub) or [])] for sub in plan.subs}
-    # round-robin: every sub-section gets its best item before any gets a second (keeps all branches covered)
-    for _round in range(max(caps.values(), default=3)):
-        for sub in plan.subs:
-            keep = clean["ai"][sub]
-            while queues[sub] and len(keep) < caps.get(sub, 2) and len(keep) <= _round and ai_total < q["ai"]:
-                i = queues[sub].pop(0)
-                if i in by_id and i not in used and not dup(i, f"ai/{sub}", 1):
-                    keep.append(i); used.add(i); ai_total += 1
-                    by_id[i].section, by_id[i].subsection = "ai", sub
-    for sec in MAIN_SECTIONS:
-        keep = []
-        for i in plan.lineup.get(sec, []) or []:
-            i = str(i)
-            if i in by_id and i not in used and len(keep) < q[sec] and not dup(i, sec, 2):
-                keep.append(i); used.add(i)
+    if caps:
+        _enforce_ai(plan, by_id, clean, caps, q["ai"], used, dup)
+    for sec in settings.section_keys:
+        if sec == "ai" and caps:
+            continue
+        for i in _ids(plan.lineup.get(sec)):
+            if i in by_id and i not in used and len(clean[sec]) < q[sec] and not dup(i, sec, 2):
+                clean[sec].append(i); used.add(i)
                 by_id[i].section, by_id[i].subsection = sec, None
-        clean[sec] = keep
-    # 研究前沿: papers are judged by community signal (HF upvotes) when the editor underfills
-    research = clean["ai"].setdefault("research", [])
-    papers = sorted((c for c in by_id.values() if c.subsection == "research" and c.id not in used),
-                    key=lambda c: (c.engagement.get("upvotes", 0), c.importance), reverse=True)
-    for c in papers:
-        if len(research) >= caps.get("research", 3) or ai_total >= q["ai"]:
-            break
-        if not dup(c.id, "ai/research", 1):
-            research.append(c.id); used.add(c.id); ai_total += 1
+    if caps:  # 研究前沿: papers are judged by community signal (HF upvotes) when the editor underfills
+        research, ai_total = clean["ai"].setdefault("research", []), sum(map(len, clean["ai"].values()))
+        papers = sorted((c for c in by_id.values() if c.subsection == "research" and c.id not in used),
+                        key=lambda c: (c.engagement.get("upvotes", 0), c.importance), reverse=True)
+        for c in papers:
+            if len(research) >= caps.get("research", 3) or ai_total >= q["ai"]:
+                break
+            if not dup(c.id, "ai/research", 1):
+                research.append(c.id); used.add(c.id); ai_total += 1
     plan.lineup = clean
     if plan.headline not in used:
         plan.headline = next(iter(plan.ordered_ids()), "")
     plan.guide = [g for g in plan.guide if str(g.get("id")) in used and str(g.get("id")) != plan.headline][:5]
     plan.followups = {k: v for k, v in plan.followups.items() if k in used}
     return plan
+
+
+def _ids(v: Any) -> list[str]:
+    """The ids of one section in the editor's reply, whatever shape it chose: a list, or lists under names of its own."""
+    if isinstance(v, dict):
+        v = [i for x in v.values() if isinstance(x, list) for i in x]
+    return [str(i) for i in v] if isinstance(v, list) else []
+
+
+def _enforce_ai(plan: Plan, by_id: dict[str, Cluster], clean: dict[str, Any], caps: dict[str, int], quota: int,
+                used: set[str], dup: Any) -> None:
+    ai_total = 0
+    ai = plan.lineup.get("ai", {}) if isinstance(plan.lineup.get("ai"), dict) else {}
+    clean["ai"] = {sub: [] for sub in plan.subs}
+    queues = {sub: [str(i) for i in (ai.get(sub) or [])] for sub in plan.subs}
+    # round-robin: every sub-section gets its best item before any gets a second (keeps all branches covered)
+    for _round in range(max(caps.values(), default=3)):
+        for sub in plan.subs:
+            keep = clean["ai"][sub]
+            while queues[sub] and len(keep) < caps.get(sub, 2) and len(keep) <= _round and ai_total < quota:
+                i = queues[sub].pop(0)
+                if i in by_id and i not in used and not dup(i, f"ai/{sub}", 1):
+                    keep.append(i); used.add(i); ai_total += 1
+                    by_id[i].section, by_id[i].subsection = "ai", sub

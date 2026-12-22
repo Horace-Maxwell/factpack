@@ -1,11 +1,20 @@
 # Configuration
 
+`factpack init` asks a few questions and writes your settings, so most people never need this page. Run it again to change
+an answer: it offers the earlier ones and keeps everything else in the file. For a script or an agent, the same answers are
+options, and `--yes` asks nothing:
+
+```bash
+factpack init --yes --language en --sections "world, uk, science, climbing: ukclimbing.com" \
+  --about "a nurse in Leeds" --follow "NHS" --length short --provider gemini --time 07:00
+```
+
 FactPack reads two layers on every run. Nothing is cached between runs.
 
 | Layer | Where | What goes there |
 |---|---|---|
-| Defaults | `src/factpack/defaults/`, shipped in the package | `settings.yaml`, the source catalog (`sources*.yaml`), the entity table, the seed list of tracked people, and the prompts in `prompts/` |
-| Instance | the directory named by `$FACTPACK_INSTANCE` | your `settings.yaml` (deep-merged over the defaults), your own `sources*.yaml` and `overrides.yaml`, and `state/` written by `factpack evolve` |
+| Defaults | `src/factpack/defaults/`, shipped in the package | `settings.yaml`, the sections on offer (`sections.yaml`), the source catalog (`sources*.yaml`), the entity table, the seed list of tracked people, and the prompts in `prompts/` |
+| Instance | the directory named by `$FACTPACK_INSTANCE`, else `~/.factpack` (or `$FACTPACK_HOME`) once `factpack init` has written settings there | your `settings.yaml` (deep-merged over the defaults), your own `sources*.yaml` and `overrides.yaml`, and `state/` written by `factpack evolve` |
 
 Merge rules:
 
@@ -45,32 +54,93 @@ my-instance/
 
 Start from `instance.example/`.
 
+## Sections
+
+```yaml
+# settings.yaml
+sections: [world, country-gb, science, {key: sport, quota: 6}]
+```
+
+An edition has the sections you list, in that order. A section brings its own feeds; the feeds of sections you don't list
+stay off. `quota` is the most stories a day.
+
+| Key | |
+|---|---|
+| `world` `business` `technology` `science` `health` `climate` `sport` `culture` `games` | general sections, with 10 to 29 feeds each |
+| `country-<code>` | one country's own news: `us gb ca au nz ie in sg za de fr es it jp kr cn hk tw my ph ng il pk br mx nl se fi pl pt ua ar id th vn ke gh`. Where there are few feeds, a news search is added |
+| `ai-news` | AI as one section among others |
+| `ai` `global` `finance` `tech` | the edition FactPack began as, and the default without `factpack init`: AI in depth (22 sub-sections), world, markets and a developer radar |
+
+To make your own, give it a key, a name and a line about what belongs there. Its stories come from feeds you list under it in
+your own `sources.yaml`, from a news search, or both:
+
+```yaml
+sections:
+  - world
+  - key: climbing
+    name: Climbing
+    desc: "Climbing: competitions, first ascents, access and gear. Not gym openings"
+    quota: 3
+    search: climbing          # headlines from Google News; leave it out when your own feeds are enough
+```
+
+```yaml
+# sources.yaml, in the same folder
+- {id: uk-climbing, name: UKClimbing, url: "https://www.example.com/feed", section: climbing, tier: editorial, lang: en}
+```
+
+`factpack init` writes both for you: answer `climbing: ukclimbing.com` and it looks for that site's feed. Every field a
+section can have is explained at the top of
+[sections.yaml](../src/factpack/defaults/sections.yaml), including `pick` and `write`, your extra rules for the model that
+chooses the stories and the one that writes them.
+
+## Models
+
+`factpack init` sets this up. `factpack key <service>` stores or replaces a key: it asks without showing it, tries it, and
+keeps it in `.env` beside your settings, readable only by you.
+
+| `llm.provider` | Cost | Models used | Tested |
+|---|---|---|---|
+| `gemini` | free tier | Gemini 3.5 Flash-Lite, 3.8 Flash for the editor | against a stand-in of the service |
+| `ollama` | free, on your computer | the largest text model you have installed, or `gemma4:12b` | against a stand-in of the service |
+| `openrouter` | free models, 50 calls a day | whichever free model OpenRouter picks | against a stand-in of the service |
+| `deepseek` | paid, a few cents an edition | DeepSeek V4 Flash and Pro | daily, in production |
+| `openai` | paid, a few cents an edition | GPT-6 Luna | against a stand-in of the service |
+| `anthropic` | paid, a few cents an edition | Claude Haiku 5.5 | the model wrote [test editions](../eval/README.en.md#general-editions); the service against a stand-in |
+
+A stand-in is a small server that answers the way the service's documentation says it does, rate limits and refusals
+included. If one of these behaves differently with your real key, please [open an issue](https://github.com/Horace-Maxwell/factpack/issues).
+
+Naming the service is enough: it brings its models, how many calls it takes at a time and what it needs asked differently.
+`llm.model` puts one model in every role; `triage_model`, `card_model`, `editor_model` and `fallback_model` set one each.
+
+```yaml
+llm:
+  provider: openrouter
+  model: deepseek/deepseek-chat
+  editor_model: anthropic/claude-sonnet-4.5
+```
+
+- **Gemini's free tier** is not offered everywhere (not in mainland China or Hong Kong), and Google may use what you send to
+  improve its products. FactPack sends news articles, and the line about you if you wrote one.
+- **Ollama** answers slowly on most computers, so FactPack reads fewer stories with it (`selection.pool_per_section: 20`) and
+  starts 90 minutes before the edition is due. It asks for a 16K context by itself (`llm.context`).
+- **Any other service** with an OpenAI-style API works too: pick a name, set `FACTPACK_<NAME>_BASE_URL` and
+  `FACTPACK_<NAME>_API_KEY`, and name your model. A service that refuses an optional field such as `temperature` is asked
+  again without it.
+
 ## Secrets
 
-No secret lives in either layer. All of these come from the environment:
+No secret lives in settings files. All of these come from the environment, or from the `.env` beside your settings:
 
 | Variable | Meaning |
 |---|---|
 | `FACTPACK_<PROVIDER>_API_KEY` | Key for the provider named in `llm.provider`, e.g. `FACTPACK_DEEPSEEK_API_KEY`. `<PROVIDER>_API_KEY` also works. |
-| `FACTPACK_<PROVIDER>_BASE_URL` | Override the OpenAI-compatible endpoint. Built-in defaults exist for `deepseek`, `openrouter` and `openai`. Non-local endpoints must be `https://`. |
+| `FACTPACK_<PROVIDER>_BASE_URL` | Override the OpenAI-compatible endpoint. Built in for the services [above](#models). Non-local endpoints must be `https://`. |
 | `FACTPACK_USE_OPENCLAW=1` | Opt-in fallback: read keys from an [OpenClaw](https://github.com/openclaw/openclaw) config (`$OPENCLAW_HOME/openclaw.json`). |
 | `FACTPACK_GITHUB_TOKEN` | Optional, for the GitHub search sources (higher rate limits). Sent only to `api.github.com`. Use a read-only token. |
 | `FACTPACK_DISCORD_WEBHOOK_URL`, `FACTPACK_TELEGRAM_BOT_TOKEN`, `FACTPACK_TELEGRAM_CHAT_ID` | Delivery credentials (see below). |
 | `FACTPACK_FEISHU_WEBHOOK_URL`, `FACTPACK_FEISHU_SECRET`, `FACTPACK_WECOM_WEBHOOK_URL`, `FACTPACK_DINGTALK_WEBHOOK_URL`, `FACTPACK_DINGTALK_SECRET` | Feishu/Lark, WeCom (企业微信) and DingTalk group bots (see below). The secrets are optional signing keys. |
-
-### Using another LLM provider
-
-```yaml
-# instance settings.yaml
-llm:
-  provider: openrouter            # key: FACTPACK_OPENROUTER_API_KEY
-  triage_model: deepseek/deepseek-chat
-  card_model: deepseek/deepseek-chat
-  editor_model: anthropic/claude-sonnet-4.5
-  fallback_model: deepseek/deepseek-chat
-```
-
-The model must support JSON mode (`response_format: json_object`). The `thinking` switch is sent only to DeepSeek.
 
 ## Delivery
 
@@ -83,6 +153,7 @@ Once a day is delivered, its edition is frozen: `factpack daily --rebuild` refus
 ```yaml
 delivery:
   send_at: "09:00"                  # with --hold, wait until this local time
+  app: true                         # reading it in the app is enough: the day counts as delivered with no chat at all
   discord_webhook: {enabled: true}  # URL from FACTPACK_DISCORD_WEBHOOK_URL (or url: here); @-mentions are disabled
   telegram: {enabled: true}         # FACTPACK_TELEGRAM_BOT_TOKEN + chat_id here or FACTPACK_TELEGRAM_CHAT_ID
   discord: {enabled: true, channel: discord, account: default, target: "channel:…"}   # via the OpenClaw CLI
@@ -122,12 +193,13 @@ Article pages and feed discovery requests also go through `factpack.net`:
 
 ```yaml
 output:
-  language: zh   # zh: Simplified Chinese (production, default) · en: English (preview)
+  language: en   # en: English · zh: Simplified Chinese (the default without `factpack init`)
 ```
 
 The language of the written brief: labels, dates, section names (`name_en` in the section list), length caps and the
-instruction given to the models. English is a preview: the renderer, the guards and `factpack demo` support it, but it
-has not been measured on production days. Sources can be in any language; numbers are matched by value across languages.
+prompts. Each language has its own prompts, written in that language. On one real day with the same small model, the
+English edition read at least as well as the Chinese one ([measurement](../eval/README.en.md#general-editions)). Sources can be in any language; numbers are
+matched by value across languages.
 
 ## About you
 
@@ -150,11 +222,10 @@ tells the editor to prefer them. `hide` leaves out stories whose own headline or
 | Key | Default | Notes |
 |---|---|---|
 | `timezone` | `America/New_York` | Sets "today" and the meaning of `delivery.send_at`. |
-| `sections`, `sections[].subsections` | AI (22 sub-sections), Global, Finance, Tech radar | Quotas and per-subsection caps are enforced in code. |
 | `window.news_max_age_hours` | 36 | Older items are not news today. |
-| `selection.*` | — | Per-section triage pool caps, editor pool size, minimum importance. |
-| `quality_gate.*` | — | Minimum written stories and maximum source-failure ratio; gated days are not delivered. |
-| `archive.*` | off until `archive.repo` is set | Commits daily Markdown/JSON, an RSS feed, indexes and weekly/monthly reports into a git repo; an Obsidian vault is optional. `commit_trailer`, `add_paths` and `run_verify` (run the repo's own verifier, off by default) are configurable. |
+| `selection.*` | — | `pool_per_section` (60): how many stories of each section the model sorts. `editor_pool`: how many the editor sees. Minimum importance. |
+| `quality_gate.*` | — | Minimum written stories (12, or half of what a shorter edition asks for) and maximum source-failure ratio; gated days are not delivered. |
+| `archive.*` | off until `archive.repo` is set | For people who want their editions in a git repo; its own pages are in Chinese. Commits daily Markdown/JSON, an RSS feed, indexes and weekly/monthly reports into a git repo; an Obsidian vault is optional. `commit_trailer`, `add_paths` and `run_verify` (run the repo's own verifier, off by default) are configurable. |
 
 ## Checking against the sources
 
@@ -203,11 +274,13 @@ and this configuration, and prints the fix for anything that would stop the dail
 | Variable | Meaning |
 |---|---|
 | `FACTPACK_INSTANCE` | Path of your instance directory |
-| `FACTPACK_HOME` | Data home when no instance is set; wins over the checkout's `./data` (default `~/.factpack`) |
+| `FACTPACK_HOME` | Where `factpack init` puts your settings and data (default `~/.factpack`); wins over a checkout's `./data` |
 | `FACTPACK_CONFIG_DIR` | Use another defaults directory |
 | `FACTPACK_ARCHIVE_REPO`, `FACTPACK_VAULT` | Override `archive.repo` and `archive.vault` |
 | `FACTPACK_DELIVERY` | Comma-separated delivery targets to switch on, e.g. `telegram,feishu` (see Delivery) |
 | `FACTPACK_LANGUAGE` | Override `output.language` (`zh` or `en`) |
+| `FACTPACK_SECTIONS` | Override `sections`, e.g. `world,country-us,science` |
+| `FACTPACK_LLM_PROVIDER` | Override `llm.provider`; its usual models come with it |
 | `FACTPACK_TIMEZONE` | Override `timezone`, e.g. `Asia/Shanghai` |
 | `FACTPACK_RSSHUB_URL` | Override `rsshub.base_url` |
 | `FACTPACK_SEND_AT`, `FACTPACK_PREPARE_AT` | Override `delivery.send_at` and `schedule.prepare_at` (`HH:MM`) |

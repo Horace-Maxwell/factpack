@@ -18,20 +18,20 @@ import calendar
 import json
 import logging
 import re
+from collections import Counter
 from dataclasses import dataclass, field
 from datetime import date as Date
 from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
+from . import sections
 from .config import Settings
 
 log = logging.getLogger("factpack.summaries")
 
 V3_START = Date(2026, 10, 15)
 FIRST_V3_PERIOD_END = Date(2026, 10, 12)  # the last period written before this layout
-SECTION_LABEL = {"ai": "AI", "global": "全球", "finance": "金融", "tech": "技术"}
-SECTION_ORDER = ("ai", "global", "finance", "tech")
 WEEKDAY = "一二三四五六日"
 LLM_DONE = "<!-- llm:done -->"
 LLM_PENDING = "<!-- llm:pending -->"
@@ -141,7 +141,7 @@ def _v1_record(d: dict[str, Any], include_trend: bool = False) -> DayRecord:
     day = d["date"]
     cards = []
     for s in d.get("stories", []):
-        if s.get("lane") not in SECTION_LABEL and not (include_trend and s.get("lane") == "trend"):
+        if s.get("lane") not in sections.ORIGINAL and not (include_trend and s.get("lane") == "trend"):
             continue
         rank = int(s.get("rank") or 10)
         cards.append(Card(section=s["lane"], title=s.get("title_zh") or s.get("title") or "",
@@ -194,7 +194,7 @@ def narrative_prompt(kind: str, start: Date, end: Date, records: list[DayRecord]
         for c in sorted(r.cards, key=lambda c: -c.importance)[:per_day]:
             why = c.why[:140]
             src = c.sources[0] if c.sources else ""
-            lines.append(f"- [{SECTION_LABEL.get(c.section, c.section)}] {c.title} — {why}（{src}）")
+            lines.append(f"- [{sections.label(c.section)}] {c.title} — {why}（{src}）")
     body = "\n".join(lines)
     if len(body) > MAX_INPUT_CHARS:
         body = body[:MAX_INPUT_CHARS].rsplit("\n", 1)[0]
@@ -284,10 +284,11 @@ def render_summary(key: str, records: list[DayRecord], narrative: str | None, ea
     title = (f"{start.isocalendar()[0]} 年第 {int(key[-2:])} 周周报" if kind == "weekly"
              else f"{start.year} 年 {start.month:02d} 月月报")
     cards = [c for r in records for c in r.cards]
-    n = {k: sum(1 for c in cards if c.section == k) for k in SECTION_ORDER}
+    n = Counter(c.section for c in cards)
+    shown = sections.shown(n)
     up = "../../"
     out = [f"# {title}（{start.isoformat()} → {end.isoformat()}）", "",
-           f"> 覆盖 {len(records)} 天 · {len(cards)} 条 · " + " / ".join(f"{SECTION_LABEL[k]} {n[k]}" for k in SECTION_ORDER),
+           f"> 覆盖 {len(records)} 天 · {len(cards)} 条 · " + " / ".join(f"{sections.label(k)} {n[k]}" for k in shown),
            "", f"## {label}综述（AI 撰写）", ""]
     if narrative:
         out += [narrative.strip(), "", LLM_DONE]
@@ -313,12 +314,12 @@ def render_summary(key: str, records: list[DayRecord], narrative: str | None, ea
 
     top_n = DEEP_READ[kind]
     out += ["", f"## 深读清单（每版块重要度前 {top_n}）", ""]
-    for sec in SECTION_ORDER:
+    for sec in shown:
         ranked = sorted(((c.importance, r.date, c, r.link) for r in records for c in r.cards if c.section == sec),
                         key=lambda t: (-t[0], t[1]))[:top_n]
         if not ranked:
             continue
-        out += [f"### {SECTION_LABEL[sec]}", ""]
+        out += [f"### {sections.label(sec)}", ""]
         for _, day, c, link in sorted(ranked, key=lambda t: t[1]):
             why = _cell(c.why, 110)
             out.append(f"- {day[5:]} · [{_cell(c.title, 80)}]({up}{link})" + (f" — {why}" if why else ""))

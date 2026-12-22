@@ -35,7 +35,7 @@ from typing import Any
 from xml.sax.saxutils import escape
 from zoneinfo import ZoneInfo
 
-from . import site, summaries
+from . import sections, site, summaries
 from .config import Settings, expand
 
 log = logging.getLogger("factpack.archive")
@@ -62,8 +62,6 @@ DEFAULTS: dict[str, Any] = {
     "readme_intro": None,            # one-line intro above the overview (default: generic)
 }
 ADD_PATHS = ("v3", "summaries", "digests", "indexes", "README.md")  # default; archive.add_paths overrides
-SECTION_LABEL = {"ai": "AI", "global": "全球", "finance": "金融", "tech": "技术"}
-SECTION_ORDER = ("ai", "global", "finance", "tech")
 V3_START, V3_END = "<!-- v3:start -->", "<!-- v3:end -->"
 
 # ---------------------------------------------------------------- sanitizer / secret scan
@@ -146,7 +144,7 @@ def secret_scan(diff: str) -> list[str]:
 
 
 def section_counts(digest: dict[str, Any]) -> dict[str, int]:
-    n = {k: 0 for k in SECTION_ORDER}
+    n = {k: 0 for k in sections.ORIGINAL}
     for c in digest.get("cards", []):
         n[c.get("section", "?")] = n.get(c.get("section", "?"), 0) + 1
     return n
@@ -168,7 +166,7 @@ def subsection_counts(digest: dict[str, Any], names: dict[str, str] | None = Non
 
 def counts_line(digest: dict[str, Any], sep: str = " · ") -> str:
     n = section_counts(digest)
-    return sep.join(f"{SECTION_LABEL.get(k, k)} {n.get(k, 0)}" for k in SECTION_ORDER)
+    return sep.join(f"{sections.label(k)} {n.get(k, 0)}" for k in sections.shown(n))
 
 
 def commit_message(digest: dict[str, Any]) -> str:

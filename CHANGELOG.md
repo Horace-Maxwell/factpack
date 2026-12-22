@@ -1,5 +1,47 @@
 # Changelog
 
+## 0.10.0 — 2026-12-21
+
+An edition for anyone. Until now FactPack wrote one reader's edition: AI in depth, world, markets and tech, in Chinese. Now
+you choose. `factpack init` asks a few questions and writes your first edition; no file to edit, no key needed if a model
+runs on your computer.
+
+- **`factpack init`.** Language, sections, a line about you, length, model, chat and time. Enter accepts the suggestion, and
+  running it again changes only what you answer differently. `--yes` with flags does the same without questions, for scripts
+  and agents. Settings, key and editions live in `~/.factpack`.
+- **Ten general sections**: world, business, technology, science, health, climate, sport, culture, games, AI news; a section
+  for each of **37 countries**; and **your own topics**, by name, by site, or both. FactPack finds the feeds of a site you
+  name, and searches the news for a topic without one ([guide](docs/configuration.md#sections)).
+- **195 more sources**, 808 in all. Every new one answered with current news on the day of this release.
+- **English with its own prompts**, instead of Chinese ones with a line asking for English. On one real day,
+  judges (another model) who didn't know which was which preferred its stories to those of the old prompts in 15 of 22 pairs,
+  and found half as many faults (12 against 24; 25 in the Chinese edition of the same day). Sentences that go further than their sources
+  are not rarer: 6 of 93, against 4 of 80 ([how it was measured](eval/README.en.md#general-editions)).
+- **Free to start.** Gemini's free tier, OpenRouter's free models and Ollama on your own computer are built in beside DeepSeek,
+  OpenAI and Anthropic ([guide](docs/configuration.md#models)). FactPack waits when a free tier says to slow down, leaves out
+  request fields a service refuses, and keeps to what a small local model can take. They were tested against stand-ins that
+  answer as each service's documentation says, not yet against the real ones.
+- **`factpack key`** asks for a key without showing it, tries it, and stores it in a file only you can read.
+- **The app is enough.** An edition no longer needs a chat to count as delivered.
+
+**The guards read English properly now.** Trying the new edition showed what eight days of Chinese ones could not:
+
+- A name at the start of an English sentence was not checked, and that is where English puts who did it. Of 84 wrong names
+  planted in a real English edition, 55 were caught before and all 84 are now. On the eight Chinese test days the guards cut
+  the same sentences as before.
+- Correct sentences are no longer cut for spelling out an abbreviation (the source says "FDA", the story "Food and Drug
+  Administration"), for "CFTC-regulated", or for counting other cases beside a death. In that edition of 128 sentences the
+  old rules cut six correct ones, the new ones none.
+- A length of time is no longer taken for a count of outages or victims ("a 65-year record is interrupted").
+- "Gov.", "Rep." and "U.S." no longer end a sentence, which had cut source lines short in every language.
+- Two different English stories were taken for one because both said "the", "said" and "after"; those words no longer count.
+- English cover lines and figures were cut off at the length meant for Chinese.
+
+If you already run FactPack, nothing changes until you run `factpack init`: the original edition is the default, its prompts
+are the same byte for byte, and rebuilt from saved days it differs only in source lines that are now complete. An instance
+directory works as before. For GitHub Actions there are two new variables, `FACTPACK_SECTIONS` and `FACTPACK_LLM_PROVIDER`
+([guide](docs/github-actions.md)).
+
 ## 0.9.0 — 2026-12-21
 
 FactPack has an app. `factpack open` shows every edition you have in your browser, with the source behind each checked

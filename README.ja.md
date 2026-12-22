@@ -9,7 +9,7 @@
   <img alt="FactPack：あなた専用の毎日のニュースブリーフィングエージェント" src="docs/assets/banner-light.png" width="100%">
 </picture>
 
-### セルフホスト型。専用アプリでもチャットでも読めて、1 日 1 ドル未満。
+### セルフホスト型。トピックを自分で選び、専用アプリでもチャットでも読めます。無料のモデルで始められます。
 
 [![CI](https://img.shields.io/github/actions/workflow/status/Horace-Maxwell/factpack/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/Horace-Maxwell/factpack/actions/workflows/ci.yml)
 [![ライセンス](https://img.shields.io/badge/license-Apache--2.0-2a78d6?style=for-the-badge&logo=apache&logoColor=white)](LICENSE)
@@ -17,7 +17,8 @@
 [![エージェントスキル](https://img.shields.io/badge/agent%20skill-Claude%20Code%20%C2%B7%20Codex-cc785c?style=for-the-badge&logo=anthropic&logoColor=white)](#-ai-エージェントから使う)
 
 [![デモ](https://img.shields.io/badge/demo-offline%20%C2%B7%20no%20key-0b0b0b?style=flat-square)](#-ガードの動きを見る)
-[![DeepSeek](https://img.shields.io/badge/DeepSeek-default-4d6bfe?style=flat-square&logo=deepseek&logoColor=white)](docs/configuration.md#secrets)
+[![Gemini](https://img.shields.io/badge/Gemini-free%20tier-4285f4?style=flat-square&logo=googlegemini&logoColor=white)](docs/configuration.md#models)
+[![Ollama](https://img.shields.io/badge/Ollama-on%20your%20computer-0b0b0b?style=flat-square&logo=ollama&logoColor=white)](docs/configuration.md#models)
 [![Discord](https://img.shields.io/badge/Discord-5865f2?style=flat-square&logo=discord&logoColor=white)](docs/configuration.md#delivery)
 [![Telegram](https://img.shields.io/badge/Telegram-26a5e4?style=flat-square&logo=telegram&logoColor=white)](docs/configuration.md#delivery)
 [![WhatsApp](https://img.shields.io/badge/WhatsApp-25d366?style=flat-square&logo=whatsapp&logoColor=white)](docs/configuration.md#delivery)
@@ -33,11 +34,11 @@
 /plugin install factpack --marketplace Horace-Maxwell/factpack
 ```
 
-**Codex、Cursor、Gemini CLI などの [Agent Skills](https://agentskills.io) 対応ホスト：** `npx skills add Horace-Maxwell/factpack -g` · **ローカルで動かす：** `uvx factpack demo`
+**Codex、Cursor、Gemini CLI などの [Agent Skills](https://agentskills.io) 対応ホスト：** `npx skills add Horace-Maxwell/factpack -g` · **ローカルで動かす：** `uv tool install factpack && factpack init`
 
 ---
 
-FactPack はセルフホスト型のブリーフィングエージェントです。ニュース、AI ラボ、Hacker News、GitHub、arXiv、マーケットなど約 400 のソースを夜のうちに読み、重要なものを選んで、毎朝 1 本の短いブリーフを Discord、Telegram、WhatsApp に届けます。すべての記事にソースへのリンクが付き、数値はソースと照合済み。費用は 1 日 1 ドル未満です。
+FactPack はセルフホスト型のブリーフィングエージェントです。ブリーフで何を扱うかは、あなたが選びます。世界、自分の国、科学、スポーツ、AI、自分で決めたトピックなどです。何百ものソースを読み、重要なものを選んで、1 日 1 本の短い号を英語か中国語で書きます。すべての記事にソースへのリンクが付き、数値・名前・引用がソースにない文は削除されます。
 
 <details>
 <summary><kbd>目次</kbd></summary>
@@ -78,7 +79,7 @@ FactPack はセルフホスト型のブリーフィングエージェントで�
 </table>
 
 <details>
-<summary><b>簡体字中国語版</b>（本番環境の言語）</summary>
+<summary><b>簡体字中国語版</b></summary>
 <br>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/app-zh-dark.png">
@@ -88,8 +89,9 @@ FactPack はセルフホスト型のブリーフィングエージェントで�
 
 ## 💡 できること
 
+- **自分好みにする。** `factpack init` は、何を読みたいか、あなたについての一言、号の長さを尋ねて、今日の号を書きます。セクション、国、トピックは[自由に選べます](docs/configuration.md#sections)（英語）。
 - **専用アプリで読む。** `factpack open` で、手元にあるすべての号をブラウザで読めます。自分のマシンで動き、アカウントは不要で、何もアップロードしません（[ガイド](docs/app.md)、英語）。
-- **検証できる朝のブリーフを受け取る。** `factpack daily --send` で、短いブリーフを 1 本 Discord、Telegram、WhatsApp に投稿します。各トピックにはソースへのリンクがあり、数値はすべてそのソースに載っています。
+- **チャットで受け取る。** 同じ号の短い版が、毎朝 Discord、Telegram、WhatsApp に届きます。すべての記事にソースへのリンクが付きます。
 - **AI の要約を投稿前にチェックする。** `factpack check draft.md -s <article-url>` は、数値・名前・引用がソースで裏付けられない文を 1 文ずつ指摘します。
 - **エージェントにファクトチェックの手順を組み込む。** FactPack スキルは、Claude Code や Codex などのエージェントに、回答する前にチェックを実行し、指摘された箇所を直すよう教えます。
 - **プロンプトやモデルの変更を計測する。** 凍結した任意の日を変更後のパイプラインでリプレイし、再現率、文単位の監査、ブラインド A/B で採点します。
@@ -100,7 +102,8 @@ FactPack はセルフホスト型のブリーフィングエージェントで�
 
 | | 一般的な AI ダイジェスト | FactPack |
 |---|---|---|
-| **ソース** | 少数のフィード | 613 をカタログ化。停止したフィードは自動で無効化し、新しい発行元を自動で提案 |
+| **トピック** | 他人が決めたもの | 10 の一般セクション、37 の国、または自分で指定するトピック |
+| **ソース** | 少数のフィード | 808 をカタログ化。停止したフィードは自動で無効化し、新しい発行元を自動で提案 |
 | **選定** | プロンプト 1 つ | LLM トリアージ → LLM 編集長 → クォータ・多様性・重複排除をコードで強制 |
 | **捏造された数値** | 見えない | 数値が引用元の記事にない文は削除し、削除した件数を号に明記 |
 | **プロンプトインジェクション** | ページに書かれた指示のまま | 記事本文はデータとして渡し、モデル出力からメンション・リンク・マークアップを除去 |
@@ -117,8 +120,8 @@ FactPack はセルフホスト型のブリーフィングエージェントで�
   </tr>
   <tr>
     <td width="33%" valign="top"><h3>📬 毎朝チャットに届くブリーフ</h3>毎朝 1 本の短いブリーフを Discord、Telegram、WhatsApp に。Markdown、RSS フィード、git アーカイブにも残せます。二重送信はしません。</td>
-    <td width="33%" valign="top"><h3>📡 夜のうちに 400 以上のソースを読む</h3>613 のソースをカタログ化。デフォルトで約 407、セルフホストの RSSHub で約 485 が有効に。止まったフィードは外し、新しいフィードを提案します。</td>
-    <td width="33%" valign="top"><h3>🌐 2 つの出力言語</h3>簡体字中国語は本番、英語はプレビューです。ソースの言語は問いません。</td>
+    <td width="33%" valign="top"><h3>📡 何百ものソース</h3>通信社から学術誌まで、808 のソースをカタログ化。どれを読むかは選んだセクションで決まり、1 日およそ 50〜400 です。止まったフィードは外し、新しいフィードを提案します。</td>
+    <td width="33%" valign="top"><h3>🌐 英語と中国語</h3>それぞれ専用のプロンプトで書きます。ソースの言語は問いません。</td>
   </tr>
   <tr>
     <td width="33%" valign="top"><h3>✂️ 厳格な枠と重複排除</h3>選定と執筆はモデルが担い、公開前に決定論的なコードがクォータ、重複排除、多様性を強制します。</td>
@@ -241,17 +244,30 @@ FactPack には [Agent Skill](skills/factpack/SKILL.md) が付属しています
 ## 🚀 クイックスタート
 
 ```bash
-git clone https://github.com/Horace-Maxwell/factpack && cd factpack
-uv sync
-export FACTPACK_DEEPSEEK_API_KEY=sk-...   # または任意の OpenAI 互換プロバイダー。docs/configuration.md を参照
-uv run factpack status                    # 設定内容を確認：キー、ソース、RSSHub、配信先
-uv run factpack daily                     # 今日のブリーフを data/out/<date>/ に生成（送信はしない）
-uv run factpack open                      # ブラウザのアプリで読む
+uv tool install factpack     # または: pipx install factpack
+factpack init                # いくつかの質問に答えると、今日の号がアプリで開く
 ```
 
-macOS と Linux（Docker ならどこでも）で、Python 3.12+ があれば動きます。1 回の実行は数分で、入力約 220k トークン、出力約 60k トークンを使います。DeepSeek の料金なら 1 日 US$1 を大きく下回ります。プロキシ環境では `HTTPS_PROXY` を設定してください。
+読みたいセクション、あなたについての一言、号の長さ、どのモデルに書かせるか、チャットにも送るかを尋ねます。Enter を押すと提案のとおりになります。そのあとは：
 
-| `data/out/<date>/` の出力 | 内容 |
+```bash
+factpack open                # いつでも号を読む
+factpack schedule install    # 毎朝 1 号を書く
+factpack init                # 答えを変更する
+```
+
+**モデル。** このうち 3 つは無料で使えます（[詳細](docs/configuration.md#models)、英語）：
+
+| | 費用 | あなたのニュースの扱い |
+|---|---|---|
+| **Gemini** | 無料枠あり、カード不要。使えない国もある | Google に送られ、製品の改善に使われることがある |
+| **Ollama** | 無料。ディスク約 8 GB が必要で、速度は遅め | 自分のコンピューターに残る |
+| **OpenRouter** | 無料モデルあり、1 日 2 号ほどは書ける | モデルのホスト事業者に送られる |
+| **DeepSeek**、**OpenAI**、**Anthropic** | 1 号あたり数セント | そのサービスに送られる |
+
+macOS と Linux（Docker ならどこでも）で、Python 3.12+ があれば動きます。プロキシ環境では `HTTPS_PROXY` を設定してください。
+
+| 日ごとのフォルダー（`~/.factpack/data/out/` 内） | 内容 |
 |---|---|
 | `digest.json` | 正となる構造化データ版 |
 | `<date>-早报.md` / `<date>-brief.md` | Markdown の完全版（中国語 / 英語） |
@@ -276,16 +292,16 @@ docker compose run --rm factpack daily --send     # 生成して配信
 
 | `output.language` | ステータス | 対象範囲 |
 |---|---|---|
-| `zh` 簡体字中国語 | 本番、デフォルト | 47 日分の日刊号、公開ベースライン |
-| `en` 英語 | プレビュー | レンダラー、ガード、デモ。本番運用日ではまだ計測していない |
+| `en` 英語 | 対応 | 実際の 1 日分で中国語と並べて計測（[結果](eval/README.en.md#general-editions)、英語） |
+| `zh` 簡体字中国語 | 本番運用中 | 日刊号、公開ベースライン |
 
-インスタンスの設定で指定します（`output: {language: en}`）。ソースの言語は問いません。数値は言語をまたいで値で照合されるので、英語の文を中国語のプレスリリースで裏付けることもできます。対応言語の追加はロードマップに入っています。
+どちらにするかは `factpack init` が尋ねます。ソースの言語は問いません。数値は言語をまたいで値で照合されるので、英語の文を中国語のプレスリリースで裏付けることもできます。対応言語の追加はロードマップに入っています。
 
 ## 🧭 仕組み
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/arch-overview-dark.png">
-  <img alt="FactPack のアーキテクチャ：自分のマシンまたは CI 上で、5 分ごとに呼ばれる日次実行が編集パイプラインを動かす。パイプラインは 613 のソースを取得し、OpenAI 互換の LLM API にプロンプトを送って JSON を受け取り、すべての下書きをガード（数値・人名・引用）に渡す。チャット、Markdown、RSS に何を公開するかはガードが決める。毎日の凍結した入力と配信台帳はローカルに保存され、リプレイできる。エージェントは factpack check を実行でき、同じガードのコードが使われる。" src="docs/assets/arch-overview-light.png" width="100%">
+  <img alt="FactPack のアーキテクチャ：自分のマシンまたは CI 上で、5 分ごとに呼ばれる日次実行が編集パイプラインを動かす。パイプラインは 600+ のソースを取得し、OpenAI 互換の LLM API にプロンプトを送って JSON を受け取り、すべての下書きをガード（数値・人名・引用）に渡す。チャット、Markdown、RSS に何を公開するかはガードが決める。毎日の凍結した入力と配信台帳はローカルに保存され、リプレイできる。エージェントは factpack check を実行でき、同じガードのコードが使われる。" src="docs/assets/arch-overview-light.png" width="100%">
 </picture>
 
 1 回の号の中では、モデルとコードが交互に動きます：
@@ -302,7 +318,7 @@ docker compose run --rm factpack daily --send     # 生成して配信
 - **配信**：Discord（webhook）、Telegram、Feishu（飛書）、WeCom、DingTalk、または OpenClaw 経由で Discord と WhatsApp に送ります。コマンドは `factpack daily --send` です。冪等なので、二重に送信することはありません。
 - **アーカイブ**：毎日の号を git リポジトリに保存し、RSS フィード、エンティティとソースの索引、週次・月次レポートも作成します。Obsidian の Vault は任意です。
 - **自己メンテナンス**：`factpack evolve` は停止したフィードを無効化し、新たに見つかった発行元をレビュー待ちのキューに入れます。
-- **サーバー不要**：リポジトリを fork してキーを登録すれば、GitHub Actions が毎朝ブリーフを作って送ります（[docs/github-actions.md](docs/github-actions.md)）。
+- **サーバー不要**：リポジトリを fork してキーを登録し、セクションを選べば、GitHub Actions が毎朝ブリーフを作って送ります（[docs/github-actions.md](docs/github-actions.md)）。
 - **デプロイ**：`factpack schedule install`（launchd または systemd）、Docker Compose、GitHub Actions に対応。再起動・スリープ・ネットワーク断で逃した実行は自動で取り戻し、`factpack doctor` がマシンの設定を確認します（[docs/deployment.md](docs/deployment.md)）。
 
 <picture>
@@ -310,11 +326,7 @@ docker compose run --rm factpack daily --send     # 生成して配信
   <img alt="factpack run のライフサイクル：待機（prepare_at 前）→ 生成 → 保留（send_at まで）→ 送信（二重送信なし）→ 配信済み。生成や送信が失敗すると、原因に応じて 0〜60 分待ってから同じステップを再試行する。give_up_at を過ぎるとその日は断念し、チャットに一度だけ知らせてハートビートに失敗を送る。再起動やネットワーク障害は呼び出しを取りこぼすだけで、次の呼び出しがディスク上のファイルから続きを行う。" src="docs/assets/arch-daily-run-light.png" width="100%">
 </picture>
 
-設定、配信先、evolve の状態は、このリポジトリの外にある非公開のインスタンスディレクトリに置きます。
-
-```bash
-cp -r instance.example ~/my-factpack && export FACTPACK_INSTANCE=~/my-factpack
-```
+設定、キー、号は、このリポジトリの外の `~/.factpack` に置かれます。非公開の git リポジトリなど別の場所に置きたい場合は、`FACTPACK_INSTANCE` にそのフォルダーを指定してください。
 
 ## 🔬 変更ごとに計測する
 
@@ -331,7 +343,7 @@ uv run factpack eval pairwise-prepare --a eval/runs/main --b eval/runs/my-idea -
 
 ## 📍 ロードマップ
 
-- [ ] **出力言語の追加。** 事実の検証は 1 回だけ行い、ロケールごとにネイティブな文章で書く（EU の全言語、日本語、韓国語など）。あわせて英語を本番運用日で計測する。
+- [ ] **出力言語の追加。** 事実の検証は 1 回だけ行い、ロケールごとにネイティブな文章で書く（EU の全言語、日本語、韓国語など）。
 - [ ] **必須イベントのチェックリスト。** 決算、マクロ経済、規制関連のカレンダーを編集長に渡し、自分たちの評価で特に大きかった見逃しを減らす。
 - [ ] **意味的クラスタリングとトピック追跡。** 多言語の埋め込みと永続的なトピックグラフ。続報では、何が新しいのかを必ず示す。
 - [ ] **すべての事実文に根拠を。** 現在は事実文の 71% に元の文が付いている。残りにも付け、別のモデルファミリーで検証する。
@@ -340,16 +352,16 @@ uv run factpack eval pairwise-prepare --a eval/runs/main --b eval/runs/my-idea -
 ## ❓ よくある質問
 
 <details>
-<summary><b>FactPack は英語やほかの言語で出力できますか？</b></summary>
+<summary><b>どの言語で書けますか？</b></summary>
 
-英語はプレビューとして対応しています。`output.language: en` を設定してください。レンダラー、ガード、デモは英語に対応していますが、本番運用日での計測はまだです。本番のデフォルトは簡体字中国語です。対応言語の追加はロードマップに入っています。
+英語と簡体字中国語です。どちらにするかは `factpack init` が尋ねます。それぞれに専用のプロンプトがあり、ガードは両方でテストしています。対応言語の追加はロードマップに入っています。
 
 </details>
 
 <details>
 <summary><b>どのモデルが使えますか？毎日使うとコストはどのくらいですか？</b></summary>
 
-デフォルトは DeepSeek で、トリアージとカードには flash モデル、編集長には pro モデルを使います。JSON モードに対応した OpenAI 互換モデルなら何でも動き、OpenRouter と OpenAI のエンドポイントは組み込み済みです。1 回の実行で入力約 220k トークン、出力約 60k トークンを使い、DeepSeek の料金なら 1 日 US$1 を大きく下回ります。
+Gemini、Ollama、OpenRouter、DeepSeek、OpenAI、Anthropic が組み込み済みで、OpenAI 形式の API を持つサービスならどれでも使えます。最初の 3 つは無料で使うこともできます。長い号では入力約 220k トークン、出力約 60k トークンを使い、有料サービスの小さいモデルなら数セントです。短い号ならもっと少なく済みます。FactPack 自体の毎日の号は DeepSeek で動いています。ほかのサービスは代わりの模擬サービスでテストしただけで、何週間も続けて使った実績はまだありません：[テストした内容](docs/configuration.md#models)（英語）。
 
 </details>
 
@@ -370,7 +382,7 @@ uv run factpack eval pairwise-prepare --a eval/runs/main --b eval/runs/my-idea -
 <details>
 <summary><b>セルフホストの RSSHub は必要ですか？</b></summary>
 
-いいえ。約 407 のソースはそのまま使えます。これとは別に約 80 のソースは RSSHub が必要で、`rsshub.base_url` を設定するまで無効のままです。`docker compose` を使えば RSSHub も一緒に起動します。
+いいえ。808 のソースのうち 710 は RSSHub なしで使えます。残りは大半が中国語のサイトで、`rsshub.base_url` を設定するまで無効のままです。`docker compose` を使えば RSSHub も一緒に起動します。
 
 </details>
 

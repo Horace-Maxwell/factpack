@@ -1,0 +1,289 @@
+# Feeds for the general sections (sections.yaml): used only by an edition that has the section.
+# Each one was fetched and read on 2026-12-21; feeds that answered 403 or 404, or had nothing new in five days, are not here.
+
+# world
+- {id: abc-international, name: ABC News International, section: world, tier: editorial, lang: en, priority: 7, url: "https://abcnews.go.com/abcnews/internationalheadlines"}
+- {id: euronews, name: Euronews, section: world, tier: editorial, lang: en, priority: 7, url: "https://www.euronews.com/rss?level=theme&name=news"}
+- {id: allafrica, name: allAfrica, section: world, tier: aggregator, lang: en, priority: 6, url: "https://allafrica.com/tools/headlines/rdf/latest/headlines.rdf"}
+- {id: chinanews-world, name: 中国新闻网·国际, section: world, tier: editorial, lang: zh, priority: 6, url: "https://www.chinanews.com.cn/rss/world.xml"}
+- {id: rfi-en, name: RFI English, section: world, tier: editorial, lang: en, priority: 6, url: "https://www.rfi.fr/en/rss"}
+
+# business
+- {id: fortune, name: Fortune, section: business, tier: editorial, lang: en, priority: 7, url: "https://fortune.com/feed/"}
+- {id: business-insider, name: Business Insider, section: business, tier: editorial, lang: en, priority: 6, url: "https://feeds.businessinsider.com/custom/all"}
+- {id: chinanews-finance, name: 中国新闻网·财经, section: business, tier: editorial, lang: zh, priority: 6, url: "https://www.chinanews.com.cn/rss/finance.xml"}
+- {id: quartz, name: Quartz, section: business, tier: editorial, lang: en, priority: 6, url: "https://qz.com/rss"}
+- {id: fast-company, name: Fast Company, section: business, tier: editorial, lang: en, priority: 5, url: "https://www.fastcompany.com/latest/rss"}
+
+# technology
+- {id: mit-technology-review, name: MIT Technology Review, section: technology, tier: editorial, lang: en, priority: 8, url: "https://www.technologyreview.com/feed/"}
+- {id: guardian-technology, name: The Guardian Technology, section: technology, tier: editorial, lang: en, priority: 7, url: "https://www.theguardian.com/technology/rss"}
+- {id: ieee-spectrum, name: IEEE Spectrum, section: technology, tier: editorial, lang: en, priority: 7, url: "https://spectrum.ieee.org/feeds/feed.rss"}
+- {id: techcrunch-main, name: TechCrunch, section: technology, tier: editorial, lang: en, priority: 7, url: "https://techcrunch.com/feed/"}
+- {id: wired, name: WIRED, section: technology, tier: editorial, lang: en, priority: 7, url: "https://www.wired.com/feed/rss"}
+- {id: tech-policy-press, name: Tech Policy Press, section: technology, tier: editorial, lang: en, priority: 6, url: "https://www.techpolicy.press/rss/feed.xml"}
+- {id: the-register, name: The Register, section: technology, tier: editorial, lang: en, priority: 6, url: "https://www.theregister.com/headlines.atom"}
+
+# science
+- {id: bbc-science, name: BBC Science, section: science, tier: editorial, lang: en, priority: 8, url: "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml"}
+- {id: esa-news, name: ESA, section: science, tier: official, lang: en, priority: 8, url: "https://www.esa.int/rssfeed/TopNews"}
+- {id: guardian-science, name: The Guardian Science, section: science, tier: editorial, lang: en, priority: 8, url: "https://www.theguardian.com/science/rss"}
+- {id: nasa-news, name: NASA, section: science, tier: official, lang: en, priority: 8, url: "https://www.nasa.gov/news-release/feed/"}
+- {id: nyt-science, name: NYT Science, section: science, tier: editorial, lang: en, priority: 8, url: "https://rss.nytimes.com/services/xml/rss/nyt/Science.xml"}
+- {id: scientific-american, name: Scientific American, section: science, tier: editorial, lang: en, priority: 8, url: "https://www.scientificamerican.com/platform/syndication/rss/"}
+- {id: new-scientist, name: New Scientist, section: science, tier: editorial, lang: en, priority: 7, url: "https://www.newscientist.com/feed/home/"}
+- {id: science-news, name: Science News, section: science, tier: editorial, lang: en, priority: 7, url: "https://www.sciencenews.org/feed"}
+- {id: spacenews, name: SpaceNews, section: science, tier: editorial, lang: en, priority: 7, url: "https://spacenews.com/feed/"}
+- {id: live-science, name: Live Science, section: science, tier: editorial, lang: en, priority: 6, url: "https://www.livescience.com/feeds/all"}
+- {id: phys-org, name: Phys.org, section: science, tier: editorial, lang: en, priority: 6, url: "https://phys.org/rss-feed/breaking/"}
+- {id: physics-world, name: Physics World, section: science, tier: editorial, lang: en, priority: 6, url: "https://physicsworld.com/feed/"}
+- {id: sciencedaily-top, name: ScienceDaily, section: science, tier: editorial, lang: en, priority: 6, url: "https://www.sciencedaily.com/rss/top/science.xml"}
+- {id: space-com, name: Space.com, section: science, tier: editorial, lang: en, priority: 6, url: "https://www.space.com/feeds/all"}
+- {id: conversation-science, name: The Conversation Science, section: science, tier: editorial, lang: en, priority: 5, url: "https://theconversation.com/us/technology/articles.atom"}
+
+# health
+- {id: bbc-health, name: BBC Health, section: health, tier: editorial, lang: en, priority: 9, url: "https://feeds.bbci.co.uk/news/health/rss.xml"}
+- {id: fda-press, name: FDA, section: health, tier: official, lang: en, priority: 9, url: "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/press-releases/rss.xml"}
+- {id: cdc-newsroom, name: CDC Newsroom, section: health, tier: official, lang: en, priority: 8, url: "https://tools.cdc.gov/api/v2/resources/media/132608.rss"}
+- {id: kff-health-news, name: KFF Health News, section: health, tier: editorial, lang: en, priority: 8, url: "https://kffhealthnews.org/feed/"}
+- {id: npr-health, name: NPR Health, section: health, tier: editorial, lang: en, priority: 8, url: "https://feeds.npr.org/1128/rss.xml"}
+- {id: nyt-health, name: NYT Health, section: health, tier: editorial, lang: en, priority: 8, url: "https://rss.nytimes.com/services/xml/rss/nyt/Health.xml"}
+- {id: stat-news, name: STAT, section: health, tier: editorial, lang: en, priority: 8, url: "https://www.statnews.com/feed/"}
+- {id: guardian-health, name: The Guardian Health, section: health, tier: editorial, lang: en, priority: 7, url: "https://www.theguardian.com/society/health/rss"}
+- {id: conversation-health, name: The Conversation Health, section: health, tier: editorial, lang: en, priority: 6, url: "https://theconversation.com/us/health/articles.atom"}
+- {id: medical-xpress, name: Medical Xpress, section: health, tier: editorial, lang: en, priority: 6, url: "https://medicalxpress.com/rss-feed/breaking/"}
+- {id: medpage-today, name: MedPage Today, section: health, tier: editorial, lang: en, priority: 6, url: "https://www.medpagetoday.com/rss/headlines.xml"}
+- {id: chinanews-health, name: 中国新闻网·健康, section: health, tier: editorial, lang: zh, priority: 5, url: "https://www.chinanews.com.cn/rss/health.xml"}
+- {id: sciencedaily-health, name: ScienceDaily Health, section: health, tier: editorial, lang: en, priority: 5, url: "https://www.sciencedaily.com/rss/top/health.xml"}
+
+# climate
+- {id: carbon-brief, name: Carbon Brief, section: climate, tier: editorial, lang: en, priority: 9, url: "https://www.carbonbrief.org/feed/"}
+- {id: guardian-environment, name: The Guardian Environment, section: climate, tier: editorial, lang: en, priority: 8, url: "https://www.theguardian.com/environment/rss"}
+- {id: inside-climate-news, name: Inside Climate News, section: climate, tier: editorial, lang: en, priority: 8, url: "https://insideclimatenews.org/feed/"}
+- {id: nyt-climate, name: NYT Climate, section: climate, tier: editorial, lang: en, priority: 8, url: "https://rss.nytimes.com/services/xml/rss/nyt/Climate.xml"}
+- {id: canary-media, name: Canary Media, section: climate, tier: editorial, lang: en, priority: 7, url: "https://www.canarymedia.com/rss"}
+- {id: grist, name: Grist, section: climate, tier: editorial, lang: en, priority: 7, url: "https://grist.org/feed/"}
+- {id: mongabay, name: Mongabay, section: climate, tier: editorial, lang: en, priority: 7, url: "https://news.mongabay.com/feed/"}
+- {id: npr-climate, name: NPR Climate, section: climate, tier: editorial, lang: en, priority: 7, url: "https://feeds.npr.org/1167/rss.xml"}
+- {id: utility-dive, name: Utility Dive, section: climate, tier: editorial, lang: en, priority: 7, url: "https://www.utilitydive.com/feeds/news/"}
+- {id: yale-e360, name: Yale Environment 360, section: climate, tier: editorial, lang: en, priority: 7, url: "https://e360.yale.edu/feed.xml"}
+- {id: conversation-environment, name: The Conversation Environment, section: climate, tier: editorial, lang: en, priority: 6, url: "https://theconversation.com/us/environment/articles.atom"}
+- {id: heatmap-news, name: Heatmap, section: climate, tier: editorial, lang: en, priority: 6, url: "https://heatmap.news/feeds/feed.rss"}
+- {id: electrek, name: Electrek, section: climate, tier: editorial, lang: en, priority: 5, url: "https://electrek.co/feed/"}
+
+# sport
+- {id: bbc-sport, name: BBC Sport, section: sport, tier: editorial, lang: en, priority: 9, url: "https://feeds.bbci.co.uk/sport/rss.xml"}
+- {id: espn-top, name: ESPN, section: sport, tier: editorial, lang: en, priority: 9, url: "https://www.espn.com/espn/rss/news"}
+- {id: bbc-football, name: BBC Football, section: sport, tier: editorial, lang: en, priority: 8, url: "https://feeds.bbci.co.uk/sport/football/rss.xml"}
+- {id: espn-cricinfo, name: ESPNcricinfo, section: sport, tier: editorial, lang: en, priority: 7, url: "https://www.espncricinfo.com/rss/content/story/feeds/0.xml"}
+- {id: espn-nba, name: ESPN NBA, section: sport, tier: editorial, lang: en, priority: 7, url: "https://www.espn.com/espn/rss/nba/news"}
+- {id: espn-nfl, name: ESPN NFL, section: sport, tier: editorial, lang: en, priority: 7, url: "https://www.espn.com/espn/rss/nfl/news"}
+- {id: espn-soccer, name: ESPN Soccer, section: sport, tier: editorial, lang: en, priority: 7, url: "https://www.espn.com/espn/rss/soccer/news"}
+- {id: guardian-football, name: The Guardian Football, section: sport, tier: editorial, lang: en, priority: 7, url: "https://www.theguardian.com/football/rss"}
+- {id: guardian-sport, name: The Guardian Sport, section: sport, tier: editorial, lang: en, priority: 7, url: "https://www.theguardian.com/sport/rss"}
+- {id: sky-sports, name: Sky Sports, section: sport, tier: editorial, lang: en, priority: 7, url: "https://www.skysports.com/rss/12040"}
+- {id: autosport-f1, name: Autosport F1, section: sport, tier: editorial, lang: en, priority: 6, url: "https://www.autosport.com/rss/f1/news/"}
+- {id: bbc-cricket, name: BBC Cricket, section: sport, tier: editorial, lang: en, priority: 6, url: "https://feeds.bbci.co.uk/sport/cricket/rss.xml"}
+- {id: bbc-tennis, name: BBC Tennis, section: sport, tier: editorial, lang: en, priority: 6, url: "https://feeds.bbci.co.uk/sport/tennis/rss.xml"}
+- {id: cbs-sports, name: CBS Sports, section: sport, tier: editorial, lang: en, priority: 6, url: "https://www.cbssports.com/rss/headlines/"}
+- {id: chinanews-sports, name: 中国新闻网·体育, section: sport, tier: editorial, lang: zh, priority: 6, url: "https://www.chinanews.com.cn/rss/sports.xml"}
+- {id: espn-mlb, name: ESPN MLB, section: sport, tier: editorial, lang: en, priority: 6, url: "https://www.espn.com/espn/rss/mlb/news"}
+- {id: espn-nhl, name: ESPN NHL, section: sport, tier: editorial, lang: en, priority: 6, url: "https://www.espn.com/espn/rss/nhl/news"}
+- {id: cyclingnews, name: Cyclingnews, section: sport, tier: editorial, lang: en, priority: 4, url: "https://www.cyclingnews.com/feeds.xml"}
+
+# culture
+- {id: bbc-culture, name: "BBC Entertainment & Arts", section: culture, tier: editorial, lang: en, priority: 8, url: "https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml"}
+- {id: guardian-culture, name: The Guardian Culture, section: culture, tier: editorial, lang: en, priority: 8, url: "https://www.theguardian.com/culture/rss"}
+- {id: nyt-arts, name: NYT Arts, section: culture, tier: editorial, lang: en, priority: 8, url: "https://rss.nytimes.com/services/xml/rss/nyt/Arts.xml"}
+- {id: art-newspaper, name: The Art Newspaper, section: culture, tier: editorial, lang: en, priority: 7, url: "https://www.theartnewspaper.com/rss.xml"}
+- {id: artnews, name: ARTnews, section: culture, tier: editorial, lang: en, priority: 7, url: "https://www.artnews.com/feed/"}
+- {id: guardian-books, name: The Guardian Books, section: culture, tier: editorial, lang: en, priority: 7, url: "https://www.theguardian.com/books/rss"}
+- {id: npr-arts, name: NPR Arts, section: culture, tier: editorial, lang: en, priority: 7, url: "https://feeds.npr.org/1008/rss.xml"}
+- {id: variety, name: Variety, section: culture, tier: editorial, lang: en, priority: 7, url: "https://variety.com/feed/"}
+- {id: chinanews-culture, name: 中国新闻网·文化, section: culture, tier: editorial, lang: zh, priority: 6, url: "https://www.chinanews.com.cn/rss/culture.xml"}
+- {id: deadline, name: Deadline, section: culture, tier: editorial, lang: en, priority: 6, url: "https://deadline.com/feed/"}
+- {id: hollywood-reporter, name: The Hollywood Reporter, section: culture, tier: editorial, lang: en, priority: 6, url: "https://www.hollywoodreporter.com/feed/"}
+- {id: literary-hub, name: Literary Hub, section: culture, tier: editorial, lang: en, priority: 6, url: "https://lithub.com/feed/"}
+- {id: pitchfork-news, name: Pitchfork, section: culture, tier: editorial, lang: en, priority: 6, url: "https://pitchfork.com/feed/feed-news/rss"}
+- {id: dezeen, name: Dezeen, section: culture, tier: editorial, lang: en, priority: 5, url: "https://www.dezeen.com/feed/"}
+- {id: rolling-stone, name: Rolling Stone, section: culture, tier: editorial, lang: en, priority: 5, url: "https://www.rollingstone.com/feed/"}
+
+# games
+- {id: eurogamer, name: Eurogamer, section: games, tier: editorial, lang: en, priority: 7, url: "https://www.eurogamer.net/feed/news"}
+- {id: gamesindustry-biz, name: GamesIndustry.biz, section: games, tier: editorial, lang: en, priority: 7, url: "https://www.gamesindustry.biz/feed"}
+- {id: pc-gamer, name: PC Gamer, section: games, tier: editorial, lang: en, priority: 7, url: "https://www.pcgamer.com/rss/"}
+- {id: polygon, name: Polygon, section: games, tier: editorial, lang: en, priority: 7, url: "https://www.polygon.com/feed/"}
+- {id: ign-news, name: IGN, section: games, tier: editorial, lang: en, priority: 6, url: "https://feeds.feedburner.com/ign/news"}
+- {id: kotaku, name: Kotaku, section: games, tier: editorial, lang: en, priority: 6, url: "https://kotaku.com/rss"}
+- {id: playstation-blog, name: PlayStation Blog, section: games, tier: official, lang: en, priority: 6, url: "https://blog.playstation.com/feed/"}
+- {id: rock-paper-shotgun, name: Rock Paper Shotgun, section: games, tier: editorial, lang: en, priority: 6, url: "https://www.rockpapershotgun.com/feed/news"}
+- {id: xbox-wire, name: Xbox Wire, section: games, tier: official, lang: en, priority: 6, url: "https://news.xbox.com/en-us/feed/"}
+- {id: nintendo-life, name: Nintendo Life, section: games, tier: editorial, lang: en, priority: 5, url: "https://www.nintendolife.com/feeds/latest"}
+
+# country-ar
+- {id: ba-times, name: Buenos Aires Times, section: country-ar, tier: editorial, lang: en, priority: 7, url: "https://www.batimes.com.ar/feed"}
+- {id: buenos-aires-herald, name: Buenos Aires Herald, section: country-ar, tier: editorial, lang: en, priority: 7, url: "https://buenosairesherald.com/feed"}
+
+# country-au
+- {id: abc-au, name: ABC News Australia, section: country-au, tier: editorial, lang: en, priority: 9, url: "https://www.abc.net.au/news/feed/51120/rss.xml"}
+- {id: guardian-au, name: The Guardian Australia, section: country-au, tier: editorial, lang: en, priority: 8, url: "https://www.theguardian.com/australia-news/rss"}
+- {id: sbs-news, name: SBS News, section: country-au, tier: editorial, lang: en, priority: 7, url: "https://www.sbs.com.au/news/topic/latest/feed"}
+- {id: smh-national, name: Sydney Morning Herald, section: country-au, tier: editorial, lang: en, priority: 7, url: "https://www.smh.com.au/rss/national.xml"}
+
+# country-br
+- {id: agencia-brasil-en, name: Agência Brasil, section: country-br, tier: official, lang: en, priority: 7, url: "https://agenciabrasil.ebc.com.br/en/rss/ultimasnoticias/feed.xml"}
+- {id: rio-times, name: The Rio Times, section: country-br, tier: editorial, lang: en, priority: 6, url: "https://www.riotimesonline.com/feed/"}
+
+# country-ca
+- {id: globe-and-mail-canada, name: The Globe and Mail, section: country-ca, tier: editorial, lang: en, priority: 8, url: "https://www.theglobeandmail.com/arc/outboundfeeds/rss/category/canada/"}
+- {id: ctv-news, name: CTV News, section: country-ca, tier: editorial, lang: en, priority: 7, url: "https://www.ctvnews.ca/arc/outboundfeeds/rss/category/canada/?outputType=xml"}
+- {id: global-news-canada, name: Global News Canada, section: country-ca, tier: editorial, lang: en, priority: 7, url: "https://globalnews.ca/canada/feed/"}
+- {id: national-observer, name: Canada's National Observer, section: country-ca, tier: editorial, lang: en, priority: 7, url: "https://www.nationalobserver.com/front/rss"}
+- {id: the-tyee, name: The Tyee, section: country-ca, tier: editorial, lang: en, priority: 6, url: "https://thetyee.ca/rss2.xml"}
+
+# country-cn
+- {id: bbc-zhongwen, name: BBC 中文, section: country-cn, tier: editorial, lang: zh, priority: 8, url: "https://feeds.bbci.co.uk/zhongwen/simp/rss.xml"}
+- {id: chinanews-china, name: 中国新闻网·国内, section: country-cn, tier: editorial, lang: zh, priority: 7, url: "https://www.chinanews.com.cn/rss/china.xml"}
+- {id: chinanews-top, name: 中国新闻网·要闻, section: country-cn, tier: editorial, lang: zh, priority: 7, url: "https://www.chinanews.com.cn/rss/importnews.xml"}
+- {id: dw-zh, name: 德国之声中文网, section: country-cn, tier: editorial, lang: zh, priority: 7, url: "https://rss.dw.com/rdf/rss-chi-all"}
+- {id: nyt-zh, name: 纽约时报中文网, section: country-cn, tier: editorial, lang: zh, priority: 7, url: "https://cn.nytimes.com/rss/"}
+
+# country-de
+- {id: dw-germany, name: DW Germany, section: country-de, tier: editorial, lang: en, priority: 9, url: "https://rss.dw.com/rdf/rss-en-ger"}
+- {id: the-local-de, name: The Local Germany, section: country-de, tier: editorial, lang: en, priority: 7, url: "https://feeds.thelocal.com/rss/de"}
+
+# country-es
+- {id: el-pais-en, name: El País in English, section: country-es, tier: editorial, lang: en, priority: 8, url: "https://feeds.elpais.com/mrss-s/pages/ep/site/english.elpais.com/portada"}
+- {id: the-local-es, name: The Local Spain, section: country-es, tier: editorial, lang: en, priority: 7, url: "https://feeds.thelocal.com/rss/es"}
+
+# country-fi
+- {id: yle-en, name: Yle News, section: country-fi, tier: editorial, lang: en, priority: 8, url: "https://yle.fi/rss/news"}
+
+# country-fr
+- {id: france24-france, name: France 24, section: country-fr, tier: editorial, lang: en, priority: 9, url: "https://www.france24.com/en/france/rss"}
+- {id: le-monde-france, name: Le Monde in English, section: country-fr, tier: editorial, lang: en, priority: 8, url: "https://www.lemonde.fr/en/france/rss_full.xml"}
+- {id: rfi-france, name: RFI, section: country-fr, tier: editorial, lang: en, priority: 8, url: "https://www.rfi.fr/en/france/rss"}
+- {id: the-local-fr, name: The Local France, section: country-fr, tier: editorial, lang: en, priority: 7, url: "https://feeds.thelocal.com/rss/fr"}
+
+# country-gb
+- {id: bbc-uk, name: BBC UK, section: country-gb, tier: editorial, lang: en, priority: 9, url: "https://feeds.bbci.co.uk/news/uk/rss.xml"}
+- {id: bbc-politics, name: BBC Politics, section: country-gb, tier: editorial, lang: en, priority: 8, url: "https://feeds.bbci.co.uk/news/politics/rss.xml"}
+- {id: guardian-uk, name: The Guardian UK, section: country-gb, tier: editorial, lang: en, priority: 8, url: "https://www.theguardian.com/uk-news/rss"}
+- {id: guardian-politics, name: The Guardian Politics, section: country-gb, tier: editorial, lang: en, priority: 7, url: "https://www.theguardian.com/politics/rss"}
+- {id: sky-uk, name: Sky News UK, section: country-gb, tier: editorial, lang: en, priority: 7, url: "https://feeds.skynews.com/feeds/rss/uk.xml"}
+- {id: gov-uk-news, name: GOV.UK news, section: country-gb, tier: official, lang: en, priority: 6, url: "https://www.gov.uk/search/news-and-communications.atom"}
+
+# country-gh
+- {id: graphic-gh, name: Graphic Online, section: country-gh, tier: editorial, lang: en, priority: 6, url: "https://www.graphic.com.gh/news/general-news.feed?type=rss"}
+
+# country-hk
+- {id: rthk-local, name: RTHK, section: country-hk, tier: editorial, lang: en, priority: 8, url: "https://rthk.hk/rthk/news/rss/e_expressnews_elocal.xml"}
+- {id: scmp-hong-kong, name: SCMP Hong Kong, section: country-hk, tier: editorial, lang: en, priority: 8, url: "https://www.scmp.com/rss/2/feed"}
+
+# country-id
+- {id: antara-en, name: ANTARA, section: country-id, tier: editorial, lang: en, priority: 7, url: "https://en.antaranews.com/rss/news"}
+
+# country-ie
+- {id: rte-news, name: RTÉ News, section: country-ie, tier: editorial, lang: en, priority: 9, url: "https://www.rte.ie/feeds/rss/?index=/news/"}
+- {id: irish-times, name: The Irish Times, section: country-ie, tier: editorial, lang: en, priority: 8, url: "https://www.irishtimes.com/arc/outboundfeeds/feed-irish-news/?from=0&size=20"}
+- {id: thejournal-ie, name: The Journal, section: country-ie, tier: editorial, lang: en, priority: 7, url: "https://www.thejournal.ie/feed/"}
+- {id: bbc-ni, name: BBC Northern Ireland, section: country-ie, tier: editorial, lang: en, priority: 6, url: "https://feeds.bbci.co.uk/news/northern_ireland/rss.xml"}
+
+# country-il
+- {id: jpost, name: The Jerusalem Post, section: country-il, tier: editorial, lang: en, priority: 7, url: "https://www.jpost.com/rss/rssfeedsfrontpage.aspx"}
+
+# country-in
+- {id: the-hindu, name: The Hindu, section: country-in, tier: editorial, lang: en, priority: 9, url: "https://www.thehindu.com/news/national/feeder/default.rss"}
+- {id: indian-express, name: The Indian Express, section: country-in, tier: editorial, lang: en, priority: 8, url: "https://indianexpress.com/section/india/feed/"}
+- {id: hindustan-times, name: Hindustan Times, section: country-in, tier: editorial, lang: en, priority: 7, url: "https://www.hindustantimes.com/feeds/rss/india-news/rssfeed.xml"}
+- {id: mint-news, name: Mint, section: country-in, tier: editorial, lang: en, priority: 7, url: "https://www.livemint.com/rss/news"}
+- {id: ndtv-india, name: NDTV, section: country-in, tier: editorial, lang: en, priority: 7, url: "https://feeds.feedburner.com/ndtvnews-india-news"}
+- {id: scroll-in, name: Scroll.in, section: country-in, tier: editorial, lang: en, priority: 6, url: "https://feeds.feedburner.com/ScrollinArticles.rss"}
+
+# country-it
+- {id: ansa-en, name: ANSA English, section: country-it, tier: editorial, lang: en, priority: 8, url: "https://www.ansa.it/english/news/english_nr_rss.xml"}
+- {id: the-local-it, name: The Local Italy, section: country-it, tier: editorial, lang: en, priority: 7, url: "https://feeds.thelocal.com/rss/it"}
+
+# country-jp
+- {id: japan-today, name: Japan Today, section: country-jp, tier: editorial, lang: en, priority: 7, url: "https://japantoday.com/feed/atom"}
+- {id: mainichi-en, name: The Mainichi, section: country-jp, tier: editorial, lang: en, priority: 7, url: "https://mainichi.jp/rss/etc/english_latest.rss"}
+- {id: nippon-com, name: Nippon.com, section: country-jp, tier: editorial, lang: en, priority: 5, url: "https://www.nippon.com/en/feed/"}
+
+# country-ke
+- {id: capital-fm-ke, name: Capital FM Kenya, section: country-ke, tier: editorial, lang: en, priority: 7, url: "https://www.capitalfm.co.ke/news/feed/"}
+
+# country-kr
+- {id: korea-times, name: The Korea Times, section: country-kr, tier: editorial, lang: en, priority: 7, url: "https://www.koreatimes.co.kr/www/rss/nation.xml"}
+
+# country-mx
+- {id: mexico-news-daily, name: Mexico News Daily, section: country-mx, tier: editorial, lang: en, priority: 7, url: "https://mexiconewsdaily.com/feed/"}
+
+# country-my
+- {id: malay-mail, name: Malay Mail, section: country-my, tier: editorial, lang: en, priority: 7, url: "https://www.malaymail.com/feed/rss/malaysia"}
+- {id: fmt-my, name: Free Malaysia Today, section: country-my, tier: editorial, lang: en, priority: 6, url: "https://www.freemalaysiatoday.com/category/nation/feed/"}
+
+# country-ng
+- {id: premium-times, name: Premium Times, section: country-ng, tier: editorial, lang: en, priority: 8, url: "https://www.premiumtimesng.com/feed"}
+- {id: channels-tv, name: Channels TV, section: country-ng, tier: editorial, lang: en, priority: 7, url: "https://www.channelstv.com/feed/"}
+- {id: punch-ng, name: Punch, section: country-ng, tier: editorial, lang: en, priority: 7, url: "https://punchng.com/feed/"}
+
+# country-nl
+- {id: dutchnews, name: DutchNews, section: country-nl, tier: editorial, lang: en, priority: 8, url: "https://www.dutchnews.nl/feed/"}
+
+# country-nz
+- {id: 1news-nz, name: 1News, section: country-nz, tier: editorial, lang: en, priority: 8, url: "https://www.1news.co.nz/arc/outboundfeeds/rss/?outputType=xml"}
+- {id: newsroom-nz, name: Newsroom, section: country-nz, tier: editorial, lang: en, priority: 8, url: "https://newsroom.co.nz/feed/"}
+- {id: stuff-nz, name: Stuff, section: country-nz, tier: editorial, lang: en, priority: 6, url: "https://www.stuff.co.nz/rss"}
+
+# country-ph
+- {id: rappler, name: Rappler, section: country-ph, tier: editorial, lang: en, priority: 8, url: "https://www.rappler.com/nation/feed/"}
+- {id: gma-news, name: GMA News, section: country-ph, tier: editorial, lang: en, priority: 7, url: "https://data.gmanetwork.com/gno/rss/news/nation/feed.xml"}
+- {id: inquirer-ph, name: Philippine Daily Inquirer, section: country-ph, tier: editorial, lang: en, priority: 7, url: "https://newsinfo.inquirer.net/feed"}
+
+# country-pk
+- {id: dawn-pk, name: Dawn, section: country-pk, tier: editorial, lang: en, priority: 8, url: "https://www.dawn.com/feeds/home"}
+- {id: tribune-pk, name: The Express Tribune, section: country-pk, tier: editorial, lang: en, priority: 7, url: "https://tribune.com.pk/feed/pakistan"}
+
+# country-pl
+- {id: notes-from-poland, name: Notes from Poland, section: country-pl, tier: editorial, lang: en, priority: 8, url: "https://notesfrompoland.com/feed/"}
+
+# country-pt
+- {id: portugal-news, name: The Portugal News, section: country-pt, tier: editorial, lang: en, priority: 6, url: "https://www.theportugalnews.com/rss"}
+- {id: portugal-resident, name: Portugal Resident, section: country-pt, tier: editorial, lang: en, priority: 6, url: "https://www.portugalresident.com/feed/"}
+
+# country-se
+- {id: radio-sweden, name: Radio Sweden, section: country-se, tier: editorial, lang: en, priority: 7, url: "https://api.sr.se/api/rss/program/2054"}
+- {id: the-local-se, name: The Local Sweden, section: country-se, tier: editorial, lang: en, priority: 7, url: "https://feeds.thelocal.com/rss/se"}
+
+# country-sg
+- {id: cna-singapore, name: CNA Singapore, section: country-sg, tier: editorial, lang: en, priority: 9, url: "https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml&category=10416"}
+- {id: straits-times-singapore, name: The Straits Times, section: country-sg, tier: editorial, lang: en, priority: 8, url: "https://www.straitstimes.com/news/singapore/rss.xml"}
+
+# country-th
+- {id: bangkok-post, name: Bangkok Post, section: country-th, tier: editorial, lang: en, priority: 8, url: "https://www.bangkokpost.com/rss/data/topstories.xml"}
+
+# country-tw
+- {id: focus-taiwan, name: Focus Taiwan, section: country-tw, tier: editorial, lang: en, priority: 8, url: "https://feeds.feedburner.com/rsscna/engnews"}
+- {id: taipei-times, name: Taipei Times, section: country-tw, tier: editorial, lang: en, priority: 8, url: "https://www.taipeitimes.com/xml/index.rss"}
+
+# country-ua
+- {id: kyiv-independent, name: The Kyiv Independent, section: country-ua, tier: editorial, lang: en, priority: 8, url: "https://kyivindependent.com/news-archive/rss/"}
+- {id: ukrinform, name: Ukrinform, section: country-ua, tier: editorial, lang: en, priority: 7, url: "https://www.ukrinform.net/rss/block-lastnews"}
+
+# country-us
+- {id: npr-national, name: NPR National, section: country-us, tier: editorial, lang: en, priority: 8, url: "https://feeds.npr.org/1003/rss.xml"}
+- {id: nyt-us, name: NYT US, section: country-us, tier: editorial, lang: en, priority: 8, url: "https://rss.nytimes.com/services/xml/rss/nyt/US.xml"}
+- {id: pbs-newshour, name: PBS NewsHour, section: country-us, tier: editorial, lang: en, priority: 8, url: "https://www.pbs.org/newshour/feeds/rss/headlines"}
+- {id: propublica, name: ProPublica, section: country-us, tier: editorial, lang: en, priority: 8, url: "https://www.propublica.org/feeds/propublica/main"}
+- {id: abc-us, name: ABC News US, section: country-us, tier: editorial, lang: en, priority: 7, url: "https://abcnews.go.com/abcnews/usheadlines"}
+- {id: cbs-us, name: CBS News US, section: country-us, tier: editorial, lang: en, priority: 7, url: "https://www.cbsnews.com/latest/rss/us"}
+- {id: guardian-us, name: The Guardian US, section: country-us, tier: editorial, lang: en, priority: 7, url: "https://www.theguardian.com/us-news/rss"}
+- {id: nbc-news, name: NBC News, section: country-us, tier: editorial, lang: en, priority: 7, url: "https://feeds.nbcnews.com/nbcnews/public/news"}
+
+# country-vn
+- {id: vnexpress-en, name: VnExpress International, section: country-vn, tier: editorial, lang: en, priority: 7, url: "https://e.vnexpress.net/rss/news.rss"}
+
+# country-za
+- {id: daily-maverick, name: Daily Maverick, section: country-za, tier: editorial, lang: en, priority: 9, url: "https://www.dailymaverick.co.za/dmrss/"}
+- {id: groundup-za, name: GroundUp, section: country-za, tier: editorial, lang: en, priority: 7, url: "https://groundup.org.za/sitenews/rss/"}
+- {id: iol-news, name: IOL, section: country-za, tier: editorial, lang: en, priority: 6, url: "https://iol.co.za/rss/iol/news/"}

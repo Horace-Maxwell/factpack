@@ -41,6 +41,7 @@ def edit(settings: Settings, pool: Pool, llm: LLM, out_dir: Path, lap: Callable[
     pool_ = triage_pool(settings, clusters, now=pool.now)
     lap("process")
 
+    log.info("sorting %d stories…", len(pool_))
     # again on the translated headlines: a hidden or followed word may only show there
     triaged = interests.without_hidden(who, found := triage(settings, llm, pool_, who))
     interests.mark_followed(who, triaged, interests.LIFT)
@@ -56,6 +57,7 @@ def edit(settings: Settings, pool: Pool, llm: LLM, out_dir: Path, lap: Callable[
     kept = [c for c in triaged if c.importance >= settings["selection"]["min_importance"]]
     lap("triage")
 
+    log.info("choosing from %d…", len(kept))
     rejected: list[list[str]] = []
     editor_merged: list[list[str]] = []  # every merge the editor made, so a week of them can be read
     events = merge_events(kept, rejected)
@@ -64,6 +66,7 @@ def edit(settings: Settings, pool: Pool, llm: LLM, out_dir: Path, lap: Callable[
     chosen = [by_id[i] for i in plan.ordered_ids()]
     lap("editor")
 
+    log.info("reading the %d chosen articles…", len(chosen))
     # the article's own page has the last word on its age: a news search re-lists old articles with today's date
     texts, old = enrich(settings, chosen, text_cache, today=pool.now.date(),
                         max_age=int(settings["window"].get("page_max_age_days", 7)))
@@ -71,16 +74,19 @@ def edit(settings: Settings, pool: Pool, llm: LLM, out_dir: Path, lap: Callable[
     leave_out(plan, set(old))
     chosen = [c for c in chosen if c.id not in old]
     lap("fulltext")
-    cards = write_cards(settings, llm, chosen, texts, plan.followups)
+    log.info("writing and checking %d stories…", len(chosen))
+    cards = write_cards(settings, llm, chosen, texts, plan.followups, who)
     # 人物与观点 must carry a traceable quote; otherwise it is not a "statement" item
     # (interviews/podcasts from people-sources may stand without a verbatim quote; news items may not)
-    people_src = {x.id for x in settings.sources if x.subsection == "people"}
-    people = plan.lineup.get("ai", {}).get("people", [])
-    plan.lineup["ai"]["people"] = [i for i in people if cards.get(i, {}).get("quote") or by_id[i].lead.source_id in people_src]
+    if settings.subsections("ai"):
+        people_src = {x.id for x in settings.sources if x.subsection == "people"}
+        people = plan.lineup["ai"].get("people", [])
+        plan.lineup["ai"]["people"] = [i for i in people if cards.get(i, {}).get("quote") or by_id[i].lead.source_id in people_src]
     lap("cards")
     # before the cover is written, so yesterday's stories cannot lead it
     told = remember(settings, pool.day, llm, plan, cards, by_id)
     lap("memory")
+    log.info("writing the cover…")
     plan = wrap(settings, llm, plan, cards, by_id, who)
     lap("wrap")
 
@@ -104,7 +110,7 @@ def edit(settings: Settings, pool: Pool, llm: LLM, out_dir: Path, lap: Callable[
         recent_cards = [(day, c) for day, d in recent for c in d.get("cards", [])]
         recent_numbers = {re.sub(r"\s+", "", str(n.get("value", ""))) for _, d in recent[:3]
                           for n in (d.get("wrap") or {}).get("numbers", [])}
-        return polish(copy.deepcopy(digest), recent_cards, recent_numbers, lang_of(settings))
+        return polish(copy.deepcopy(digest), recent_cards, recent_numbers, lang_of(settings), cover=settings.cover_keys)
     except Exception as e:  # noqa: BLE001 - a bug in the last pass must never stop the edition
         log.warning("polish pass skipped: %s", e)
         digest.setdefault("meta", {})["polish"] = {"error": str(e)[:200]}

@@ -1,5 +1,6 @@
 """The `factpack` command line.
 
+  factpack init                                      set up your own brief: a few questions, then today's edition
   factpack daily [--date D] [--send | --dry-run]     build today's brief (and deliver it); safe to re-run
   factpack open [--lan]                              read your editions in the app, in your browser
   factpack status [--date D]                         what exists for a day (JSON), for scripts and humans
@@ -391,8 +392,8 @@ def evolve_cmd(args: argparse.Namespace) -> int:
 
 
 def _parser() -> argparse.ArgumentParser:
-    ap = argparse.ArgumentParser(prog="factpack", description="A self-hosted AI news brief: every story sourced, numbers "
-                                 "checked against the sources, and an evaluation harness that measures its own errors.")
+    ap = argparse.ArgumentParser(prog="factpack", description="Your personal daily news brief: every story sourced, every "
+                                 "number checked against its sources. New here? Start with `factpack init`.")
     ap.add_argument("--version", action="version", version=f"factpack {__version__}")
     sub = ap.add_subparsers(dest="cmd", required=True, metavar="COMMAND")
 
@@ -453,6 +454,8 @@ def _parser() -> argparse.ArgumentParser:
     po.add_argument("--force", action="store_true")
     po.set_defaults(func=pool_cmd)
 
+    from .init import add_parsers
+    add_parsers(sub)
     from .evals.cli import add_parser as add_eval_parser
     add_eval_parser(sub)
 

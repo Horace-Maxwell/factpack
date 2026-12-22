@@ -40,10 +40,17 @@ jobs:
     timeout-minutes: 45
     env:
       FACTPACK_HOME: ${{ github.workspace }}/.factpack
+      # The model service (a repo Variable, default deepseek) and its key (a repo Secret); set only the one you use
+      FACTPACK_LLM_PROVIDER: ${{ vars.FACTPACK_LLM_PROVIDER }}
       FACTPACK_DEEPSEEK_API_KEY: ${{ secrets.FACTPACK_DEEPSEEK_API_KEY }}
+      FACTPACK_GEMINI_API_KEY: ${{ secrets.FACTPACK_GEMINI_API_KEY }}
+      FACTPACK_OPENROUTER_API_KEY: ${{ secrets.FACTPACK_OPENROUTER_API_KEY }}
+      FACTPACK_OPENAI_API_KEY: ${{ secrets.FACTPACK_OPENAI_API_KEY }}
+      FACTPACK_ANTHROPIC_API_KEY: ${{ secrets.FACTPACK_ANTHROPIC_API_KEY }}
       FACTPACK_GITHUB_TOKEN: ${{ github.token }} # this run's token; only ever sent to api.github.com (GitHub search sources)
-      # Settings (repo Variables, not secrets): which channels, output language, timezone, optional RSSHub
+      # Settings (repo Variables, not secrets): which channels, sections, output language, timezone, optional RSSHub
       FACTPACK_DELIVERY: ${{ vars.FACTPACK_DELIVERY }}
+      FACTPACK_SECTIONS: ${{ vars.FACTPACK_SECTIONS }}
       FACTPACK_LANGUAGE: ${{ vars.FACTPACK_LANGUAGE }}
       FACTPACK_TIMEZONE: ${{ vars.FACTPACK_TIMEZONE }}
       FACTPACK_RSSHUB_URL: ${{ vars.FACTPACK_RSSHUB_URL }}
@@ -62,8 +69,9 @@ jobs:
       - name: Is this copy set up?
         id: setup
         run: |
-          if [ -z "$FACTPACK_DEEPSEEK_API_KEY" ]; then
-            echo "::notice::No FACTPACK_DEEPSEEK_API_KEY in this repo's secrets yet, so nothing runs. Setup: docs/github-actions.md"
+          key="FACTPACK_$(echo "${FACTPACK_LLM_PROVIDER:-deepseek}" | tr '[:lower:]' '[:upper:]')_API_KEY"
+          if [ -z "${!key}" ]; then
+            echo "::notice::No $key in this repo's secrets yet, so nothing runs. Setup: docs/github-actions.md"
             echo "ready=false" >> "$GITHUB_OUTPUT"
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"

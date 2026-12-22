@@ -112,15 +112,15 @@ def cases(cards: list[dict[str, Any]], recent: list[tuple[str, dict[str, Any]]],
     return out
 
 
-def question(batch: list[Case]) -> str:
-    """The prompt for a batch of cases (prompts/memory.md)."""
+def question(batch: list[Case], settings: Settings | None = None) -> str:
+    """The prompt for a batch of cases (prompts/memory.md, or its general version)."""
     def told(c: dict[str, Any], body: int) -> dict[str, str]:
         return {"title": str(c.get("title_zh") or c.get("title") or ""), "body": str(c.get("body") or c.get("lede") or "")[:body]}
 
     rows = "\n".join(json.dumps({"new": {"id": str(x.card["id"]), **told(x.card, 400)},
                                  "old": [{"n": n, "day": day[5:], **told(o, 260)} for n, (day, o) in enumerate(x.old, 1)]},
                                 ensure_ascii=False) for x in batch)
-    return prompt("memory", items=rows)
+    return prompt(settings, "memory", items=rows)
 
 
 def _plain(s: str) -> str:
@@ -182,7 +182,7 @@ def decide(case: Case, answer: dict[str, Any], today: str = "") -> Verdict:
 
 
 def check(llm: Any, system: str, cards: list[dict[str, Any]], recent: list[tuple[str, dict[str, Any]]], today: str,
-          batch: int = 10, max_drop: float = 0.35, workers: int = 4) -> dict[str, Verdict]:
+          batch: int = 10, max_drop: float = 0.35, workers: int = 4, settings: Settings | None = None) -> dict[str, Verdict]:
     """A verdict for every card that continues or repeats an earlier one. If a batch fails its cards go out as they
     are; if implausibly many cards look like repeats, none is dropped, only labelled.
 
@@ -192,7 +192,7 @@ def check(llm: Any, system: str, cards: list[dict[str, Any]], recent: list[tuple
 
     def ask(chunk: list[Case]) -> dict[str, Verdict]:
         try:
-            r = llm.json("editor", system, question(chunk), max_tokens=3000)
+            r = llm.json("editor", system, question(chunk, settings), max_tokens=3000)
         except LLMFatal:
             raise
         except Exception as e:  # noqa: BLE001 - never worth losing an edition over
@@ -230,7 +230,7 @@ def remember(settings: Settings, day: str, llm: LLM, plan: Plan, cards: dict[str
         recent = [(past, c) for past, d in recent_editions(settings, day, days) for c in d.get("cards", [])]
         mine = [{**cards[i], "id": i, "importance": by_id[i].importance, "title": by_id[i].lead.title,
                  "title_zh": cards[i].get("title_zh") or by_id[i].title_zh} for i in plan.ordered_ids() if i in cards]
-        verdicts = check(llm, system_prompt(settings), mine, recent, day, workers=settings["llm"]["workers"])
+        verdicts = check(llm, system_prompt(settings), mine, recent, day, workers=settings["llm"]["workers"], settings=settings)
         title = {str(c["id"]): str(c["title_zh"]) for c in mine}
         gone: set[str] = set()
         for cid, v in verdicts.items():

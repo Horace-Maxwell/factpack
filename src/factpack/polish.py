@@ -13,12 +13,12 @@ from __future__ import annotations
 
 import re
 from datetime import date, datetime, timedelta
-from typing import Any
+from typing import Any, Collection
 
-from .grounding import numbers
+from .grounding import SENT_SPLIT, numbers
+from .text import STOP
 
 TEXT_FIELDS = ("title_zh", "lede", "body", "why", "context", "next", "followup", "upgrade", "quote", "speaker")
-_SENT = re.compile(r"(?<=[。！？；])|(?<=[.!?])(?=\s+[A-Z0-9“\"(\[])")
 # the writer talking about its inputs instead of the news (not "法庭材料显示", not "materials science"), and a
 # digest column's other items ("同一栏目还提到…") that have nothing to do with the card
 _CHATTER = re.compile(r"材料(?:中)?(?:未|没有)(?:提供|提及|说明|给出|披露|公布|透露)|未提供正文|正文未|原文未(?:说明|提及|给出|披露)|"
@@ -32,11 +32,11 @@ _CJK = r"[一-鿿]"
 
 
 def bigrams(s: str) -> set[str]:
-    """Character pairs for Chinese (and mixed) text; whole words for text that is mostly English, where character
-    pairs would make any two texts look alike."""
+    """Character pairs for Chinese (and mixed) text; for text that is mostly English its words, without the small ones:
+    character pairs, or "the", "of" and "said", would make any two texts look alike."""
     low = (s or "").lower()
     if len(re.findall(r"[一-鿿]", low)) * 5 < len(re.findall(r"[a-z]", low)):
-        return set(re.findall(r"[a-z0-9][a-z0-9.+\-]*[a-z0-9]|[a-z0-9]", low))
+        return set(re.findall(r"[a-z0-9][a-z0-9.+\-]*[a-z0-9]|[a-z0-9]", low)) - STOP
     low = re.sub(r"\s+", "", low)
     return {low[i:i + 2] for i in range(len(low) - 1)}
 
@@ -79,7 +79,7 @@ def _models(title: str) -> set[str]:
 
 
 def _sentences(text: str) -> list[str]:
-    return [x for x in _SENT.split(text or "") if x.strip()]
+    return [x for x in SENT_SPLIT.split(text or "") if x.strip()]
 
 
 # ------------------------------------------------------------------ per card
@@ -329,9 +329,11 @@ def tidy_calendar(cal: list[dict[str, Any]], today: date) -> list[dict[str, Any]
 
 
 def polish(d: dict[str, Any], recent: list[tuple[str, dict[str, Any]]] | None = None,
-           recent_numbers: set[str] | None = None, lang: str = "zh", min_guide: int = 5) -> dict[str, Any]:
+           recent_numbers: set[str] | None = None, lang: str = "zh", min_guide: int = 5,
+           cover: Collection[str] = ("global", "finance")) -> dict[str, Any]:
     """Fix `d` in place and record what changed in d["meta"]["polish"]. `recent` = (day, card) from editions
-    delivered in the last days; `recent_numbers` = their 今日数字 values."""
+    delivered in the last days; `recent_numbers` = their 今日数字 values; `cover` = the sections
+    one of which belongs in the one-minute version."""
     log: dict[str, Any] = {"tidied": {}, "hollow": [], "same_day": [], "repeat_dropped": [], "followups": [],
                            "guide": [], "calendar_dropped": 0, "numbers_dropped": 0}
     for c in d["cards"]:
@@ -365,7 +367,7 @@ def polish(d: dict[str, Any], recent: list[tuple[str, dict[str, Any]]] | None = 
             elif verdict == "label":
                 c["followup"] = label
                 log["followups"].append(c.get("title_zh", "")[:40])
-    _fix_guide(d, log, min_guide)
+    _fix_guide(d, log, min_guide, cover)
     w = d.get("wrap") or {}
     if w.get("calendar") is not None:
         try:
@@ -396,8 +398,8 @@ def polish(d: dict[str, Any], recent: list[tuple[str, dict[str, Any]]] | None = 
     return d
 
 
-def _fix_guide(d: dict[str, Any], log: dict[str, Any], want: int) -> None:
-    """The one-minute version: today's biggest stories, not yesterday's; at least one from the world or markets when
+def _fix_guide(d: dict[str, Any], log: dict[str, Any], want: int, cover: Collection[str]) -> None:
+    """The one-minute version: today's biggest stories, not yesterday's; at least one from the `cover` sections when
     the edition has any; filled to `want` lines from the most important cards."""
     cards = {str(c["id"]): c for c in d["cards"]}
     guide = [g for g in d.get("guide") or [] if str(g.get("id")) in cards]
@@ -407,8 +409,8 @@ def _fix_guide(d: dict[str, Any], log: dict[str, Any], want: int) -> None:
     guide = fresh
     ranked = sorted(cards.values(), key=lambda c: (-(c.get("importance") or 0), -(c.get("n_domains") or 0), c.get("rank") or 0))
     used = {str(g["id"]) for g in guide}
-    if not any(cards[str(g["id"])].get("section") in ("global", "finance") for g in guide):
-        world = next((c for c in ranked if c.get("section") in ("global", "finance") and not c.get("followup")), None)
+    if not any(cards[str(g["id"])].get("section") in cover for g in guide):
+        world = next((c for c in ranked if c.get("section") in cover and not c.get("followup")), None)
         if world:
             if len(guide) >= want:
                 guide = guide[:want - 1]
